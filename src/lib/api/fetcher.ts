@@ -19,6 +19,8 @@ export interface ApiErrorBody {
   success: false;
   message: string;
   errorSources: ApiErrorSource[];
+  /** Stable code for errors the UI handles specially, e.g. "email_not_verified". */
+  code?: string | null;
 }
 
 export class ApiError extends Error {
@@ -34,6 +36,10 @@ export class ApiError extends Error {
 
   get errorSources(): ApiErrorSource[] {
     return this.body?.errorSources ?? [];
+  }
+
+  get code(): string | null {
+    return this.body?.code ?? null;
   }
 }
 

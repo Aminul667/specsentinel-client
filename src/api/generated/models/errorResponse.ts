@@ -10,5 +10,6 @@ export interface ErrorResponse {
   success?: false;
   message: string;
   errorSources: ErrorSource[];
+  code?: string | null;
   stack?: string | null;
 }

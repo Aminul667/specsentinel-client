@@ -5,16 +5,30 @@ import { useFormContext, useFormState } from "react-hook-form";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 
 type AppInputFieldProps = Omit<React.ComponentProps<typeof Input>, "name"> & {
   name: string;
   label: string;
   /** Help text shown under the input. */
   description?: string;
+  /**
+   * Content shown inside the input on the right (e.g. a show-password button).
+   * Receives the input's id so it can reference it (aria-controls).
+   */
+  endSlot?: (inputId: string) => React.ReactNode;
 };
 
 /** Text input connected to the surrounding AppForm by `name`. */
-export function AppInputField({ name, label, description, id, ...inputProps }: AppInputFieldProps) {
+export function AppInputField({
+  name,
+  label,
+  description,
+  endSlot,
+  id,
+  className,
+  ...inputProps
+}: AppInputFieldProps) {
   const { register, getFieldState } = useFormContext();
   const formState = useFormState({ name });
   const error = getFieldState(name, formState).error?.message;
@@ -24,16 +38,28 @@ export function AppInputField({ name, label, description, id, ...inputProps }: A
   const descriptionId = description ? `${inputId}-description` : undefined;
   const errorId = error ? `${inputId}-error` : undefined;
 
+  const input = (
+    <Input
+      id={inputId}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={[descriptionId, errorId].filter(Boolean).join(" ") || undefined}
+      className={cn(endSlot && "pr-10", className)}
+      {...inputProps}
+      {...register(name)}
+    />
+  );
+
   return (
     <div className="grid gap-2">
       <Label htmlFor={inputId}>{label}</Label>
-      <Input
-        id={inputId}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={[descriptionId, errorId].filter(Boolean).join(" ") || undefined}
-        {...inputProps}
-        {...register(name)}
-      />
+      {endSlot ? (
+        <div className="relative">
+          {input}
+          <div className="absolute inset-y-0 right-0 flex items-center pr-1">{endSlot(inputId)}</div>
+        </div>
+      ) : (
+        input
+      )}
       {description && (
         <p id={descriptionId} className="text-sm text-muted-foreground">
           {description}
