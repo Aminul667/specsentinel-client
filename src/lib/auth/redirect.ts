@@ -1,5 +1,5 @@
-/** Where people land after signing in or up, when no `next` is given. TODO: the dashboard. */
-export const DEFAULT_AFTER_AUTH_PATH = "/";
+/** Where people land after signing in or up, when no `next` is given. */
+export const DEFAULT_AFTER_AUTH_PATH = "/dashboard";
 
 /**
  * Returns `next` only if it's a path on this site, so a crafted link like

@@ -9,10 +9,9 @@ import { useEffect, useRef } from "react";
 import { getAuthMeQueryKey, useAuthVerifyEmail } from "@/api/generated/endpoints/auth/auth";
 import { Button } from "@/components/ui/button";
 import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
+import { DEFAULT_AFTER_AUTH_PATH } from "@/lib/auth/redirect";
 import { ResendVerificationForm } from "./ResendVerificationForm";
 
-/** Where to go once verified. TODO: the dashboard, once it exists. */
-const AFTER_VERIFY_PATH = "/";
 
 /**
  * Opened from the link in the verification email (/verify-email?token=...).
@@ -72,7 +71,7 @@ export function VerifyEmail() {
         message={`Thanks, ${verify.data.name}. Your account is ready and you're signed in.`}
       >
         <Button asChild size="lg" className="w-full">
-          <Link href={AFTER_VERIFY_PATH}>Continue</Link>
+          <Link href={DEFAULT_AFTER_AUTH_PATH}>Go to your dashboard</Link>
         </Button>
       </Result>
     );

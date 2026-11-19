@@ -8,12 +8,11 @@ import { toast } from "sonner";
 
 import { getAuthMeQueryKey, useAuthSignup } from "@/api/generated/endpoints/auth/auth";
 import { AppForm, AppInputField, AppPasswordField, AppSubmitButton } from "@/components/app-form";
+import { DEFAULT_AFTER_AUTH_PATH } from "@/lib/auth/redirect";
 import { PASSWORD_MIN_LENGTH, type RegisterFormValues, registerFormSchema } from "../schema";
 import { CheckEmail } from "./CheckEmail";
 import { GoogleButton } from "./GoogleButton";
 
-/** Where to go after signing up. TODO: the dashboard, once it exists. */
-const AFTER_SIGNUP_PATH = "/";
 
 export function RegisterForm() {
   const router = useRouter();
@@ -37,7 +36,7 @@ export function RegisterForm() {
     toast.success("Welcome to SpecSentinel", {
       description: "We've also emailed you a link to verify your address.",
     });
-    router.push(AFTER_SIGNUP_PATH);
+    router.push(DEFAULT_AFTER_AUTH_PATH);
     router.refresh();
   }
 
@@ -54,7 +53,7 @@ export function RegisterForm() {
         </p>
       </div>
 
-      <GoogleButton next={AFTER_SIGNUP_PATH} />
+      <GoogleButton next={DEFAULT_AFTER_AUTH_PATH} />
 
       <div className="flex items-center gap-3 text-xs text-muted-foreground" aria-hidden>
         <span className="h-px flex-1 bg-border" />

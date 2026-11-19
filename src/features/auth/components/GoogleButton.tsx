@@ -1,6 +1,7 @@
 import { getAuthGoogleLoginUrl } from "@/api/generated/endpoints/auth/auth";
 import { Button } from "@/components/ui/button";
 import { env } from "@/env";
+import { DEFAULT_AFTER_AUTH_PATH } from "@/lib/auth/redirect";
 
 type GoogleButtonProps = {
   /** Frontend path to return to after signing in. */
@@ -12,7 +13,7 @@ type GoogleButtonProps = {
  * Starts Google sign-in (also used to sign up). It's a normal link, not a
  * fetch: the browser goes to the API, then to Google, then back to the app.
  */
-export function GoogleButton({ next = "/", label = "Continue with Google" }: GoogleButtonProps) {
+export function GoogleButton({ next = DEFAULT_AFTER_AUTH_PATH, label = "Continue with Google" }: GoogleButtonProps) {
   const href = `${env.NEXT_PUBLIC_API_URL}${getAuthGoogleLoginUrl({ next })}`;
 
   return (

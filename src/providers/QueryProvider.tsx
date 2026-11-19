@@ -26,7 +26,7 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
 
   // When the session can't be refreshed: mark the user signed out and drop other
   // cached user data. (Not clear(): the navbar's /me query would refetch and loop.)
-  // TODO: redirect to /login?next=… from signed-in pages once they exist.
+  // On signed-in pages, RequireSignedIn then sends the user to /login?next=…
   useEffect(
     () =>
       onSessionExpired(() => {

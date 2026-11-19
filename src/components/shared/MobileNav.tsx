@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/sheet";
 import { useLogout } from "@/features/auth/hooks/useLogout";
 import { useMe } from "@/features/auth/hooks/useMe";
+import { DEFAULT_AFTER_AUTH_PATH } from "@/lib/auth/redirect";
 import { Logo } from "./Logo";
 import { PUBLIC_NAV_LINKS, SIGN_IN_PATH, SIGN_UP_PATH } from "./navigation";
 import { ThemeToggle } from "./ThemeToggle";
@@ -82,6 +83,11 @@ function MobileAccount() {
             <span className="truncate text-xs text-muted-foreground">{user.email}</span>
           </div>
         </div>
+        <SheetClose asChild>
+          <Button asChild>
+            <Link href={DEFAULT_AFTER_AUTH_PATH}>Dashboard</Link>
+          </Button>
+        </SheetClose>
         <SheetClose asChild>
           <Button variant="outline" onClick={() => logout.mutate()} disabled={logout.isPending}>
             <LogOut aria-hidden />

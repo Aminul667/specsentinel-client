@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { useMe } from "@/features/auth/hooks/useMe";
+import { DEFAULT_AFTER_AUTH_PATH } from "@/lib/auth/redirect";
 import { SIGN_IN_PATH, SIGN_UP_PATH } from "./navigation";
 import { UserMenu } from "./UserMenu";
 
@@ -18,7 +19,10 @@ export function NavbarAccount() {
 
   if (user) {
     return (
-      <div className="hidden md:block">
+      <div className="hidden items-center gap-2 md:flex">
+        <Button size="sm" asChild>
+          <Link href={DEFAULT_AFTER_AUTH_PATH}>Dashboard</Link>
+        </Button>
         <UserMenu user={user} />
       </div>
     );

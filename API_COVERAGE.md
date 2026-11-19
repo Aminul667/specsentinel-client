@@ -1,0 +1,76 @@
+# API coverage
+
+Which SpecSentinel API endpoints the frontend uses. Generated on 2026-11-19 by `pnpm api:coverage`; don't edit by hand.
+
+**31 of 32** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
+
+For each endpoint's inputs and outputs, see the backend's interactive docs (`/docs`).
+
+## health
+
+| Endpoint | What it does | Status | Used in |
+| --- | --- | --- | --- |
+| `GET /health` | Liveness: the process is up. | ✅ Used | `components/marketing/ApiStatusCard.tsx` |
+| `GET /health/ready` | Readiness: the database and Redis are reachable. | ➖ Not for the UI | Server readiness check for the hosting platform |
+
+## auth
+
+| Endpoint | What it does | Status | Used in |
+| --- | --- | --- | --- |
+| `POST /v1/auth/signup` | Create an account. | ✅ Used | `features/auth/components/RegisterForm.tsx`<br>`features/auth/schema.ts` |
+| `POST /v1/auth/verify-email` | Confirm the email with the token from the verification link, and sign in. | ✅ Used | `features/auth/components/VerifyEmail.tsx` |
+| `POST /v1/auth/resend-verification` | Send a new verification email. | ✅ Used | `features/auth/components/CheckEmail.tsx`<br>`features/auth/components/LoginForm.tsx`<br>`features/auth/components/ResendVerificationForm.tsx`<br>`features/dashboard/components/DashboardView.tsx`<br>`features/settings/components/ProfileSection.tsx` |
+| `POST /v1/auth/login` | Sign in with email and password; sets the auth cookies. | ✅ Used | `features/auth/components/LoginForm.tsx` |
+| `POST /v1/auth/forgot-password` | Email a password-reset link. | ✅ Used | `features/auth/components/ForgotPasswordForm.tsx` |
+| `POST /v1/auth/reset-password` | Set a new password using the token from the reset email. | ✅ Used | `features/auth/components/ResetPasswordForm.tsx`<br>`features/auth/schema.ts` |
+| `POST /v1/auth/change-password` | Change password. | ✅ Used | `features/settings/components/PasswordSection.tsx`<br>`features/settings/schema.ts` |
+| `POST /v1/auth/set-password` | Add a password to an account that signs in with Google only. | ✅ Used | `features/settings/components/PasswordSection.tsx`<br>`features/settings/schema.ts` |
+| `POST /v1/auth/refresh` | Exchange the refresh-token cookie for a new token pair. | ✅ Used | `lib/api/fetcher.ts (automatic, when a request gets 401)` |
+| `POST /v1/auth/logout` | Revoke this device's session and clear the cookies. | ✅ Used | `features/auth/hooks/useLogout.ts` |
+| `GET /v1/auth/me` | The signed-in user: profile, linked sign-in providers and permissions. | ✅ Used | `features/auth/components/LoginForm.tsx`<br>`features/auth/components/RegisterForm.tsx`<br>`features/auth/components/ResetPasswordForm.tsx`<br>`features/auth/components/VerifyEmail.tsx`<br>`features/auth/hooks/useLogout.ts`<br>`features/auth/hooks/useMe.ts`<br>`features/settings/components/PasswordSection.tsx`<br>`features/settings/components/ProfileSection.tsx`<br>`features/settings/components/SignInMethodsSection.tsx`<br>`providers/QueryProvider.tsx` |
+| `GET /v1/auth/google/login` | Start Google sign-in (also used for sign-up). | ✅ Used | `features/auth/components/GoogleButton.tsx` |
+| `DELETE /v1/auth/google` | Unlink Google from the account (only if a password is set). | ✅ Used | `features/settings/components/SignInMethodsSection.tsx` |
+
+## users
+
+| Endpoint | What it does | Status | Used in |
+| --- | --- | --- | --- |
+| `PATCH /v1/users/me` | Update the current user's profile. | ✅ Used | `features/settings/components/ProfileSection.tsx` |
+| `GET /v1/users` | All users (platform admins only). | ❌ Not yet | — |
+
+## workspaces
+
+| Endpoint | What it does | Status | Used in |
+| --- | --- | --- | --- |
+| `GET /v1/workspaces` | Workspaces the current user belongs to (for now: their personal workspace). | ➖ Not for the UI | Hidden until organizations exist; projects belong to your personal workspace |
+
+## projects
+
+| Endpoint | What it does | Status | Used in |
+| --- | --- | --- | --- |
+| `GET /v1/projects` | Projects you can see. | ✅ Used | `features/dashboard/components/DashboardView.tsx`<br>`features/projects/components/ProjectsView.tsx` |
+| `POST /v1/projects` | Create a project in your workspace. | ✅ Used | `features/projects/components/ProjectFormDialog.tsx`<br>`features/projects/schema.ts` |
+| `GET /v1/projects/{project_id}` | A project's details, with your role and permissions on it. | ✅ Used | `features/projects/components/ProjectView.tsx` |
+| `PATCH /v1/projects/{project_id}` | Change a project's title, compound, indication or description (needs edit permission). | ✅ Used | `features/projects/components/ProjectFormDialog.tsx`<br>`features/projects/schema.ts` |
+| `DELETE /v1/projects/{project_id}` | Delete a project with its studies and specifications (owners only). | ✅ Used | `features/projects/components/ProjectsView.tsx`<br>`features/projects/components/ProjectView.tsx` |
+
+## studies
+
+| Endpoint | What it does | Status | Used in |
+| --- | --- | --- | --- |
+| `GET /v1/projects/{project_id}/studies` | The studies you can see in a project, ordered by study number. | ✅ Used | `features/projects/components/StudiesTable.tsx` |
+| `POST /v1/projects/{project_id}/studies` | Add a study to a project (needs edit permission on the project). | ✅ Used | `features/projects/components/StudyFormDialog.tsx`<br>`features/projects/schema.ts` |
+| `GET /v1/studies/{study_id}` | A study's details, its project, and your role and permissions on it. | ✅ Used | `features/projects/components/StudyView.tsx` |
+| `PATCH /v1/studies/{study_id}` | Change a study's title, phase or description (needs edit permission). | ✅ Used | `features/projects/components/StudyFormDialog.tsx`<br>`features/projects/schema.ts` |
+| `DELETE /v1/studies/{study_id}` | Delete a study with its specifications (owners only). | ✅ Used | `features/projects/components/StudiesTable.tsx`<br>`features/projects/components/StudyView.tsx` |
+
+## specs
+
+| Endpoint | What it does | Status | Used in |
+| --- | --- | --- | --- |
+| `GET /v1/studies/{study_id}/specs` | The specifications you can see in a study. | ✅ Used | `features/specs/components/SpecsTable.tsx` |
+| `POST /v1/studies/{study_id}/specs` | Create a specification in a study: one per dataset type. | ✅ Used | `features/specs/components/SpecFormDialog.tsx` |
+| `GET /v1/specs/recent` | Recently updated specifications you can see, across all projects (for the dashboard). | ✅ Used | `features/dashboard/components/DashboardView.tsx` |
+| `GET /v1/specs/{spec_id}` | A specification with its versions, study and project, and your role on it. | ✅ Used | `features/specs/components/SpecView.tsx` |
+| `PATCH /v1/specs/{spec_id}` | Change a specification's custom name (needs edit permission). | ✅ Used | `features/specs/components/SpecFormDialog.tsx` |
+| `DELETE /v1/specs/{spec_id}` | Delete a specification and its versions (owners only). | ✅ Used | `features/specs/components/SpecsTable.tsx`<br>`features/specs/components/SpecView.tsx` |

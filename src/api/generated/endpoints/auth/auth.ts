@@ -250,6 +250,7 @@ export const useAuthVerifyEmail = <TError = ErrorType<ErrorResponse>,
 }
 
 /**
+ * Send a new verification email. Same response whether or not the email exists.
  * @summary Resend Verification
  */
 export const authResendVerification = async (emailRequest: EmailRequest, options?: Parameters<typeof apiFetch>[1]): Promise<MessageResponse> => {
@@ -301,7 +302,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type AuthResendVerificationMutationError = ErrorType<ErrorResponse>
     export type AuthResendVerificationMutationVariables = {data: EmailRequest}
 
-    /** @summary Resend Verification */
+    /**
+ * Send a new verification email. Same response whether or not the email exists.
+ * @summary Resend Verification
+ */
 export const useAuthResendVerification = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authResendVerification>>, TError,AuthResendVerificationMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -321,6 +325,9 @@ export const useAuthResendVerification = <TError = ErrorType<ErrorResponse>,
 }
 
 /**
+ * Sign in with email and password; sets the auth cookies.
+ *
+ * Errors carry a `code`: `invalid_credentials`, `email_not_verified` or `account_blocked`.
  * @summary Login
  */
 export const authLogin = async (loginRequest: LoginRequest, options?: Parameters<typeof apiFetch>[1]): Promise<CurrentUser> => {
@@ -372,7 +379,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type AuthLoginMutationError = ErrorType<ErrorResponse>
     export type AuthLoginMutationVariables = {data: LoginRequest}
 
-    /** @summary Login */
+    /**
+ * Sign in with email and password; sets the auth cookies.
+ *
+ * Errors carry a `code`: `invalid_credentials`, `email_not_verified` or `account_blocked`.
+ * @summary Login
+ */
 export const useAuthLogin = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authLogin>>, TError,AuthLoginMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -392,6 +404,7 @@ export const useAuthLogin = <TError = ErrorType<ErrorResponse>,
 }
 
 /**
+ * Email a password-reset link. Same response whether or not the email exists.
  * @summary Forgot Password
  */
 export const authForgotPassword = async (emailRequest: EmailRequest, options?: Parameters<typeof apiFetch>[1]): Promise<MessageResponse> => {
@@ -443,7 +456,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type AuthForgotPasswordMutationError = ErrorType<ErrorResponse>
     export type AuthForgotPasswordMutationVariables = {data: EmailRequest}
 
-    /** @summary Forgot Password */
+    /**
+ * Email a password-reset link. Same response whether or not the email exists.
+ * @summary Forgot Password
+ */
 export const useAuthForgotPassword = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authForgotPassword>>, TError,AuthForgotPasswordMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -844,6 +860,7 @@ export const useAuthLogout = <TError = ErrorType<ErrorResponse>,
 }
 
 /**
+ * The signed-in user: profile, linked sign-in providers and permissions.
  * @summary Me
  */
 export const authMe = async ( options?: Parameters<typeof apiFetch>[1]): Promise<CurrentUser> => {
@@ -890,7 +907,10 @@ export type AuthMeQueryResult = NonNullable<Awaited<ReturnType<typeof authMe>>>
 export type AuthMeQueryError = ErrorType<ErrorResponse>
 
 
-/** @summary Me */
+/**
+ * The signed-in user: profile, linked sign-in providers and permissions.
+ * @summary Me
+ */
 export function useAuthMe<TData = Awaited<ReturnType<typeof authMe>>, TError = ErrorType<ErrorResponse>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authMe>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -901,7 +921,10 @@ export function useAuthMe<TData = Awaited<ReturnType<typeof authMe>>, TError = E
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Me */
+/**
+ * The signed-in user: profile, linked sign-in providers and permissions.
+ * @summary Me
+ */
 export function useAuthMe<TData = Awaited<ReturnType<typeof authMe>>, TError = ErrorType<ErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authMe>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -912,12 +935,18 @@ export function useAuthMe<TData = Awaited<ReturnType<typeof authMe>>, TError = E
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Me */
+/**
+ * The signed-in user: profile, linked sign-in providers and permissions.
+ * @summary Me
+ */
 export function useAuthMe<TData = Awaited<ReturnType<typeof authMe>>, TError = ErrorType<ErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authMe>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Me */
+/**
+ * The signed-in user: profile, linked sign-in providers and permissions.
+ * @summary Me
+ */
 export function useAuthMe<TData = Awaited<ReturnType<typeof authMe>>, TError = ErrorType<ErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authMe>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient

@@ -71,6 +71,7 @@ export const AuthVerifyEmailResponse = zod.object({
 }).describe('The signed-in user: returned by /auth/me and injected into routes.')
 
 /**
+ * Send a new verification email. Same response whether or not the email exists.
  * @summary Resend Verification
  */
 export const AuthResendVerificationBody = zod.object({
@@ -82,6 +83,9 @@ export const AuthResendVerificationResponse = zod.object({
 })
 
 /**
+ * Sign in with email and password; sets the auth cookies.
+ *
+ * Errors carry a `code`: `invalid_credentials`, `email_not_verified` or `account_blocked`.
  * @summary Login
  */
 export const authLoginBodyPasswordMax = 128;
@@ -106,6 +110,7 @@ export const AuthLoginResponse = zod.object({
 }).describe('The signed-in user: returned by /auth/me and injected into routes.')
 
 /**
+ * Email a password-reset link. Same response whether or not the email exists.
  * @summary Forgot Password
  */
 export const AuthForgotPasswordBody = zod.object({
@@ -214,6 +219,7 @@ export const AuthRefreshResponse = zod.object({
 export const AuthLogoutResponse = zod.void()
 
 /**
+ * The signed-in user: profile, linked sign-in providers and permissions.
  * @summary Me
  */
 export const AuthMeResponse = zod.object({

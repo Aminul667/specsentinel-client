@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "gen:api": "orval",
-    "structure": "node scripts/project-structure.mjs"
+    "structure": "node scripts/project-structure.mjs",
+    "api:coverage": "node scripts/api-coverage.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.7",
