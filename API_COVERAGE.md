@@ -2,7 +2,7 @@
 
 Which SpecSentinel API endpoints the frontend uses. Generated on 2026-11-19 by `pnpm api:coverage`; don't edit by hand.
 
-**31 of 32** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
+**40 of 41** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
 
 For each endpoint's inputs and outputs, see the backend's interactive docs (`/docs`).
 
@@ -71,6 +71,15 @@ For each endpoint's inputs and outputs, see the backend's interactive docs (`/do
 | `GET /v1/studies/{study_id}/specs` | The specifications you can see in a study. | ✅ Used | `features/specs/components/SpecsTable.tsx` |
 | `POST /v1/studies/{study_id}/specs` | Create a specification in a study: one per dataset type. | ✅ Used | `features/specs/components/SpecFormDialog.tsx` |
 | `GET /v1/specs/recent` | Recently updated specifications you can see, across all projects (for the dashboard). | ✅ Used | `features/dashboard/components/DashboardView.tsx` |
-| `GET /v1/specs/{spec_id}` | A specification with its versions, study and project, and your role on it. | ✅ Used | `features/specs/components/SpecView.tsx` |
+| `GET /v1/specs/{spec_id}` | A specification with its versions, study and project, and your role on it. | ✅ Used | `features/specs/components/SpecView.tsx`<br>`features/specs/components/VersionPages.tsx` |
 | `PATCH /v1/specs/{spec_id}` | Change a specification's custom name (needs edit permission). | ✅ Used | `features/specs/components/SpecFormDialog.tsx` |
 | `DELETE /v1/specs/{spec_id}` | Delete a specification and its versions (owners only). | ✅ Used | `features/specs/components/SpecsTable.tsx`<br>`features/specs/components/SpecView.tsx` |
+| `POST /v1/specs/{spec_id}/versions` | Start a specification's next version (v1 first) as a draft, from its output dataset. | ✅ Used | `features/specs/components/VersionPages.tsx`<br>`features/specs/content.ts` |
+| `GET /v1/specs/{spec_id}/versions/{number}` | One version of a specification with its content. | ✅ Used | `features/specs/components/TableStep.tsx`<br>`features/specs/components/VersionPages.tsx` |
+| `PUT /v1/specs/{spec_id}/versions/{number}/output` | Replace a draft version's output dataset. | ✅ Used | `features/specs/components/VersionPages.tsx` |
+| `PUT /v1/specs/{spec_id}/versions/{number}/sources` | Replace a draft version's source datasets (at least one). | ✅ Used | `features/specs/components/VersionPages.tsx`<br>`features/specs/content.ts` |
+| `PUT /v1/specs/{spec_id}/versions/{number}/columns` | Replace a draft version's specification table columns, in order (new ones get an id). | ✅ Used | `features/specs/components/TableStep.tsx` |
+| `POST /v1/specs/{spec_id}/versions/{number}/rows` | Add a row (a variable) to a draft's specification table: empty, or a copy of another. | ✅ Used | `features/specs/components/TableStep.tsx` |
+| `PATCH /v1/specs/{spec_id}/versions/{number}/rows/{row_id}` | Set some cells of a row by column id ("" empties one); the other cells are kept. | ✅ Used | `features/specs/components/TableStep.tsx` |
+| `DELETE /v1/specs/{spec_id}/versions/{number}/rows/{row_id}` | Delete a row and its values. | ✅ Used | `features/specs/components/TableStep.tsx` |
+| `POST /v1/specs/{spec_id}/versions/{number}/rows/{row_id}/move` | Move a row to another position (0 = first). | ✅ Used | `features/specs/components/TableStep.tsx` |

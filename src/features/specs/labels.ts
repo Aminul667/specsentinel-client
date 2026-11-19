@@ -19,6 +19,9 @@ export const VERSION_STATUSES: Record<SpecVersionStatus, { label: string; classN
   },
 };
 
+/** Status shown for a specification that has no version yet. */
+export const NOT_STARTED = "Not started";
+
 export const MEMBER_ROLES: Record<MemberRole, string> = {
   owner: "Owner",
   editor: "Editor",

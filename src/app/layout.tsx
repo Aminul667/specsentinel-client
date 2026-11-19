@@ -30,7 +30,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">
+      <body
+        className="flex min-h-full flex-col"
+        // Browser extensions (e.g. Grammarly's data-gr-* attributes) add attributes to <body>
+        // before React loads. This covers <body>'s own attributes only, not the page inside.
+        suppressHydrationWarning
+      >
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

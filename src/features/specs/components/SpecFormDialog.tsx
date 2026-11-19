@@ -43,7 +43,7 @@ export function CreateSpecDialog({
   return (
     <FormDialog
       title={`New specification for study ${studyNumber}`}
-      description="Each dataset type gets one specification, named automatically. It starts as an empty v1 draft."
+      description="Each dataset type gets one specification, named automatically. Next you fill in its dataset basics to create v1."
       trigger={trigger}
       open={open}
       onOpenChange={setOpen}

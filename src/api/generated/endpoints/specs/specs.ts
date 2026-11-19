@@ -24,11 +24,19 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ColumnsUpdate,
   ErrorResponse,
+  OutputUpdate,
+  RowCreate,
+  RowMove,
+  RowValuesUpdate,
+  SourcesUpdate,
   SpecCreate,
   SpecRead,
   SpecSummary,
   SpecUpdate,
+  SpecVersionCreate,
+  SpecVersionRead,
   SpecsRecentSpecsParams
 } from '../../models';
 
@@ -197,7 +205,7 @@ export const getSpecsCreateSpecUrl = (studyId: string,) => {
 }
 
 /**
- * Create a specification in a study: one per dataset type. Starts as an empty v1 draft.
+ * Create a specification in a study: one per dataset type. It has no versions yet.
  * @summary Create Spec
  */
 export const specsCreateSpec = async (studyId: string,
@@ -251,7 +259,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SpecsCreateSpecMutationVariables = {studyId: string;data: SpecCreate}
 
     /**
- * Create a specification in a study: one per dataset type. Starts as an empty v1 draft.
+ * Create a specification in a study: one per dataset type. It has no versions yet.
  * @summary Create Spec
  */
 export const useSpecsCreateSpec = <TError = ErrorType<ErrorResponse>,
@@ -647,4 +655,752 @@ export const useSpecsDeleteSpec = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getSpecsDeleteSpecMutationOptions(options), queryClient);
+    }
+    export const getSpecsCreateVersionUrl = (specId: string,) => {
+
+
+
+
+  return `/v1/specs/${specId}/versions`
+}
+
+/**
+ * Start a specification's next version (v1 first) as a draft, from its output dataset.
+ * @summary Create Version
+ */
+export const specsCreateVersion = async (specId: string,
+    specVersionCreate: SpecVersionCreate, options?: Parameters<typeof apiFetch>[1]): Promise<SpecVersionRead> => {
+
+  return apiFetch<SpecVersionRead>(getSpecsCreateVersionUrl(specId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(specVersionCreate)
+  }
+);}
+
+
+
+
+
+export const getSpecsCreateVersionMutationKey = () => ['specsCreateVersion'] as const;
+
+export const getSpecsCreateVersionMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof specsCreateVersion>>, TError,SpecsCreateVersionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof specsCreateVersion>>, TError,SpecsCreateVersionMutationVariables, TContext> => {
+
+const mutationKey = getSpecsCreateVersionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof specsCreateVersion>>, SpecsCreateVersionMutationVariables> = (props) => {
+          const {specId,data} = props ?? {};
+
+          return  specsCreateVersion(specId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SpecsCreateVersionMutationResult = NonNullable<Awaited<ReturnType<typeof specsCreateVersion>>>
+    export type SpecsCreateVersionMutationBody = SpecVersionCreate
+    export type SpecsCreateVersionMutationError = ErrorType<ErrorResponse>
+    export type SpecsCreateVersionMutationVariables = {specId: string;data: SpecVersionCreate}
+
+    /**
+ * Start a specification's next version (v1 first) as a draft, from its output dataset.
+ * @summary Create Version
+ */
+export const useSpecsCreateVersion = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof specsCreateVersion>>, TError,SpecsCreateVersionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof specsCreateVersion>>,
+        TError,
+        SpecsCreateVersionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSpecsCreateVersionMutationOptions(options), queryClient);
+    }
+    export const getSpecsGetVersionUrl = (specId: string,
+    number: number,) => {
+
+
+
+
+  return `/v1/specs/${specId}/versions/${number}`
+}
+
+/**
+ * One version of a specification with its content.
+ * @summary Get Version
+ */
+export const specsGetVersion = async (specId: string,
+    number: number, options?: Parameters<typeof apiFetch>[1]): Promise<SpecVersionRead> => {
+
+  return apiFetch<SpecVersionRead>(getSpecsGetVersionUrl(specId,number),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSpecsGetVersionQueryKey = (specId: string,
+    number: number,) => {
+    return [
+    `/v1/specs/${specId}/versions/${number}`
+    ] as const;
+    }
+
+
+export const getSpecsGetVersionQueryOptions = <TData = Awaited<ReturnType<typeof specsGetVersion>>, TError = ErrorType<ErrorResponse>>(specId: string,
+    number: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof specsGetVersion>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSpecsGetVersionQueryKey(specId,number);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof specsGetVersion>>> = ({ signal }) => specsGetVersion(specId,number, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: specId !== null && specId !== undefined && number !== null && number !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof specsGetVersion>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SpecsGetVersionQueryResult = NonNullable<Awaited<ReturnType<typeof specsGetVersion>>>
+export type SpecsGetVersionQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * One version of a specification with its content.
+ * @summary Get Version
+ */
+export function useSpecsGetVersion<TData = Awaited<ReturnType<typeof specsGetVersion>>, TError = ErrorType<ErrorResponse>>(
+ specId: string,
+    number: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof specsGetVersion>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof specsGetVersion>>,
+          TError,
+          Awaited<ReturnType<typeof specsGetVersion>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * One version of a specification with its content.
+ * @summary Get Version
+ */
+export function useSpecsGetVersion<TData = Awaited<ReturnType<typeof specsGetVersion>>, TError = ErrorType<ErrorResponse>>(
+ specId: string,
+    number: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof specsGetVersion>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof specsGetVersion>>,
+          TError,
+          Awaited<ReturnType<typeof specsGetVersion>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * One version of a specification with its content.
+ * @summary Get Version
+ */
+export function useSpecsGetVersion<TData = Awaited<ReturnType<typeof specsGetVersion>>, TError = ErrorType<ErrorResponse>>(
+ specId: string,
+    number: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof specsGetVersion>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * One version of a specification with its content.
+ * @summary Get Version
+ */
+export function useSpecsGetVersion<TData = Awaited<ReturnType<typeof specsGetVersion>>, TError = ErrorType<ErrorResponse>>(
+ specId: string,
+    number: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof specsGetVersion>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSpecsGetVersionQueryOptions(specId,number,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSpecsUpdateOutputUrl = (specId: string,
+    number: number,) => {
+
+
+
+
+  return `/v1/specs/${specId}/versions/${number}/output`
+}
+
+/**
+ * Replace a draft version's output dataset. Send the revision you loaded; 409 if changed.
+ * @summary Update Output
+ */
+export const specsUpdateOutput = async (specId: string,
+    number: number,
+    outputUpdate: OutputUpdate, options?: Parameters<typeof apiFetch>[1]): Promise<SpecVersionRead> => {
+
+  return apiFetch<SpecVersionRead>(getSpecsUpdateOutputUrl(specId,number),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(outputUpdate)
+  }
+);}
+
+
+
+
+
+export const getSpecsUpdateOutputMutationKey = () => ['specsUpdateOutput'] as const;
+
+export const getSpecsUpdateOutputMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof specsUpdateOutput>>, TError,SpecsUpdateOutputMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof specsUpdateOutput>>, TError,SpecsUpdateOutputMutationVariables, TContext> => {
+
+const mutationKey = getSpecsUpdateOutputMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof specsUpdateOutput>>, SpecsUpdateOutputMutationVariables> = (props) => {
+          const {specId,number,data} = props ?? {};
+
+          return  specsUpdateOutput(specId,number,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SpecsUpdateOutputMutationResult = NonNullable<Awaited<ReturnType<typeof specsUpdateOutput>>>
+    export type SpecsUpdateOutputMutationBody = OutputUpdate
+    export type SpecsUpdateOutputMutationError = ErrorType<ErrorResponse>
+    export type SpecsUpdateOutputMutationVariables = {specId: string;number: number;data: OutputUpdate}
+
+    /**
+ * Replace a draft version's output dataset. Send the revision you loaded; 409 if changed.
+ * @summary Update Output
+ */
+export const useSpecsUpdateOutput = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof specsUpdateOutput>>, TError,SpecsUpdateOutputMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof specsUpdateOutput>>,
+        TError,
+        SpecsUpdateOutputMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSpecsUpdateOutputMutationOptions(options), queryClient);
+    }
+    export const getSpecsUpdateSourcesUrl = (specId: string,
+    number: number,) => {
+
+
+
+
+  return `/v1/specs/${specId}/versions/${number}/sources`
+}
+
+/**
+ * Replace a draft version's source datasets (at least one). 409 if the revision changed.
+ * @summary Update Sources
+ */
+export const specsUpdateSources = async (specId: string,
+    number: number,
+    sourcesUpdate: SourcesUpdate, options?: Parameters<typeof apiFetch>[1]): Promise<SpecVersionRead> => {
+
+  return apiFetch<SpecVersionRead>(getSpecsUpdateSourcesUrl(specId,number),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(sourcesUpdate)
+  }
+);}
+
+
+
+
+
+export const getSpecsUpdateSourcesMutationKey = () => ['specsUpdateSources'] as const;
+
+export const getSpecsUpdateSourcesMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof specsUpdateSources>>, TError,SpecsUpdateSourcesMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof specsUpdateSources>>, TError,SpecsUpdateSourcesMutationVariables, TContext> => {
+
+const mutationKey = getSpecsUpdateSourcesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof specsUpdateSources>>, SpecsUpdateSourcesMutationVariables> = (props) => {
+          const {specId,number,data} = props ?? {};
+
+          return  specsUpdateSources(specId,number,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SpecsUpdateSourcesMutationResult = NonNullable<Awaited<ReturnType<typeof specsUpdateSources>>>
+    export type SpecsUpdateSourcesMutationBody = SourcesUpdate
+    export type SpecsUpdateSourcesMutationError = ErrorType<ErrorResponse>
+    export type SpecsUpdateSourcesMutationVariables = {specId: string;number: number;data: SourcesUpdate}
+
+    /**
+ * Replace a draft version's source datasets (at least one). 409 if the revision changed.
+ * @summary Update Sources
+ */
+export const useSpecsUpdateSources = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof specsUpdateSources>>, TError,SpecsUpdateSourcesMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof specsUpdateSources>>,
+        TError,
+        SpecsUpdateSourcesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSpecsUpdateSourcesMutationOptions(options), queryClient);
+    }
+    export const getSpecsUpdateColumnsUrl = (specId: string,
+    number: number,) => {
+
+
+
+
+  return `/v1/specs/${specId}/versions/${number}/columns`
+}
+
+/**
+ * Replace a draft version's specification table columns, in order (new ones get an id).
+ * @summary Update Columns
+ */
+export const specsUpdateColumns = async (specId: string,
+    number: number,
+    columnsUpdate: ColumnsUpdate, options?: Parameters<typeof apiFetch>[1]): Promise<SpecVersionRead> => {
+
+  return apiFetch<SpecVersionRead>(getSpecsUpdateColumnsUrl(specId,number),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(columnsUpdate)
+  }
+);}
+
+
+
+
+
+export const getSpecsUpdateColumnsMutationKey = () => ['specsUpdateColumns'] as const;
+
+export const getSpecsUpdateColumnsMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof specsUpdateColumns>>, TError,SpecsUpdateColumnsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof specsUpdateColumns>>, TError,SpecsUpdateColumnsMutationVariables, TContext> => {
+
+const mutationKey = getSpecsUpdateColumnsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof specsUpdateColumns>>, SpecsUpdateColumnsMutationVariables> = (props) => {
+          const {specId,number,data} = props ?? {};
+
+          return  specsUpdateColumns(specId,number,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SpecsUpdateColumnsMutationResult = NonNullable<Awaited<ReturnType<typeof specsUpdateColumns>>>
+    export type SpecsUpdateColumnsMutationBody = ColumnsUpdate
+    export type SpecsUpdateColumnsMutationError = ErrorType<ErrorResponse>
+    export type SpecsUpdateColumnsMutationVariables = {specId: string;number: number;data: ColumnsUpdate}
+
+    /**
+ * Replace a draft version's specification table columns, in order (new ones get an id).
+ * @summary Update Columns
+ */
+export const useSpecsUpdateColumns = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof specsUpdateColumns>>, TError,SpecsUpdateColumnsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof specsUpdateColumns>>,
+        TError,
+        SpecsUpdateColumnsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSpecsUpdateColumnsMutationOptions(options), queryClient);
+    }
+    export const getSpecsAddRowUrl = (specId: string,
+    number: number,) => {
+
+
+
+
+  return `/v1/specs/${specId}/versions/${number}/rows`
+}
+
+/**
+ * Add a row (a variable) to a draft's specification table: empty, or a copy of another.
+ * @summary Add Row
+ */
+export const specsAddRow = async (specId: string,
+    number: number,
+    rowCreate: RowCreate, options?: Parameters<typeof apiFetch>[1]): Promise<SpecVersionRead> => {
+
+  return apiFetch<SpecVersionRead>(getSpecsAddRowUrl(specId,number),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(rowCreate)
+  }
+);}
+
+
+
+
+
+export const getSpecsAddRowMutationKey = () => ['specsAddRow'] as const;
+
+export const getSpecsAddRowMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof specsAddRow>>, TError,SpecsAddRowMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof specsAddRow>>, TError,SpecsAddRowMutationVariables, TContext> => {
+
+const mutationKey = getSpecsAddRowMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof specsAddRow>>, SpecsAddRowMutationVariables> = (props) => {
+          const {specId,number,data} = props ?? {};
+
+          return  specsAddRow(specId,number,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SpecsAddRowMutationResult = NonNullable<Awaited<ReturnType<typeof specsAddRow>>>
+    export type SpecsAddRowMutationBody = RowCreate
+    export type SpecsAddRowMutationError = ErrorType<ErrorResponse>
+    export type SpecsAddRowMutationVariables = {specId: string;number: number;data: RowCreate}
+
+    /**
+ * Add a row (a variable) to a draft's specification table: empty, or a copy of another.
+ * @summary Add Row
+ */
+export const useSpecsAddRow = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof specsAddRow>>, TError,SpecsAddRowMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof specsAddRow>>,
+        TError,
+        SpecsAddRowMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSpecsAddRowMutationOptions(options), queryClient);
+    }
+    export const getSpecsUpdateRowUrl = (specId: string,
+    number: number,
+    rowId: string,) => {
+
+
+
+
+  return `/v1/specs/${specId}/versions/${number}/rows/${rowId}`
+}
+
+/**
+ * Set some cells of a row by column id ("" empties one); the other cells are kept.
+ * @summary Update Row
+ */
+export const specsUpdateRow = async (specId: string,
+    number: number,
+    rowId: string,
+    rowValuesUpdate: RowValuesUpdate, options?: Parameters<typeof apiFetch>[1]): Promise<SpecVersionRead> => {
+
+  return apiFetch<SpecVersionRead>(getSpecsUpdateRowUrl(specId,number,rowId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(rowValuesUpdate)
+  }
+);}
+
+
+
+
+
+export const getSpecsUpdateRowMutationKey = () => ['specsUpdateRow'] as const;
+
+export const getSpecsUpdateRowMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof specsUpdateRow>>, TError,SpecsUpdateRowMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof specsUpdateRow>>, TError,SpecsUpdateRowMutationVariables, TContext> => {
+
+const mutationKey = getSpecsUpdateRowMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof specsUpdateRow>>, SpecsUpdateRowMutationVariables> = (props) => {
+          const {specId,number,rowId,data} = props ?? {};
+
+          return  specsUpdateRow(specId,number,rowId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SpecsUpdateRowMutationResult = NonNullable<Awaited<ReturnType<typeof specsUpdateRow>>>
+    export type SpecsUpdateRowMutationBody = RowValuesUpdate
+    export type SpecsUpdateRowMutationError = ErrorType<ErrorResponse>
+    export type SpecsUpdateRowMutationVariables = {specId: string;number: number;rowId: string;data: RowValuesUpdate}
+
+    /**
+ * Set some cells of a row by column id ("" empties one); the other cells are kept.
+ * @summary Update Row
+ */
+export const useSpecsUpdateRow = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof specsUpdateRow>>, TError,SpecsUpdateRowMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof specsUpdateRow>>,
+        TError,
+        SpecsUpdateRowMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSpecsUpdateRowMutationOptions(options), queryClient);
+    }
+    export const getSpecsDeleteRowUrl = (specId: string,
+    number: number,
+    rowId: string,) => {
+
+
+
+
+  return `/v1/specs/${specId}/versions/${number}/rows/${rowId}`
+}
+
+/**
+ * Delete a row and its values. Returns the version as it is now.
+ * @summary Delete Row
+ */
+export const specsDeleteRow = async (specId: string,
+    number: number,
+    rowId: string, options?: Parameters<typeof apiFetch>[1]): Promise<SpecVersionRead> => {
+
+  return apiFetch<SpecVersionRead>(getSpecsDeleteRowUrl(specId,number,rowId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getSpecsDeleteRowMutationKey = () => ['specsDeleteRow'] as const;
+
+export const getSpecsDeleteRowMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof specsDeleteRow>>, TError,SpecsDeleteRowMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof specsDeleteRow>>, TError,SpecsDeleteRowMutationVariables, TContext> => {
+
+const mutationKey = getSpecsDeleteRowMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof specsDeleteRow>>, SpecsDeleteRowMutationVariables> = (props) => {
+          const {specId,number,rowId} = props ?? {};
+
+          return  specsDeleteRow(specId,number,rowId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SpecsDeleteRowMutationResult = NonNullable<Awaited<ReturnType<typeof specsDeleteRow>>>
+
+    export type SpecsDeleteRowMutationError = ErrorType<ErrorResponse>
+    export type SpecsDeleteRowMutationVariables = {specId: string;number: number;rowId: string}
+
+    /**
+ * Delete a row and its values. Returns the version as it is now.
+ * @summary Delete Row
+ */
+export const useSpecsDeleteRow = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof specsDeleteRow>>, TError,SpecsDeleteRowMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof specsDeleteRow>>,
+        TError,
+        SpecsDeleteRowMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSpecsDeleteRowMutationOptions(options), queryClient);
+    }
+    export const getSpecsMoveRowUrl = (specId: string,
+    number: number,
+    rowId: string,) => {
+
+
+
+
+  return `/v1/specs/${specId}/versions/${number}/rows/${rowId}/move`
+}
+
+/**
+ * Move a row to another position (0 = first).
+ * @summary Move Row
+ */
+export const specsMoveRow = async (specId: string,
+    number: number,
+    rowId: string,
+    rowMove: RowMove, options?: Parameters<typeof apiFetch>[1]): Promise<SpecVersionRead> => {
+
+  return apiFetch<SpecVersionRead>(getSpecsMoveRowUrl(specId,number,rowId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(rowMove)
+  }
+);}
+
+
+
+
+
+export const getSpecsMoveRowMutationKey = () => ['specsMoveRow'] as const;
+
+export const getSpecsMoveRowMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof specsMoveRow>>, TError,SpecsMoveRowMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof specsMoveRow>>, TError,SpecsMoveRowMutationVariables, TContext> => {
+
+const mutationKey = getSpecsMoveRowMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof specsMoveRow>>, SpecsMoveRowMutationVariables> = (props) => {
+          const {specId,number,rowId,data} = props ?? {};
+
+          return  specsMoveRow(specId,number,rowId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SpecsMoveRowMutationResult = NonNullable<Awaited<ReturnType<typeof specsMoveRow>>>
+    export type SpecsMoveRowMutationBody = RowMove
+    export type SpecsMoveRowMutationError = ErrorType<ErrorResponse>
+    export type SpecsMoveRowMutationVariables = {specId: string;number: number;rowId: string;data: RowMove}
+
+    /**
+ * Move a row to another position (0 = first).
+ * @summary Move Row
+ */
+export const useSpecsMoveRow = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof specsMoveRow>>, TError,SpecsMoveRowMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof specsMoveRow>>,
+        TError,
+        SpecsMoveRowMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSpecsMoveRowMutationOptions(options), queryClient);
     }

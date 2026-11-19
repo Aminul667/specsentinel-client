@@ -17,8 +17,8 @@ export interface SpecRead {
   versionLabel: string;
   datasetType: DatasetType;
   customName: string | null;
-  currentVersion: number;
-  currentStatus: SpecVersionStatus;
+  currentVersion: number | null;
+  currentStatus: SpecVersionStatus | null;
   study: StudyRef;
   project: ProjectRef;
   myRole: MemberRole;
@@ -27,4 +27,5 @@ export interface SpecRead {
   updatedAt: string;
   profile: string;
   versions: SpecVersionSummary[];
+  newVersionBlocked: string | null;
 }

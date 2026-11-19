@@ -76,6 +76,9 @@ Use shadcn/ui components from `src/components/ui` (our code: fix them freely; af
 | --- | --- |
 | Actions | `Button` (`default` = primary, `outline`, `ghost`, `destructive`; `size="sm"` in dense UI) |
 | Forms | `AppForm` + `AppInputField` / `AppPasswordField` + `AppSubmitButton` (generated Zod schema, errors under fields) |
+| Wide tables (many columns) | Give the page full width (`max-w-none`) and add `useTableZoom` + `TableZoomControls` (− % + Fit 100%, CSS `zoom` on the table, remembered per browser, never below 50%); keep the horizontal scrollbar. Frozen columns use sticky positioning with fixed widths. See `SpecTablePreview` |
+| Multi-step flows | Full pages with the shared `Stepper` on top (done ✓ / current / to do / coming soon; finished steps are links), one step per page (`?step=`), each step saved on "Save and continue", "Back" on the left, the primary button on the right. See the specification setup wizard |
+| Text with suggestions (free text allowed) | `AppComboboxField` (themed list, filters as you type, keyboard support). Never the native `<datalist>` or `<select>`: browsers draw those themselves, ignoring our theme |
 | Grouped content | `Card` only when it separates a real unit (a spec, a workspace). Don't nest cards. |
 | Status | `Badge` with status tokens |
 | Create/edit forms | `FormDialog` (modal) with an `AppForm` inside: e.g. "New project", "Edit study" |

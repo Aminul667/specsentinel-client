@@ -16,8 +16,8 @@ export interface SpecSummary {
   versionLabel: string;
   datasetType: DatasetType;
   customName: string | null;
-  currentVersion: number;
-  currentStatus: SpecVersionStatus;
+  currentVersion: number | null;
+  currentStatus: SpecVersionStatus | null;
   study: StudyRef;
   project: ProjectRef;
   myRole: MemberRole;

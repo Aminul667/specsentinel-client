@@ -12,6 +12,8 @@ type AppInputFieldProps = Omit<React.ComponentProps<typeof Input>, "name"> & {
   label: string;
   /** Help text shown under the input. */
   description?: string;
+  /** e.g. "sm:sr-only" to show the label only on small screens (repeated rows). */
+  labelClassName?: string;
   /**
    * Content shown inside the input on the right (e.g. a show-password button).
    * Receives the input's id so it can reference it (aria-controls).
@@ -25,6 +27,7 @@ export function AppInputField({
   label,
   description,
   endSlot,
+  labelClassName,
   id,
   className,
   ...inputProps
@@ -51,7 +54,9 @@ export function AppInputField({
 
   return (
     <div className="grid gap-2">
-      <Label htmlFor={inputId}>{label}</Label>
+      <Label htmlFor={inputId} className={labelClassName}>
+        {label}
+      </Label>
       {endSlot ? (
         <div className="relative">
           {input}

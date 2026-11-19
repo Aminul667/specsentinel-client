@@ -1,3 +1,4 @@
+export { AppComboboxField, type ComboboxOption } from "./AppComboboxField";
 export { AppForm, type AppFormMethods } from "./AppForm";
 export { AppInputField } from "./AppInputField";
 export { AppPasswordField } from "./AppPasswordField";

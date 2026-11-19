@@ -27,7 +27,7 @@ import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdow
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useRefreshProjectData } from "@/features/projects/hooks/useRefreshProjectData";
 import { formatDate } from "@/lib/format";
-import { DATASET_TYPES, VERSION_STATUSES } from "../labels";
+import { DATASET_TYPES, NOT_STARTED, VERSION_STATUSES } from "../labels";
 import { RoleBadge, SpecStatusBadge } from "./Badges";
 import { CreateSpecDialog, RenameSpecDialog } from "./SpecFormDialog";
 
@@ -35,7 +35,7 @@ const SORTS = { identifier: "asc", status: "asc", updatedAt: "desc" } as const;
 
 const SORT_VALUE: Record<keyof typeof SORTS, (spec: SpecSummary) => string> = {
   identifier: (spec) => spec.identifier,
-  status: (spec) => VERSION_STATUSES[spec.currentStatus].label,
+  status: (spec) => (spec.currentStatus ? VERSION_STATUSES[spec.currentStatus].label : NOT_STARTED),
   updatedAt: (spec) => spec.updatedAt,
 };
 

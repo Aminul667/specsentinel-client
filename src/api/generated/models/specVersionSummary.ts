@@ -10,6 +10,12 @@ export interface SpecVersionSummary {
   number: number;
   label: string;
   status: SpecVersionStatus;
+  datasetName: string | null;
+  datasetFormat: string | null;
+  sourceCount: number;
+  columnCount: number;
+  rowCount: number;
+  createdBy: string | null;
   createdAt: string;
   updatedAt: string;
 }
