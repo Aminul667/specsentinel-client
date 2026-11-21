@@ -37,7 +37,8 @@ import type {
   SpecUpdate,
   SpecVersionCreate,
   SpecVersionRead,
-  SpecsRecentSpecsParams
+  SpecsRecentSpecsParams,
+  TextsUpdate
 } from '../../models';
 
 import { apiFetch } from '../../../../lib/api/fetcher';
@@ -1403,4 +1404,82 @@ export const useSpecsMoveRow = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getSpecsMoveRowMutationOptions(options), queryClient);
+    }
+    export const getSpecsUpdateTextsUrl = (specId: string,
+    number: number,) => {
+
+
+
+
+  return `/v1/specs/${specId}/versions/${number}/texts`
+}
+
+/**
+ * Set the rich text shown before and/or after the specification table ("" removes it).
+ * @summary Update Texts
+ */
+export const specsUpdateTexts = async (specId: string,
+    number: number,
+    textsUpdate: TextsUpdate, options?: Parameters<typeof apiFetch>[1]): Promise<SpecVersionRead> => {
+
+  return apiFetch<SpecVersionRead>(getSpecsUpdateTextsUrl(specId,number),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(textsUpdate)
+  }
+);}
+
+
+
+
+
+export const getSpecsUpdateTextsMutationKey = () => ['specsUpdateTexts'] as const;
+
+export const getSpecsUpdateTextsMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof specsUpdateTexts>>, TError,SpecsUpdateTextsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof specsUpdateTexts>>, TError,SpecsUpdateTextsMutationVariables, TContext> => {
+
+const mutationKey = getSpecsUpdateTextsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof specsUpdateTexts>>, SpecsUpdateTextsMutationVariables> = (props) => {
+          const {specId,number,data} = props ?? {};
+
+          return  specsUpdateTexts(specId,number,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SpecsUpdateTextsMutationResult = NonNullable<Awaited<ReturnType<typeof specsUpdateTexts>>>
+    export type SpecsUpdateTextsMutationBody = TextsUpdate
+    export type SpecsUpdateTextsMutationError = ErrorType<ErrorResponse>
+    export type SpecsUpdateTextsMutationVariables = {specId: string;number: number;data: TextsUpdate}
+
+    /**
+ * Set the rich text shown before and/or after the specification table ("" removes it).
+ * @summary Update Texts
+ */
+export const useSpecsUpdateTexts = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof specsUpdateTexts>>, TError,SpecsUpdateTextsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof specsUpdateTexts>>,
+        TError,
+        SpecsUpdateTextsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSpecsUpdateTextsMutationOptions(options), queryClient);
     }

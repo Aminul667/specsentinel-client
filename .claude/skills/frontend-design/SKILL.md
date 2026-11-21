@@ -83,6 +83,9 @@ Use shadcn/ui components from `src/components/ui` (our code: fix them freely; af
 | Status | `Badge` with status tokens |
 | Create/edit forms | `FormDialog` (modal) with an `AppForm` inside: e.g. "New project", "Edit study" |
 | Lists of items (projects, studies, specs, users) | A `Table` in a `DataTableFrame`, never cards or plain lists: `ClickableTableRow`s whose first cell links to the item (`ROW_LINK_CLASS`), `SortableTableHead` + `useUrlSort` (sort in the URL; `sortRows` for lists the API returns whole), a `RowActionsMenu` (⋯) per row (unavailable actions shown disabled with "Soon"; edit/delete dialogs rendered outside the table), `SkeletonRows` while loading, `TablePagination` for paged lists; all in `src/components/shared/data-table/`. Keep a `COLUMNS` map of cell classes so header, rows and skeleton hide columns together; hidden values move into a meta line under the first cell. A section's table sits under a `SectionHeader` (h2 + its primary action). See `ProjectsView`, `StudiesTable`, `SpecsTable` |
+| Read-only document views | Show content as it will read when exported: one sheet in reading order, tables fitting the width with wrapping cells (`table-fixed`, `break-words`, no truncation), a "Full width" switch via `useStoredState`. See `SpecDocument` |
+| Sections that can fold away | `CollapsibleCard` (title bar with a short summary; click to open; each opens on its own, not an accordion). See the version page |
+| Small delete icon | `DeleteIconButton` (quiet, red on hover; size and hover-reveal via className) |
 | Menus | `DropdownMenu`; mobile navigation `Sheet`; signed-in navigation `Sidebar` |
 | Loading | `Skeleton` in the shape of the content |
 | Confirmations | `sonner` toasts for completed actions; inline messages for errors the user must fix |

@@ -127,11 +127,12 @@ function SidebarUser({ user }: { user: CurrentUser }) {
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton size="lg" aria-label={`Account menu for ${user.name}`}>
               <UserAvatar user={user} />
-              <span className="grid min-w-0 flex-1 text-left leading-tight">
+              {/* Collapsed to icons, only the avatar shows */}
+              <span className="grid min-w-0 flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
                 <span className="truncate text-sm font-medium">{user.name}</span>
                 <span className="truncate text-xs text-muted-foreground">{user.email}</span>
               </span>
-              <ChevronsUpDown className="ml-auto" aria-hidden />
+              <ChevronsUpDown className="ml-auto group-data-[collapsible=icon]:hidden" aria-hidden />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="start" className="w-(--radix-dropdown-menu-trigger-width) min-w-56">

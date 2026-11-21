@@ -28,6 +28,8 @@ export interface SpecVersionRead {
   sources: SourceDatasetOutput[];
   columns: SpecColumn[];
   rows: SpecRow[];
+  textBefore: string;
+  textAfter: string;
   spec: SpecSummary;
   permissions: string[];
 }

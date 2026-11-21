@@ -1,0 +1,90 @@
+import type { SpecColumn, SpecVersionRead } from "@/api/generated/models";
+import { cn } from "@/lib/utils";
+import { ROW_NUMBER_COLUMN } from "../content";
+import { RichTextView } from "../richText";
+
+/** Above this many columns, the table's text gets smaller so it still fits the page. */
+const SMALL_TEXT_FROM_COLUMNS = 8;
+/** The "#" column's share of the page width (%), and the weight of a column without a set width. */
+const ROW_NUMBER_SHARE = 4;
+const AUTOMATIC_WIDTH = 200;
+
+/**
+ * The specification as a document, the way it reads in Word / PDF / Excel: the text before
+ * the table, the table, the text after, in reading order. The table fits the page width:
+ * columns share it and long text wraps in its cell (nothing is cut off, no side scrolling).
+ */
+export function SpecDocument({ version }: { version: SpecVersionRead }) {
+  const { columns, rows, textBefore, textAfter } = version;
+  const small = columns.length > SMALL_TEXT_FROM_COLUMNS;
+  // Widths set in the editor are kept as proportions of the page (automatic ones count as average)
+  const weights = columns.map((column) => column.width ?? AUTOMATIC_WIDTH);
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  const columnShare = (column: SpecColumn) =>
+    ((column.width ?? AUTOMATIC_WIDTH) / total) * (100 - ROW_NUMBER_SHARE);
+
+  return (
+    <article className="grid gap-6" aria-label={`${version.label} as a document`}>
+      {textBefore && <RichTextView value={textBefore} />}
+
+      {columns.length === 0 ? (
+        <p className="text-sm text-muted-foreground">The table has no columns yet.</p>
+      ) : (
+        <table className={cn("w-full table-fixed border-collapse", small ? "text-xs" : "text-sm")}>
+          <caption className="sr-only">
+            Specification table: {columns.length} columns, {rows.length} rows
+          </caption>
+          <colgroup>
+            <col style={{ width: `${ROW_NUMBER_SHARE}%` }} />
+            {columns.map((column) => (
+              <col key={column.id} style={{ width: `${columnShare(column)}%` }} />
+            ))}
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col" className={cn(CELL, "bg-muted text-left font-semibold text-muted-foreground")}>
+                {ROW_NUMBER_COLUMN}
+              </th>
+              {columns.map((column) => (
+                <th key={column.id} scope="col" className={cn(CELL, "bg-muted text-left font-semibold")}>
+                  {column.name}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.length === 0 ? (
+              <tr>
+                <td colSpan={columns.length + 1} className={cn(CELL, "text-muted-foreground")}>
+                  No rows yet.
+                </td>
+              </tr>
+            ) : (
+              rows.map((row, index) => (
+                <tr key={row.id}>
+                  <td className={cn(CELL, "text-muted-foreground tabular-nums")}>{index + 1}</td>
+                  {columns.map((column) => (
+                    <td key={column.id} className={CELL}>
+                      <DocumentValue column={column} value={row.values[column.id] ?? ""} />
+                    </td>
+                  ))}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      )}
+
+      {textAfter && <RichTextView value={textAfter} />}
+    </article>
+  );
+}
+
+const CELL = "border border-border px-2 py-1.5 align-top break-words";
+
+/** A cell's full value, as in a document: text with its line breaks, rich text formatted, a status as text. */
+function DocumentValue({ column, value }: { column: SpecColumn; value: string }) {
+  if (!value) return null;
+  if (column.type === "rich_text") return <RichTextView value={value} />;
+  return <span className="whitespace-pre-wrap">{value}</span>;
+}

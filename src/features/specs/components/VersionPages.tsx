@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Lock, Pencil, TriangleAlert } from "lucide-react";
+import { ArrowRight, Lock, Minimize2, MoveHorizontal, Pencil, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
@@ -14,6 +14,7 @@ import {
 } from "@/api/generated/endpoints/specs/specs";
 import type { SpecSummary, SpecVersionRead } from "@/api/generated/models";
 import { AppBreadcrumbs } from "@/components/shared/AppBreadcrumbs";
+import { CollapsibleCard } from "@/components/shared/CollapsibleCard";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { LoadError } from "@/components/shared/LoadError";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -21,17 +22,17 @@ import { PageSkeleton } from "@/components/shared/PageSkeleton";
 import { type Step, Stepper } from "@/components/shared/Stepper";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useRefreshProjectData } from "@/features/projects/hooks/useRefreshProjectData";
 import { ApiError } from "@/lib/api/fetcher";
 import { formatDateTime } from "@/lib/format";
+import { useStoredState } from "@/hooks/useStoredState";
 import { cn } from "@/lib/utils";
 import { outputToForm, sourcesToForm } from "../content";
 import { DATASET_TYPES } from "../labels";
 import { SpecStatusBadge } from "./Badges";
 import { TableStep } from "./TableStep";
-import { SpecTablePreview } from "./SpecTablePreview";
+import { SpecDocument } from "./SpecDocument";
 import { OutputStepForm, SourcesStepForm } from "./StepForms";
 
 // --- Shared ---------------------------------------------------------------------------------
@@ -89,6 +90,18 @@ function wizardSteps(version: SpecVersionRead | null, current: StepId): Step[] {
       href: version ? stepHref(version, "table") : undefined,
     },
   ];
+}
+
+const FULL_WIDTH_KEY = "specsentinel.specDocumentFullWidth";
+
+/** "Version 2 · Draft": the line above a version page's title. */
+function VersionEyebrow({ version }: { version: SpecVersionRead }) {
+  return (
+    <>
+      <span>Version {version.number}</span>
+      <SpecStatusBadge status={version.status} />
+    </>
+  );
 }
 
 /** Shown instead of a form the user can't use, with the reason and a way back. */
@@ -216,20 +229,17 @@ export function VersionView() {
 
 function VersionDetails({ version }: { version: SpecVersionRead }) {
   const { spec, output, sources, columns, rows } = version;
+  // Like Notion's "Full width": a wide table can use the whole screen (remembered in this browser)
+  const [fullWidth, setFullWidth] = useStoredState(FULL_WIDTH_KEY, false, (stored) => stored === "true");
   const canEdit = version.permissions.includes("edit");
   const todo = nextStep(version);
   const incomplete = todo !== null;
 
   return (
-    <div className="mx-auto grid w-full max-w-4xl gap-6">
+    <div className={cn("mx-auto grid w-full gap-6", fullWidth ? "max-w-none" : "max-w-4xl")}>
       <AppBreadcrumbs items={specCrumbs(spec, { label: `v${version.number}` })} />
       <PageHeader
-        eyebrow={
-          <>
-            <span>Version {version.number}</span>
-            <SpecStatusBadge status={version.status} />
-          </>
-        }
+        eyebrow={<VersionEyebrow version={version} />}
         title={<span className="font-mono">{version.label}</span>}
         description={
           <span className="text-sm">
@@ -281,94 +291,102 @@ function VersionDetails({ version }: { version: SpecVersionRead }) {
         </div>
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Output dataset</CardTitle>
-          <CardDescription>The NONMEM dataset this specification produces.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {output ? (
-            <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
-              <Detail label="Dataset name">
-                <span className="font-mono">{output.datasetName}</span>
-              </Detail>
-              <Detail label="Format">{output.datasetFormat}</Detail>
-              <Detail label="Label" wide>
-                {output.datasetLabel ?? <Missing>No label</Missing>}
-              </Detail>
-              <Detail label="Sort keys" wide>
-                {output.sortKeys.length ? (
-                  <ol className="flex flex-wrap items-center gap-1.5" aria-label="Sort order">
-                    {output.sortKeys.map((key, index) => (
-                      <li key={key}>
-                        <Badge variant="outline" className="gap-1.5 font-mono">
-                          <span className="font-sans text-muted-foreground tabular-nums">{index + 1}</span>
-                          {key}
-                        </Badge>
-                      </li>
-                    ))}
-                  </ol>
-                ) : (
-                  <Missing>Not sorted</Missing>
-                )}
-              </Detail>
-            </dl>
-          ) : (
-            <p className="text-sm text-muted-foreground">No output dataset saved.</p>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Source datasets</CardTitle>
-          <CardDescription>The datasets it&apos;s built from.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {sources.length ? (
-            <div className="overflow-hidden rounded-lg border">
-              <Table aria-label="Source datasets">
-                <TableHeader className="bg-muted/40">
-                  <TableRow className="hover:bg-transparent">
-                    <TableHead className="pl-4 text-muted-foreground">Name</TableHead>
-                    <TableHead className="text-muted-foreground">Model</TableHead>
-                    <TableHead className="hidden text-muted-foreground sm:table-cell">Description</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {sources.map((source) => (
-                    <TableRow key={source.name} className="hover:bg-transparent">
-                      <TableCell className="py-2.5 pl-4 font-mono font-medium">{source.name}</TableCell>
-                      <TableCell>{source.model ?? <Missing>—</Missing>}</TableCell>
-                      <TableCell className="hidden whitespace-normal text-muted-foreground sm:table-cell">
-                        {source.description ?? <Missing>—</Missing>}
-                      </TableCell>
-                    </TableRow>
+      <CollapsibleCard
+        title="Output dataset"
+        description="The NONMEM dataset this specification produces."
+        summary={output ? `${output.datasetName} · ${output.datasetFormat}` : "Not saved"}
+      >
+        {output ? (
+          <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+            <Detail label="Dataset name">
+              <span className="font-mono">{output.datasetName}</span>
+            </Detail>
+            <Detail label="Format">{output.datasetFormat}</Detail>
+            <Detail label="Label" wide>
+              {output.datasetLabel ?? <Missing>No label</Missing>}
+            </Detail>
+            <Detail label="Sort keys" wide>
+              {output.sortKeys.length ? (
+                <ol className="flex flex-wrap items-center gap-1.5" aria-label="Sort order">
+                  {output.sortKeys.map((key, index) => (
+                    <li key={key}>
+                      <Badge variant="outline" className="gap-1.5 font-mono">
+                        <span className="font-sans text-muted-foreground tabular-nums">{index + 1}</span>
+                        {key}
+                      </Badge>
+                    </li>
                   ))}
-                </TableBody>
-              </Table>
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">None yet.</p>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Specification table</CardTitle>
-          <CardDescription>
-            {columns.length
-              ? `${rows.length} ${rows.length === 1 ? "row" : "rows"}, ${columns.length} ${columns.length === 1 ? "column" : "columns"} (${columns.filter((column) => column.required).length} mandatory).`
-              : "Its columns haven't been added yet."}
-          </CardDescription>
-        </CardHeader>
-        {columns.length > 0 && (
-          <CardContent>
-            <SpecTablePreview columns={columns} rows={rows} zoomable />
-          </CardContent>
+                </ol>
+              ) : (
+                <Missing>Not sorted</Missing>
+              )}
+            </Detail>
+          </dl>
+        ) : (
+          <p className="text-sm text-muted-foreground">No output dataset saved.</p>
         )}
-      </Card>
+      </CollapsibleCard>
+
+      <CollapsibleCard
+        title="Source datasets"
+        description="The datasets it's built from."
+        summary={
+          sources.length
+            ? `${sources.length} ${sources.length === 1 ? "dataset" : "datasets"}: ${sources.map((source) => source.name).join(", ")}`
+            : "None yet"
+        }
+      >
+        {sources.length ? (
+          <div className="overflow-hidden rounded-lg border">
+            <Table aria-label="Source datasets">
+              <TableHeader className="bg-muted/40">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="pl-4 text-muted-foreground">Name</TableHead>
+                  <TableHead className="text-muted-foreground">Model</TableHead>
+                  <TableHead className="hidden text-muted-foreground sm:table-cell">Description</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {sources.map((source) => (
+                  <TableRow key={source.name} className="hover:bg-transparent">
+                    <TableCell className="py-2.5 pl-4 font-mono font-medium">{source.name}</TableCell>
+                    <TableCell>{source.model ?? <Missing>—</Missing>}</TableCell>
+                    <TableCell className="hidden whitespace-normal text-muted-foreground sm:table-cell">
+                      {source.description ?? <Missing>—</Missing>}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">None yet.</p>
+        )}
+      </CollapsibleCard>
+
+      <CollapsibleCard
+        title="Specification"
+        defaultOpen
+        summary={
+          columns.length
+            ? `${rows.length} ${rows.length === 1 ? "row" : "rows"}, ${columns.length} ${columns.length === 1 ? "column" : "columns"}`
+            : "No columns yet"
+        }
+        actions={
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-pressed={fullWidth}
+            onClick={() => setFullWidth(!fullWidth)}
+            title={fullWidth ? "Back to the reading width" : "Use the whole width of the screen"}
+          >
+            {fullWidth ? <Minimize2 aria-hidden /> : <MoveHorizontal aria-hidden />}
+            {fullWidth ? "Reading width" : "Full width"}
+          </Button>
+        }
+      >
+        <SpecDocument version={version} />
+      </CollapsibleCard>
     </div>
   );
 }
@@ -415,12 +433,7 @@ function EditVersion({ version }: { version: SpecVersionRead }) {
         items={specCrumbs(version.spec, { label: `v${version.number}`, href: versionHref(version) }, { label })}
       />
       <PageHeader
-        eyebrow={
-          <>
-            <span>Version {version.number}</span>
-            <SpecStatusBadge status={version.status} />
-          </>
-        }
+        eyebrow={<VersionEyebrow version={version} />}
         title={<span className="font-mono">{version.label}</span>}
         description="Each step is saved when you continue. Someone else's save is never overwritten: you'll be asked to reload."
       />
@@ -475,11 +488,7 @@ function EditVersion({ version }: { version: SpecVersionRead }) {
               }}
             />
           ) : (
-            <TableStep
-              version={version}
-              backHref={stepHref(version, "sources")}
-              finishHref={versionHref(version)}
-            />
+            <TableStep version={version} backHref={stepHref(version, "sources")} finishHref={versionHref(version)} />
           )}
         </>
       )}

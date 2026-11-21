@@ -4,6 +4,7 @@
  * SpecSentinel API
  * OpenAPI spec version: 0.1.0
  */
+import type { ColumnType } from './columnType';
 
 /**
  * A column of the specification table (step 3), e.g. Label, Units, Derivation.
@@ -16,6 +17,13 @@ export interface SpecColumn {
      * @maxLength 60
      */
   name: string;
-  required: boolean;
+  type: ColumnType;
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 40
+     */
+  options: string[];
   locked: boolean;
+  width: number | null;
 }

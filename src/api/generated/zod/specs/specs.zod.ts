@@ -291,9 +291,17 @@ export const specsCreateVersionResponseSourcesItemDescriptionOneMax = 5000;
 export const specsCreateVersionResponseColumnsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const specsCreateVersionResponseColumnsItemNameMax = 60;
 
+export const specsCreateVersionResponseColumnsItemTypeDefault = `text`;
+export const specsCreateVersionResponseColumnsItemOptionsItemMax = 40;
+
+export const specsCreateVersionResponseColumnsItemOptionsMax = 30;
+
 export const specsCreateVersionResponseColumnsItemLockedDefault = false;
+export const specsCreateVersionResponseColumnsItemWidthOneMin = 80;
+export const specsCreateVersionResponseColumnsItemWidthOneMax = 800;
+
 export const specsCreateVersionResponseRowsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
-export const specsCreateVersionResponseRowsItemValuesMaxOne = 5000;
+export const specsCreateVersionResponseRowsItemValuesMaxOne = 20000;
 
 
 
@@ -324,13 +332,17 @@ export const SpecsCreateVersionResponse = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.string().regex(specsCreateVersionResponseColumnsItemIdRegExp),
   "name": zod.string().min(1).max(specsCreateVersionResponseColumnsItemNameMax),
-  "required": zod.boolean(),
-  "locked": zod.boolean().default(specsCreateVersionResponseColumnsItemLockedDefault)
+  "type": zod.enum(['text', 'status', 'rich_text']).default(specsCreateVersionResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "options": zod.array(zod.string().min(1).max(specsCreateVersionResponseColumnsItemOptionsItemMax)).max(specsCreateVersionResponseColumnsItemOptionsMax),
+  "locked": zod.boolean().default(specsCreateVersionResponseColumnsItemLockedDefault),
+  "width": zod.union([zod.int().min(specsCreateVersionResponseColumnsItemWidthOneMin).max(specsCreateVersionResponseColumnsItemWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
   "rows": zod.array(zod.object({
   "id": zod.string().regex(specsCreateVersionResponseRowsItemIdRegExp),
   "values": zod.record(zod.string(), zod.string().max(specsCreateVersionResponseRowsItemValuesMaxOne))
 }).describe('A row of the specification table (a variable): its values by column id.\n\nEmpty cells are left out. Values are plain text, kept as typed.')),
+  "textBefore": zod.string(),
+  "textAfter": zod.string(),
   "spec": zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
@@ -386,9 +398,17 @@ export const specsGetVersionResponseSourcesItemDescriptionOneMax = 5000;
 export const specsGetVersionResponseColumnsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const specsGetVersionResponseColumnsItemNameMax = 60;
 
+export const specsGetVersionResponseColumnsItemTypeDefault = `text`;
+export const specsGetVersionResponseColumnsItemOptionsItemMax = 40;
+
+export const specsGetVersionResponseColumnsItemOptionsMax = 30;
+
 export const specsGetVersionResponseColumnsItemLockedDefault = false;
+export const specsGetVersionResponseColumnsItemWidthOneMin = 80;
+export const specsGetVersionResponseColumnsItemWidthOneMax = 800;
+
 export const specsGetVersionResponseRowsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
-export const specsGetVersionResponseRowsItemValuesMaxOne = 5000;
+export const specsGetVersionResponseRowsItemValuesMaxOne = 20000;
 
 
 
@@ -419,13 +439,17 @@ export const SpecsGetVersionResponse = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.string().regex(specsGetVersionResponseColumnsItemIdRegExp),
   "name": zod.string().min(1).max(specsGetVersionResponseColumnsItemNameMax),
-  "required": zod.boolean(),
-  "locked": zod.boolean().default(specsGetVersionResponseColumnsItemLockedDefault)
+  "type": zod.enum(['text', 'status', 'rich_text']).default(specsGetVersionResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "options": zod.array(zod.string().min(1).max(specsGetVersionResponseColumnsItemOptionsItemMax)).max(specsGetVersionResponseColumnsItemOptionsMax),
+  "locked": zod.boolean().default(specsGetVersionResponseColumnsItemLockedDefault),
+  "width": zod.union([zod.int().min(specsGetVersionResponseColumnsItemWidthOneMin).max(specsGetVersionResponseColumnsItemWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
   "rows": zod.array(zod.object({
   "id": zod.string().regex(specsGetVersionResponseRowsItemIdRegExp),
   "values": zod.record(zod.string(), zod.string().max(specsGetVersionResponseRowsItemValuesMaxOne))
 }).describe('A row of the specification table (a variable): its values by column id.\n\nEmpty cells are left out. Values are plain text, kept as typed.')),
+  "textBefore": zod.string(),
+  "textAfter": zod.string(),
   "spec": zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
@@ -504,9 +528,17 @@ export const specsUpdateOutputResponseSourcesItemDescriptionOneMax = 5000;
 export const specsUpdateOutputResponseColumnsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const specsUpdateOutputResponseColumnsItemNameMax = 60;
 
+export const specsUpdateOutputResponseColumnsItemTypeDefault = `text`;
+export const specsUpdateOutputResponseColumnsItemOptionsItemMax = 40;
+
+export const specsUpdateOutputResponseColumnsItemOptionsMax = 30;
+
 export const specsUpdateOutputResponseColumnsItemLockedDefault = false;
+export const specsUpdateOutputResponseColumnsItemWidthOneMin = 80;
+export const specsUpdateOutputResponseColumnsItemWidthOneMax = 800;
+
 export const specsUpdateOutputResponseRowsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
-export const specsUpdateOutputResponseRowsItemValuesMaxOne = 5000;
+export const specsUpdateOutputResponseRowsItemValuesMaxOne = 20000;
 
 
 
@@ -537,13 +569,17 @@ export const SpecsUpdateOutputResponse = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.string().regex(specsUpdateOutputResponseColumnsItemIdRegExp),
   "name": zod.string().min(1).max(specsUpdateOutputResponseColumnsItemNameMax),
-  "required": zod.boolean(),
-  "locked": zod.boolean().default(specsUpdateOutputResponseColumnsItemLockedDefault)
+  "type": zod.enum(['text', 'status', 'rich_text']).default(specsUpdateOutputResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "options": zod.array(zod.string().min(1).max(specsUpdateOutputResponseColumnsItemOptionsItemMax)).max(specsUpdateOutputResponseColumnsItemOptionsMax),
+  "locked": zod.boolean().default(specsUpdateOutputResponseColumnsItemLockedDefault),
+  "width": zod.union([zod.int().min(specsUpdateOutputResponseColumnsItemWidthOneMin).max(specsUpdateOutputResponseColumnsItemWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
   "rows": zod.array(zod.object({
   "id": zod.string().regex(specsUpdateOutputResponseRowsItemIdRegExp),
   "values": zod.record(zod.string(), zod.string().max(specsUpdateOutputResponseRowsItemValuesMaxOne))
 }).describe('A row of the specification table (a variable): its values by column id.\n\nEmpty cells are left out. Values are plain text, kept as typed.')),
+  "textBefore": zod.string(),
+  "textAfter": zod.string(),
   "spec": zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
@@ -618,9 +654,17 @@ export const specsUpdateSourcesResponseSourcesItemDescriptionOneMax = 5000;
 export const specsUpdateSourcesResponseColumnsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const specsUpdateSourcesResponseColumnsItemNameMax = 60;
 
+export const specsUpdateSourcesResponseColumnsItemTypeDefault = `text`;
+export const specsUpdateSourcesResponseColumnsItemOptionsItemMax = 40;
+
+export const specsUpdateSourcesResponseColumnsItemOptionsMax = 30;
+
 export const specsUpdateSourcesResponseColumnsItemLockedDefault = false;
+export const specsUpdateSourcesResponseColumnsItemWidthOneMin = 80;
+export const specsUpdateSourcesResponseColumnsItemWidthOneMax = 800;
+
 export const specsUpdateSourcesResponseRowsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
-export const specsUpdateSourcesResponseRowsItemValuesMaxOne = 5000;
+export const specsUpdateSourcesResponseRowsItemValuesMaxOne = 20000;
 
 
 
@@ -651,13 +695,17 @@ export const SpecsUpdateSourcesResponse = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.string().regex(specsUpdateSourcesResponseColumnsItemIdRegExp),
   "name": zod.string().min(1).max(specsUpdateSourcesResponseColumnsItemNameMax),
-  "required": zod.boolean(),
-  "locked": zod.boolean().default(specsUpdateSourcesResponseColumnsItemLockedDefault)
+  "type": zod.enum(['text', 'status', 'rich_text']).default(specsUpdateSourcesResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "options": zod.array(zod.string().min(1).max(specsUpdateSourcesResponseColumnsItemOptionsItemMax)).max(specsUpdateSourcesResponseColumnsItemOptionsMax),
+  "locked": zod.boolean().default(specsUpdateSourcesResponseColumnsItemLockedDefault),
+  "width": zod.union([zod.int().min(specsUpdateSourcesResponseColumnsItemWidthOneMin).max(specsUpdateSourcesResponseColumnsItemWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
   "rows": zod.array(zod.object({
   "id": zod.string().regex(specsUpdateSourcesResponseRowsItemIdRegExp),
   "values": zod.record(zod.string(), zod.string().max(specsUpdateSourcesResponseRowsItemValuesMaxOne))
 }).describe('A row of the specification table (a variable): its values by column id.\n\nEmpty cells are left out. Values are plain text, kept as typed.')),
+  "textBefore": zod.string(),
+  "textAfter": zod.string(),
   "spec": zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
@@ -699,7 +747,15 @@ export const SpecsUpdateColumnsParams = zod.object({
 export const specsUpdateColumnsBodyColumnsItemIdOneRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const specsUpdateColumnsBodyColumnsItemNameMax = 60;
 
+export const specsUpdateColumnsBodyColumnsItemTypeDefault = `text`;
+export const specsUpdateColumnsBodyColumnsItemOptionsItemMax = 40;
+
+export const specsUpdateColumnsBodyColumnsItemOptionsMax = 30;
+
 export const specsUpdateColumnsBodyColumnsItemLockedDefault = false;
+export const specsUpdateColumnsBodyColumnsItemWidthOneMin = 80;
+export const specsUpdateColumnsBodyColumnsItemWidthOneMax = 800;
+
 export const specsUpdateColumnsBodyColumnsMax = 50;
 
 
@@ -708,8 +764,10 @@ export const SpecsUpdateColumnsBody = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.union([zod.string().regex(specsUpdateColumnsBodyColumnsItemIdOneRegExp),zod.null()]).optional(),
   "name": zod.string().min(1).max(specsUpdateColumnsBodyColumnsItemNameMax),
-  "required": zod.boolean(),
-  "locked": zod.boolean().default(specsUpdateColumnsBodyColumnsItemLockedDefault)
+  "type": zod.enum(['text', 'status', 'rich_text']).default(specsUpdateColumnsBodyColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "options": zod.array(zod.string().min(1).max(specsUpdateColumnsBodyColumnsItemOptionsItemMax)).max(specsUpdateColumnsBodyColumnsItemOptionsMax).optional(),
+  "locked": zod.boolean().default(specsUpdateColumnsBodyColumnsItemLockedDefault),
+  "width": zod.union([zod.int().min(specsUpdateColumnsBodyColumnsItemWidthOneMin).max(specsUpdateColumnsBodyColumnsItemWidthOneMax),zod.null()]).optional()
 }).describe('A column as sent by the client: without an id it\'s new and gets one.')).max(specsUpdateColumnsBodyColumnsMax),
   "revision": zod.int()
 }).describe('The whole column list in order: adding, editing, moving and deleting all send it.')
@@ -731,9 +789,17 @@ export const specsUpdateColumnsResponseSourcesItemDescriptionOneMax = 5000;
 export const specsUpdateColumnsResponseColumnsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const specsUpdateColumnsResponseColumnsItemNameMax = 60;
 
+export const specsUpdateColumnsResponseColumnsItemTypeDefault = `text`;
+export const specsUpdateColumnsResponseColumnsItemOptionsItemMax = 40;
+
+export const specsUpdateColumnsResponseColumnsItemOptionsMax = 30;
+
 export const specsUpdateColumnsResponseColumnsItemLockedDefault = false;
+export const specsUpdateColumnsResponseColumnsItemWidthOneMin = 80;
+export const specsUpdateColumnsResponseColumnsItemWidthOneMax = 800;
+
 export const specsUpdateColumnsResponseRowsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
-export const specsUpdateColumnsResponseRowsItemValuesMaxOne = 5000;
+export const specsUpdateColumnsResponseRowsItemValuesMaxOne = 20000;
 
 
 
@@ -764,13 +830,17 @@ export const SpecsUpdateColumnsResponse = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.string().regex(specsUpdateColumnsResponseColumnsItemIdRegExp),
   "name": zod.string().min(1).max(specsUpdateColumnsResponseColumnsItemNameMax),
-  "required": zod.boolean(),
-  "locked": zod.boolean().default(specsUpdateColumnsResponseColumnsItemLockedDefault)
+  "type": zod.enum(['text', 'status', 'rich_text']).default(specsUpdateColumnsResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "options": zod.array(zod.string().min(1).max(specsUpdateColumnsResponseColumnsItemOptionsItemMax)).max(specsUpdateColumnsResponseColumnsItemOptionsMax),
+  "locked": zod.boolean().default(specsUpdateColumnsResponseColumnsItemLockedDefault),
+  "width": zod.union([zod.int().min(specsUpdateColumnsResponseColumnsItemWidthOneMin).max(specsUpdateColumnsResponseColumnsItemWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
   "rows": zod.array(zod.object({
   "id": zod.string().regex(specsUpdateColumnsResponseRowsItemIdRegExp),
   "values": zod.record(zod.string(), zod.string().max(specsUpdateColumnsResponseRowsItemValuesMaxOne))
 }).describe('A row of the specification table (a variable): its values by column id.\n\nEmpty cells are left out. Values are plain text, kept as typed.')),
+  "textBefore": zod.string(),
+  "textAfter": zod.string(),
   "spec": zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
@@ -836,9 +906,17 @@ export const specsAddRowResponseSourcesItemDescriptionOneMax = 5000;
 export const specsAddRowResponseColumnsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const specsAddRowResponseColumnsItemNameMax = 60;
 
+export const specsAddRowResponseColumnsItemTypeDefault = `text`;
+export const specsAddRowResponseColumnsItemOptionsItemMax = 40;
+
+export const specsAddRowResponseColumnsItemOptionsMax = 30;
+
 export const specsAddRowResponseColumnsItemLockedDefault = false;
+export const specsAddRowResponseColumnsItemWidthOneMin = 80;
+export const specsAddRowResponseColumnsItemWidthOneMax = 800;
+
 export const specsAddRowResponseRowsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
-export const specsAddRowResponseRowsItemValuesMaxOne = 5000;
+export const specsAddRowResponseRowsItemValuesMaxOne = 20000;
 
 
 
@@ -869,13 +947,17 @@ export const SpecsAddRowResponse = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.string().regex(specsAddRowResponseColumnsItemIdRegExp),
   "name": zod.string().min(1).max(specsAddRowResponseColumnsItemNameMax),
-  "required": zod.boolean(),
-  "locked": zod.boolean().default(specsAddRowResponseColumnsItemLockedDefault)
+  "type": zod.enum(['text', 'status', 'rich_text']).default(specsAddRowResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "options": zod.array(zod.string().min(1).max(specsAddRowResponseColumnsItemOptionsItemMax)).max(specsAddRowResponseColumnsItemOptionsMax),
+  "locked": zod.boolean().default(specsAddRowResponseColumnsItemLockedDefault),
+  "width": zod.union([zod.int().min(specsAddRowResponseColumnsItemWidthOneMin).max(specsAddRowResponseColumnsItemWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
   "rows": zod.array(zod.object({
   "id": zod.string().regex(specsAddRowResponseRowsItemIdRegExp),
   "values": zod.record(zod.string(), zod.string().max(specsAddRowResponseRowsItemValuesMaxOne))
 }).describe('A row of the specification table (a variable): its values by column id.\n\nEmpty cells are left out. Values are plain text, kept as typed.')),
+  "textBefore": zod.string(),
+  "textAfter": zod.string(),
   "spec": zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
@@ -916,7 +998,7 @@ export const SpecsUpdateRowParams = zod.object({
   "row_id": zod.string().regex(specsUpdateRowPathRowIdRegExp)
 })
 
-export const specsUpdateRowBodyValuesMaxOne = 5000;
+export const specsUpdateRowBodyValuesMaxOne = 20000;
 
 
 
@@ -941,9 +1023,17 @@ export const specsUpdateRowResponseSourcesItemDescriptionOneMax = 5000;
 export const specsUpdateRowResponseColumnsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const specsUpdateRowResponseColumnsItemNameMax = 60;
 
+export const specsUpdateRowResponseColumnsItemTypeDefault = `text`;
+export const specsUpdateRowResponseColumnsItemOptionsItemMax = 40;
+
+export const specsUpdateRowResponseColumnsItemOptionsMax = 30;
+
 export const specsUpdateRowResponseColumnsItemLockedDefault = false;
+export const specsUpdateRowResponseColumnsItemWidthOneMin = 80;
+export const specsUpdateRowResponseColumnsItemWidthOneMax = 800;
+
 export const specsUpdateRowResponseRowsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
-export const specsUpdateRowResponseRowsItemValuesMaxOne = 5000;
+export const specsUpdateRowResponseRowsItemValuesMaxOne = 20000;
 
 
 
@@ -974,13 +1064,17 @@ export const SpecsUpdateRowResponse = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.string().regex(specsUpdateRowResponseColumnsItemIdRegExp),
   "name": zod.string().min(1).max(specsUpdateRowResponseColumnsItemNameMax),
-  "required": zod.boolean(),
-  "locked": zod.boolean().default(specsUpdateRowResponseColumnsItemLockedDefault)
+  "type": zod.enum(['text', 'status', 'rich_text']).default(specsUpdateRowResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "options": zod.array(zod.string().min(1).max(specsUpdateRowResponseColumnsItemOptionsItemMax)).max(specsUpdateRowResponseColumnsItemOptionsMax),
+  "locked": zod.boolean().default(specsUpdateRowResponseColumnsItemLockedDefault),
+  "width": zod.union([zod.int().min(specsUpdateRowResponseColumnsItemWidthOneMin).max(specsUpdateRowResponseColumnsItemWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
   "rows": zod.array(zod.object({
   "id": zod.string().regex(specsUpdateRowResponseRowsItemIdRegExp),
   "values": zod.record(zod.string(), zod.string().max(specsUpdateRowResponseRowsItemValuesMaxOne))
 }).describe('A row of the specification table (a variable): its values by column id.\n\nEmpty cells are left out. Values are plain text, kept as typed.')),
+  "textBefore": zod.string(),
+  "textAfter": zod.string(),
   "spec": zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
@@ -1038,9 +1132,17 @@ export const specsDeleteRowResponseSourcesItemDescriptionOneMax = 5000;
 export const specsDeleteRowResponseColumnsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const specsDeleteRowResponseColumnsItemNameMax = 60;
 
+export const specsDeleteRowResponseColumnsItemTypeDefault = `text`;
+export const specsDeleteRowResponseColumnsItemOptionsItemMax = 40;
+
+export const specsDeleteRowResponseColumnsItemOptionsMax = 30;
+
 export const specsDeleteRowResponseColumnsItemLockedDefault = false;
+export const specsDeleteRowResponseColumnsItemWidthOneMin = 80;
+export const specsDeleteRowResponseColumnsItemWidthOneMax = 800;
+
 export const specsDeleteRowResponseRowsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
-export const specsDeleteRowResponseRowsItemValuesMaxOne = 5000;
+export const specsDeleteRowResponseRowsItemValuesMaxOne = 20000;
 
 
 
@@ -1071,13 +1173,17 @@ export const SpecsDeleteRowResponse = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.string().regex(specsDeleteRowResponseColumnsItemIdRegExp),
   "name": zod.string().min(1).max(specsDeleteRowResponseColumnsItemNameMax),
-  "required": zod.boolean(),
-  "locked": zod.boolean().default(specsDeleteRowResponseColumnsItemLockedDefault)
+  "type": zod.enum(['text', 'status', 'rich_text']).default(specsDeleteRowResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "options": zod.array(zod.string().min(1).max(specsDeleteRowResponseColumnsItemOptionsItemMax)).max(specsDeleteRowResponseColumnsItemOptionsMax),
+  "locked": zod.boolean().default(specsDeleteRowResponseColumnsItemLockedDefault),
+  "width": zod.union([zod.int().min(specsDeleteRowResponseColumnsItemWidthOneMin).max(specsDeleteRowResponseColumnsItemWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
   "rows": zod.array(zod.object({
   "id": zod.string().regex(specsDeleteRowResponseRowsItemIdRegExp),
   "values": zod.record(zod.string(), zod.string().max(specsDeleteRowResponseRowsItemValuesMaxOne))
 }).describe('A row of the specification table (a variable): its values by column id.\n\nEmpty cells are left out. Values are plain text, kept as typed.')),
+  "textBefore": zod.string(),
+  "textAfter": zod.string(),
   "spec": zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
@@ -1143,9 +1249,17 @@ export const specsMoveRowResponseSourcesItemDescriptionOneMax = 5000;
 export const specsMoveRowResponseColumnsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const specsMoveRowResponseColumnsItemNameMax = 60;
 
+export const specsMoveRowResponseColumnsItemTypeDefault = `text`;
+export const specsMoveRowResponseColumnsItemOptionsItemMax = 40;
+
+export const specsMoveRowResponseColumnsItemOptionsMax = 30;
+
 export const specsMoveRowResponseColumnsItemLockedDefault = false;
+export const specsMoveRowResponseColumnsItemWidthOneMin = 80;
+export const specsMoveRowResponseColumnsItemWidthOneMax = 800;
+
 export const specsMoveRowResponseRowsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
-export const specsMoveRowResponseRowsItemValuesMaxOne = 5000;
+export const specsMoveRowResponseRowsItemValuesMaxOne = 20000;
 
 
 
@@ -1176,13 +1290,135 @@ export const SpecsMoveRowResponse = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.string().regex(specsMoveRowResponseColumnsItemIdRegExp),
   "name": zod.string().min(1).max(specsMoveRowResponseColumnsItemNameMax),
-  "required": zod.boolean(),
-  "locked": zod.boolean().default(specsMoveRowResponseColumnsItemLockedDefault)
+  "type": zod.enum(['text', 'status', 'rich_text']).default(specsMoveRowResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "options": zod.array(zod.string().min(1).max(specsMoveRowResponseColumnsItemOptionsItemMax)).max(specsMoveRowResponseColumnsItemOptionsMax),
+  "locked": zod.boolean().default(specsMoveRowResponseColumnsItemLockedDefault),
+  "width": zod.union([zod.int().min(specsMoveRowResponseColumnsItemWidthOneMin).max(specsMoveRowResponseColumnsItemWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
   "rows": zod.array(zod.object({
   "id": zod.string().regex(specsMoveRowResponseRowsItemIdRegExp),
   "values": zod.record(zod.string(), zod.string().max(specsMoveRowResponseRowsItemValuesMaxOne))
 }).describe('A row of the specification table (a variable): its values by column id.\n\nEmpty cells are left out. Values are plain text, kept as typed.')),
+  "textBefore": zod.string(),
+  "textAfter": zod.string(),
+  "spec": zod.object({
+  "id": zod.uuid(),
+  "identifier": zod.string(),
+  "versionLabel": zod.string(),
+  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
+  "customName": zod.union([zod.string(),zod.null()]),
+  "currentVersion": zod.union([zod.int(),zod.null()]),
+  "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
+  "study": zod.object({
+  "id": zod.uuid(),
+  "number": zod.string(),
+  "title": zod.union([zod.string(),zod.null()])
+}).describe('Short form, e.g. for breadcrumbs.'),
+  "project": zod.object({
+  "id": zod.uuid(),
+  "code": zod.string(),
+  "title": zod.union([zod.string(),zod.null()])
+}).describe('Short form, e.g. for breadcrumbs.'),
+  "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
+  "permissions": zod.array(zod.string()),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true})
+}),
+  "permissions": zod.array(zod.string())
+})
+
+/**
+ * Set the rich text shown before and/or after the specification table ("" removes it).
+ * @summary Update Texts
+ */
+
+
+
+export const SpecsUpdateTextsParams = zod.object({
+  "spec_id": zod.uuid(),
+  "number": zod.int().min(1)
+})
+
+export const specsUpdateTextsBodyTextBeforeOneMax = 20000;
+
+export const specsUpdateTextsBodyTextAfterOneMax = 20000;
+
+
+
+export const SpecsUpdateTextsBody = zod.object({
+  "textBefore": zod.union([zod.string().max(specsUpdateTextsBodyTextBeforeOneMax),zod.null()]).optional(),
+  "textAfter": zod.union([zod.string().max(specsUpdateTextsBodyTextAfterOneMax),zod.null()]).optional()
+}).describe('The rich text before / after the table: only the ones sent change; "" removes one.')
+
+export const specsUpdateTextsResponseOutputOneDatasetNameRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0-9._-]*$');
+export const specsUpdateTextsResponseOutputOneDatasetLabelOneMax = 200;
+
+export const specsUpdateTextsResponseOutputOneDatasetFormatDefault = `CSV`;
+export const specsUpdateTextsResponseOutputOneDatasetFormatMax = 40;
+
+export const specsUpdateTextsResponseOutputOneSortKeysItemRegExp = new RegExp('^[A-Z][A-Z0-9_]*$');
+export const specsUpdateTextsResponseOutputOneSortKeysMax = 20;
+
+export const specsUpdateTextsResponseSourcesItemNameRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0-9._-]*$');
+export const specsUpdateTextsResponseSourcesItemModelOneMax = 50;
+
+export const specsUpdateTextsResponseSourcesItemDescriptionOneMax = 5000;
+
+export const specsUpdateTextsResponseColumnsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
+export const specsUpdateTextsResponseColumnsItemNameMax = 60;
+
+export const specsUpdateTextsResponseColumnsItemTypeDefault = `text`;
+export const specsUpdateTextsResponseColumnsItemOptionsItemMax = 40;
+
+export const specsUpdateTextsResponseColumnsItemOptionsMax = 30;
+
+export const specsUpdateTextsResponseColumnsItemLockedDefault = false;
+export const specsUpdateTextsResponseColumnsItemWidthOneMin = 80;
+export const specsUpdateTextsResponseColumnsItemWidthOneMax = 800;
+
+export const specsUpdateTextsResponseRowsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
+export const specsUpdateTextsResponseRowsItemValuesMaxOne = 20000;
+
+
+
+export const SpecsUpdateTextsResponse = zod.object({
+  "number": zod.int(),
+  "label": zod.string(),
+  "status": zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),
+  "datasetName": zod.union([zod.string(),zod.null()]),
+  "datasetFormat": zod.union([zod.string(),zod.null()]),
+  "sourceCount": zod.int(),
+  "columnCount": zod.int(),
+  "rowCount": zod.int(),
+  "createdBy": zod.union([zod.string(),zod.null()]),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "revision": zod.int(),
+  "output": zod.union([zod.object({
+  "datasetName": zod.string().regex(specsUpdateTextsResponseOutputOneDatasetNameRegExp),
+  "datasetLabel": zod.union([zod.string().max(specsUpdateTextsResponseOutputOneDatasetLabelOneMax),zod.null()]),
+  "datasetFormat": zod.string().min(1).max(specsUpdateTextsResponseOutputOneDatasetFormatMax).default(specsUpdateTextsResponseOutputOneDatasetFormatDefault),
+  "sortKeys": zod.array(zod.string().regex(specsUpdateTextsResponseOutputOneSortKeysItemRegExp)).max(specsUpdateTextsResponseOutputOneSortKeysMax)
+}).describe('Step 1: the NONMEM dataset the specification produces.'),zod.null()]),
+  "sources": zod.array(zod.object({
+  "name": zod.string().regex(specsUpdateTextsResponseSourcesItemNameRegExp),
+  "model": zod.union([zod.string().max(specsUpdateTextsResponseSourcesItemModelOneMax),zod.null()]),
+  "description": zod.union([zod.string().max(specsUpdateTextsResponseSourcesItemDescriptionOneMax),zod.null()])
+}).describe('A dataset the output is built from. Only its name: the data never comes here.')),
+  "columns": zod.array(zod.object({
+  "id": zod.string().regex(specsUpdateTextsResponseColumnsItemIdRegExp),
+  "name": zod.string().min(1).max(specsUpdateTextsResponseColumnsItemNameMax),
+  "type": zod.enum(['text', 'status', 'rich_text']).default(specsUpdateTextsResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "options": zod.array(zod.string().min(1).max(specsUpdateTextsResponseColumnsItemOptionsItemMax)).max(specsUpdateTextsResponseColumnsItemOptionsMax),
+  "locked": zod.boolean().default(specsUpdateTextsResponseColumnsItemLockedDefault),
+  "width": zod.union([zod.int().min(specsUpdateTextsResponseColumnsItemWidthOneMin).max(specsUpdateTextsResponseColumnsItemWidthOneMax),zod.null()])
+}).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
+  "rows": zod.array(zod.object({
+  "id": zod.string().regex(specsUpdateTextsResponseRowsItemIdRegExp),
+  "values": zod.record(zod.string(), zod.string().max(specsUpdateTextsResponseRowsItemValuesMaxOne))
+}).describe('A row of the specification table (a variable): its values by column id.\n\nEmpty cells are left out. Values are plain text, kept as typed.')),
+  "textBefore": zod.string(),
+  "textAfter": zod.string(),
   "spec": zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),

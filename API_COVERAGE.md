@@ -1,8 +1,8 @@
 # API coverage
 
-Which SpecSentinel API endpoints the frontend uses. Generated on 2026-11-19 by `pnpm api:coverage`; don't edit by hand.
+Which SpecSentinel API endpoints the frontend uses. Generated on 2026-11-21 by `pnpm api:coverage`; don't edit by hand.
 
-**40 of 41** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
+**41 of 42** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
 
 For each endpoint's inputs and outputs, see the backend's interactive docs (`/docs`).
 
@@ -83,3 +83,4 @@ For each endpoint's inputs and outputs, see the backend's interactive docs (`/do
 | `PATCH /v1/specs/{spec_id}/versions/{number}/rows/{row_id}` | Set some cells of a row by column id ("" empties one); the other cells are kept. | ✅ Used | `features/specs/components/TableStep.tsx` |
 | `DELETE /v1/specs/{spec_id}/versions/{number}/rows/{row_id}` | Delete a row and its values. | ✅ Used | `features/specs/components/TableStep.tsx` |
 | `POST /v1/specs/{spec_id}/versions/{number}/rows/{row_id}/move` | Move a row to another position (0 = first). | ✅ Used | `features/specs/components/TableStep.tsx` |
+| `PUT /v1/specs/{spec_id}/versions/{number}/texts` | Set the rich text shown before and/or after the specification table ("" removes it). | ✅ Used | `features/specs/components/TableStep.tsx` |

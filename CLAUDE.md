@@ -58,6 +58,9 @@ For any UI work, follow the **frontend-design skill** ([.claude/skills/frontend-
 
 ## Conventions
 
+- **Remove what a change makes unnecessary.** When an approach or feature changes, delete the code it no longer needs in the same change: unused components, helpers, constants, schemas, API fields and endpoints, tests, docs, and dummy or placeholder code. Search for the old names before finishing; stored data that loses a field gets a migration. Leftovers are a bug, not a cleanup for later.
+- **No duplicate code: make it reusable.** When markup, styling (long class strings), logic or structure would appear a second time, extract a reusable component, hook or helper and use it everywhere (client: `src/components/shared/` when used across features, the feature's `components/` within one; server: a shared function or module). Look for an existing one before writing new code.
+
 - `src/components/ui/` holds shadcn components. They're our code: edit them freely.
 - **Every button shows a pointer cursor** (and disabled ones a not-allowed cursor). This is set globally in `globals.css` (`@layer base`), so don't add `cursor-pointer` per component; anything clickable that isn't a `<button>`/link must use `role="button"` to get it.
 - **Layouts never hold back `{children}`** (no "show a spinner until the user loads" around the page). Next.js prerenders every route into a static shell for instant navigation; a layout that swaps the page for a fallback makes Next drop the page ("segment dropped from rendering"). Render the frame and the page always; let only the parts that need data show skeletons. Don't silence it with `export const instant = false`.

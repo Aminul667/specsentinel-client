@@ -4,21 +4,14 @@ import { Shrink, ZoomIn, ZoomOut } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useStoredState } from "@/hooks/useStoredState";
 
 export const MIN_ZOOM = 0.5;
 export const MAX_ZOOM = 1;
 const STEP = 0.1;
 
 const clamp = (zoom: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(zoom * 100) / 100));
-
-function readStored(key: string): number {
-  try {
-    const stored = Number(window.localStorage.getItem(key));
-    return stored ? clamp(stored) : MAX_ZOOM;
-  } catch {
-    return MAX_ZOOM; // storage blocked: just start at 100%
-  }
-}
+const parseZoom = (stored: string) => (Number(stored) ? clamp(Number(stored)) : undefined);
 
 /**
  * Zoom for one wide table, remembered in this browser under `storageKey`.
@@ -26,19 +19,13 @@ function readStored(key: string): number {
  * Only for components that render in the browser (after their data loads), as it reads storage.
  */
 export function useTableZoom(storageKey: string) {
-  const [zoom, setZoomState] = useState(() => (typeof window === "undefined" ? MAX_ZOOM : readStored(storageKey)));
+  const [zoom, storeZoom] = useStoredState(storageKey, MAX_ZOOM, parseZoom);
   // Set when "Fit" can't fit the table even at the smallest zoom
   const [stillWider, setStillWider] = useState(false);
 
   const setZoom = (next: number) => {
-    const value = clamp(next);
-    setZoomState(value);
+    storeZoom(clamp(next));
     setStillWider(false);
-    try {
-      window.localStorage.setItem(storageKey, String(value));
-    } catch {
-      // not remembered; fine
-    }
   };
 
   /** The zoom at which `table` fits the visible width of `container` (never above 100%). */

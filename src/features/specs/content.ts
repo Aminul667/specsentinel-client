@@ -125,29 +125,3 @@ export const SOURCE_DATASETS: ComboboxOption[] = [
 
 /** The fixed first column: row numbers. Shown, never stored, and its name is reserved. */
 export const ROW_NUMBER_COLUMN = "#";
-
-/** Offered by "Start with common columns"; the user can edit or delete any of them. */
-export const COMMON_COLUMNS = [
-  { name: "Variable", required: true },
-  { name: "Label", required: true },
-  { name: "Type", required: true },
-  { name: "Units", required: false },
-  { name: "Source", required: false },
-  { name: "Derivation", required: true },
-  { name: "Comments", required: false },
-];
-
-/** The add/edit column form; `otherNames` are the columns it must not duplicate. */
-export function columnSchema(otherNames: string[]) {
-  const taken = new Set([ROW_NUMBER_COLUMN, ...otherNames].map((name) => name.trim().toLowerCase()));
-  return z.object({
-    name: z
-      .string()
-      .trim()
-      .min(1, "Give the column a name.")
-      .max(60)
-      .refine((name) => !taken.has(name.toLowerCase()), "There's already a column with this name."),
-    required: z.enum(["mandatory", "optional"]),
-  });
-}
-export type ColumnValues = z.input<ReturnType<typeof columnSchema>>;

@@ -4,6 +4,7 @@
  * SpecSentinel API
  * OpenAPI spec version: 0.1.0
  */
+import type { ColumnType } from './columnType';
 
 /**
  * A column as sent by the client: without an id it's new and gets one.
@@ -15,6 +16,13 @@ export interface ColumnInput {
      * @maxLength 60
      */
   name: string;
-  required: boolean;
+  type?: ColumnType;
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 40
+     */
+  options?: string[];
   locked?: boolean;
+  width?: number | null;
 }
