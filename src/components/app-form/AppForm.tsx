@@ -2,6 +2,7 @@
 
 import "@/lib/zod";
 
+import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   type DefaultValues,
@@ -21,11 +22,7 @@ import { cn } from "@/lib/utils";
 type FormSchema = z.ZodType<FieldValues, FieldValues>;
 type FormInput<S extends FormSchema> = z.input<S>;
 type FormOutput<S extends FormSchema> = z.output<S>;
-export type AppFormMethods<S extends FormSchema> = UseFormReturn<
-  FormInput<S>,
-  unknown,
-  FormOutput<S>
->;
+export type AppFormMethods<S extends FormSchema> = UseFormReturn<FormInput<S>, unknown, FormOutput<S>>;
 
 type AppFormProps<S extends FormSchema> = {
   /** Usually a generated schema from `@/api/generated/zod`, optionally extended. */
@@ -35,6 +32,8 @@ type AppFormProps<S extends FormSchema> = {
   onSubmit: (values: FormOutput<S>, form: AppFormMethods<S>) => unknown;
   children: React.ReactNode;
   className?: string;
+  /** Told whenever the form gets (or loses) changes not yet saved, e.g. to warn before leaving. */
+  onDirtyChange?: (dirty: boolean) => void;
 };
 
 /**
@@ -51,6 +50,7 @@ export function AppForm<S extends FormSchema>({
   onSubmit,
   children,
   className,
+  onDirtyChange,
 }: AppFormProps<S>) {
   const form = useForm<FormInput<S>, unknown, FormOutput<S>>({
     resolver: zodResolver(schema),
@@ -71,6 +71,7 @@ export function AppForm<S extends FormSchema>({
       <form noValidate onSubmit={handleSubmit} className={cn("grid gap-5", className)}>
         <FormServerError />
         {children}
+        {onDirtyChange && <DirtyWatcher onDirtyChange={onDirtyChange} />}
       </form>
     </FormProvider>
   );
@@ -87,9 +88,13 @@ function showServerErrors<S extends FormSchema>(form: AppFormMethods<S>, error: 
       const name = source.path.split(" => ").join(".");
       const topLevel = name.split(".")[0] ?? "";
       if (name && topLevel in values) {
-        form.setError(name as Path<FormInput<S>>, { type: "server", message: source.message }, {
-          shouldFocus: !focused,
-        });
+        form.setError(
+          name as Path<FormInput<S>>,
+          { type: "server", message: source.message },
+          {
+            shouldFocus: !focused,
+          },
+        );
         focused = true;
       } else if (source.message && source.message !== error.message) {
         unmatched.push(source.message);
@@ -117,4 +122,11 @@ function FormServerError() {
       {message}
     </p>
   );
+}
+
+/** Reports the form's "has unsaved changes" state whenever it changes. */
+function DirtyWatcher({ onDirtyChange }: { onDirtyChange: (dirty: boolean) => void }) {
+  const { isDirty } = useFormState();
+  useEffect(() => onDirtyChange(isDirty), [isDirty, onDirtyChange]);
+  return null;
 }

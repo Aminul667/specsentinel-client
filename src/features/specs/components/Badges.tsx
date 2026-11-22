@@ -1,5 +1,6 @@
-import type { MemberRole, SpecVersionStatus } from "@/api/generated/models";
+import type { InnerAccessRead, MemberRole, SpecVersionStatus } from "@/api/generated/models";
 import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { MEMBER_ROLES, NOT_STARTED, VERSION_STATUSES } from "../labels";
 
@@ -16,7 +17,42 @@ export function SpecStatusBadge({ status, className }: { status: SpecVersionStat
   return <Badge className={cn(info.className, className)}>{info.label}</Badge>;
 }
 
-/** The user's role on a project, study or specification ("Limited access": they only navigate through it). */
-export function RoleBadge({ role }: { role: MemberRole | null | undefined }) {
-  return <Badge variant="outline">{role ? MEMBER_ROLES[role] : "Limited access"}</Badge>;
+/** Joins places for a sentence: "A", "A and B", "A, B, C and 2 more". */
+function listPlaces(places: string[], shown = 3) {
+  if (places.length === 1) return places[0];
+  if (places.length <= shown) return `${places.slice(0, -1).join(", ")} and ${places.at(-1)}`;
+  return `${places.slice(0, shown).join(", ")} and ${places.length - shown} more`;
+}
+
+/** Why someone with access only inside a project or study sees it, e.g.
+ * "You're a reviewer on SPEC-1001-PPK only, not on the whole project." */
+export function innerAccessNote(access: InnerAccessRead, level: "project" | "study") {
+  const role = MEMBER_ROLES[access.role].toLowerCase();
+  const article = /^[aeiou]/.test(role) ? "an" : "a";
+  return `You're ${article} ${role} on ${listPlaces(access.places)} only, not on the whole ${level}.`;
+}
+
+type RoleBadgeProps = {
+  role: MemberRole | null | undefined;
+  /** For a project or study the user sees only through something inside it: their role there */
+  innerAccess?: InnerAccessRead | null;
+  level?: "project" | "study";
+};
+
+/** The user's role on a project, study or specification. Without a role of their own, the role
+ * they have inside it, with a note on hover (and keyboard focus) saying where. */
+export function RoleBadge({ role, innerAccess, level = "project" }: RoleBadgeProps) {
+  if (role || !innerAccess) return <Badge variant="outline">{role ? MEMBER_ROLES[role] : "Limited access"}</Badge>;
+  const label = MEMBER_ROLES[innerAccess.role];
+  const note = innerAccessNote(innerAccess, level);
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Badge variant="outline" tabIndex={0} aria-label={`${label}: ${note}`} className="cursor-help border-dashed">
+          {label}
+        </Badge>
+      </TooltipTrigger>
+      <TooltipContent className="max-w-xs">{note}</TooltipContent>
+    </Tooltip>
+  );
 }

@@ -3,6 +3,7 @@
 import { ArrowRight, Lock, Minimize2, MoveHorizontal, Pencil, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -19,6 +20,7 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { LoadError } from "@/components/shared/LoadError";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { PageSkeleton } from "@/components/shared/PageSkeleton";
+import { UnsavedChangesGuard } from "@/components/shared/UnsavedChangesGuard";
 import { type Step, Stepper } from "@/components/shared/Stepper";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -138,6 +140,7 @@ export function NewVersionView() {
   const spec = useSpecsGetSpec(specId);
   const create = useSpecsCreateVersion();
   const refresh = useRefreshProjectData();
+  const [dirty, setDirty] = useState(false);
 
   if (spec.isPending) return <PageSkeleton label="Loading the specification" />;
   if (spec.isError) {
@@ -181,7 +184,9 @@ export function NewVersionView() {
       ) : (
         <>
           <Stepper steps={wizardSteps(null, "output")} />
+          <UnsavedChangesGuard when={dirty} />
           <OutputStepForm
+            onDirtyChange={setDirty}
             defaultValues={outputToForm(null)}
             submitLabel="Save and continue"
             back={{ href: backHref, label: "Cancel" }}
@@ -421,6 +426,8 @@ function EditVersion({ version }: { version: SpecVersionRead }) {
   const updateOutput = useSpecsUpdateOutput();
   const updateSources = useSpecsUpdateSources();
   const refresh = useRefreshProjectData();
+  // Steps 1 and 2 are forms: ask before leaving one with unsaved changes
+  const [dirty, setDirty] = useState(false);
 
   const requested = searchParams.get("step");
   const step: StepId = STEP_IDS.find((id) => id === requested) ?? "output";
@@ -450,8 +457,10 @@ function EditVersion({ version }: { version: SpecVersionRead }) {
       ) : (
         <>
           <Stepper steps={wizardSteps(version, step)} />
+          <UnsavedChangesGuard when={dirty && step !== "table"} />
           {step === "output" ? (
             <OutputStepForm
+              onDirtyChange={setDirty}
               // A fresh form whenever a newer revision loads
               key={`output-${version.revision}`}
               defaultValues={outputToForm(version.output)}
@@ -473,6 +482,7 @@ function EditVersion({ version }: { version: SpecVersionRead }) {
             />
           ) : step === "sources" ? (
             <SourcesStepForm
+              onDirtyChange={setDirty}
               key={`sources-${version.revision}`}
               defaultValues={sourcesToForm(version.sources)}
               submitLabel="Save and continue"

@@ -28,6 +28,10 @@ export const StudiesListStudiesResponseItem = zod.object({
 }).describe('Short form, e.g. for breadcrumbs.'),
   "specCount": zod.int(),
   "myRole": zod.union([zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),zod.null()]),
+  "innerAccess": zod.union([zod.object({
+  "role": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
+  "places": zod.array(zod.string())
+}).describe('No role on this project/study itself, but access to things inside it.'),zod.null()]).optional(),
   "permissions": zod.array(zod.string()),
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true})
@@ -73,6 +77,10 @@ export const StudiesCreateStudyResponse = zod.object({
 }).describe('Short form, e.g. for breadcrumbs.'),
   "specCount": zod.int(),
   "myRole": zod.union([zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),zod.null()]),
+  "innerAccess": zod.union([zod.object({
+  "role": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
+  "places": zod.array(zod.string())
+}).describe('No role on this project/study itself, but access to things inside it.'),zod.null()]).optional(),
   "permissions": zod.array(zod.string()),
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true})
@@ -99,6 +107,10 @@ export const StudiesGetStudyResponse = zod.object({
 }).describe('Short form, e.g. for breadcrumbs.'),
   "specCount": zod.int(),
   "myRole": zod.union([zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),zod.null()]),
+  "innerAccess": zod.union([zod.object({
+  "role": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
+  "places": zod.array(zod.string())
+}).describe('No role on this project/study itself, but access to things inside it.'),zod.null()]).optional(),
   "permissions": zod.array(zod.string()),
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true})
@@ -139,6 +151,10 @@ export const StudiesUpdateStudyResponse = zod.object({
 }).describe('Short form, e.g. for breadcrumbs.'),
   "specCount": zod.int(),
   "myRole": zod.union([zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),zod.null()]),
+  "innerAccess": zod.union([zod.object({
+  "role": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
+  "places": zod.array(zod.string())
+}).describe('No role on this project/study itself, but access to things inside it.'),zod.null()]).optional(),
   "permissions": zod.array(zod.string()),
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true})

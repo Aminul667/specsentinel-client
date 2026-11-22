@@ -13,6 +13,7 @@ import { LoadError } from "@/components/shared/LoadError";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { PageSkeleton } from "@/components/shared/PageSkeleton";
 import { Button } from "@/components/ui/button";
+import { ShareButton } from "@/features/sharing/components/ShareDialog";
 import { RoleBadge, SpecStatusBadge } from "@/features/specs/components/Badges";
 import { SpecsTable } from "@/features/specs/components/SpecsTable";
 import { DATASET_TYPES } from "@/features/specs/labels";
@@ -59,13 +60,21 @@ function StudyDetails({ study }: { study: StudyRead }) {
         eyebrow={
           <>
             <span>Study{study.phase ? ` · ${study.phase}` : ""}</span>
-            <RoleBadge role={study.myRole} />
+            <RoleBadge role={study.myRole} innerAccess={study.innerAccess} level="study" />
           </>
         }
         title={study.title ? `${study.number} · ${study.title}` : `Study ${study.number}`}
         description={study.description}
         actions={
           <>
+            <ShareButton
+              place="studies"
+              placeId={study.id}
+              placeLabel={`study ${study.number}`}
+              inheritedNote={`People with access to project ${study.project.code} also have access to this study.`}
+              afterLeaveHref={`/projects/${study.project.id}`}
+              permissions={study.permissions}
+            />
             {can("edit") && (
               <EditStudyDialog
                 study={study}

@@ -17,7 +17,7 @@ import { AppForm, AppInputField, AppPasswordField, AppSubmitButton } from "@/com
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/fetcher";
 import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
-import { safeRedirectPath } from "@/lib/auth/redirect";
+import { DEFAULT_AFTER_AUTH_PATH, safeRedirectPath } from "@/lib/auth/redirect";
 import { GoogleButton } from "./GoogleButton";
 
 /** Messages for `?error=` codes the API sends back after a failed Google sign-in. */
@@ -107,7 +107,7 @@ export function LoginForm() {
 
       <p className="text-center text-sm text-muted-foreground">
         New to SpecSentinel?{" "}
-        <Link href="/register" className="font-medium text-primary underline-offset-4 hover:underline">
+        <Link href={next === DEFAULT_AFTER_AUTH_PATH ? "/register" : `/register?${new URLSearchParams({ next })}`} className="font-medium text-primary underline-offset-4 hover:underline">
           Create an account
         </Link>
       </p>

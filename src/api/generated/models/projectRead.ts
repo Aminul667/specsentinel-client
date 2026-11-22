@@ -4,6 +4,7 @@
  * SpecSentinel API
  * OpenAPI spec version: 0.1.0
  */
+import type { InnerAccessRead } from './innerAccessRead';
 import type { MemberRole } from './memberRole';
 
 export interface ProjectRead {
@@ -15,6 +16,7 @@ export interface ProjectRead {
   description: string | null;
   studyCount: number;
   myRole: MemberRole | null;
+  innerAccess?: InnerAccessRead | null;
   permissions: string[];
   createdAt: string;
   updatedAt: string;

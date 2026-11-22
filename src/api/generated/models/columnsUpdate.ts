@@ -12,5 +12,5 @@ import type { ColumnInput } from './columnInput';
 export interface ColumnsUpdate {
   /** @maxItems 50 */
   columns: ColumnInput[];
-  revision: number;
+  columnsRevision: number;
 }

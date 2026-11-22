@@ -9,7 +9,7 @@ import { useEffect, useRef } from "react";
 import { getAuthMeQueryKey, useAuthVerifyEmail } from "@/api/generated/endpoints/auth/auth";
 import { Button } from "@/components/ui/button";
 import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
-import { DEFAULT_AFTER_AUTH_PATH } from "@/lib/auth/redirect";
+import { DEFAULT_AFTER_AUTH_PATH, safeRedirectPath } from "@/lib/auth/redirect";
 import { ResendVerificationForm } from "./ResendVerificationForm";
 
 
@@ -18,7 +18,11 @@ import { ResendVerificationForm } from "./ResendVerificationForm";
  * Sends the token once; the backend verifies the email and signs the user in.
  */
 export function VerifyEmail() {
-  const token = useSearchParams().get("token");
+  const searchParams = useSearchParams();
+  const token = searchParams.get("token");
+  // Where the link leads after verifying, e.g. back to an invitation (checked)
+  const next = safeRedirectPath(searchParams.get("next"));
+  const returnTo = next === DEFAULT_AFTER_AUTH_PATH ? undefined : next;
   const queryClient = useQueryClient();
   const verify = useAuthVerifyEmail({
     mutation: {
@@ -44,7 +48,7 @@ export function VerifyEmail() {
         title="This link is incomplete"
         message="The verification link is missing its code. Open the link from the email again, or ask for a new one."
       >
-        <ResendVerificationForm />
+        <ResendVerificationForm next={returnTo} />
       </Result>
     );
   }
@@ -57,7 +61,7 @@ export function VerifyEmail() {
         title="We couldn't verify your email"
         message={`${getApiErrorMessage(verify.error)} Enter your email and we'll send you a new link.`}
       >
-        <ResendVerificationForm />
+        <ResendVerificationForm next={returnTo} />
       </Result>
     );
   }
@@ -71,7 +75,7 @@ export function VerifyEmail() {
         message={`Thanks, ${verify.data.name}. Your account is ready and you're signed in.`}
       >
         <Button asChild size="lg" className="w-full">
-          <Link href={DEFAULT_AFTER_AUTH_PATH}>Go to your dashboard</Link>
+          <Link href={next}>{returnTo ? "Continue" : "Go to your dashboard"}</Link>
         </Button>
       </Result>
     );

@@ -343,6 +343,7 @@ export const SpecsCreateVersionResponse = zod.object({
 }).describe('A row of the specification table (a variable): its values by column id.\n\nEmpty cells are left out. Values are plain text, kept as typed.')),
   "textBefore": zod.string(),
   "textAfter": zod.string(),
+  "columnsRevision": zod.int(),
   "spec": zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
@@ -450,6 +451,7 @@ export const SpecsGetVersionResponse = zod.object({
 }).describe('A row of the specification table (a variable): its values by column id.\n\nEmpty cells are left out. Values are plain text, kept as typed.')),
   "textBefore": zod.string(),
   "textAfter": zod.string(),
+  "columnsRevision": zod.int(),
   "spec": zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
@@ -580,6 +582,7 @@ export const SpecsUpdateOutputResponse = zod.object({
 }).describe('A row of the specification table (a variable): its values by column id.\n\nEmpty cells are left out. Values are plain text, kept as typed.')),
   "textBefore": zod.string(),
   "textAfter": zod.string(),
+  "columnsRevision": zod.int(),
   "spec": zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
@@ -706,6 +709,7 @@ export const SpecsUpdateSourcesResponse = zod.object({
 }).describe('A row of the specification table (a variable): its values by column id.\n\nEmpty cells are left out. Values are plain text, kept as typed.')),
   "textBefore": zod.string(),
   "textAfter": zod.string(),
+  "columnsRevision": zod.int(),
   "spec": zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
@@ -769,7 +773,7 @@ export const SpecsUpdateColumnsBody = zod.object({
   "locked": zod.boolean().default(specsUpdateColumnsBodyColumnsItemLockedDefault),
   "width": zod.union([zod.int().min(specsUpdateColumnsBodyColumnsItemWidthOneMin).max(specsUpdateColumnsBodyColumnsItemWidthOneMax),zod.null()]).optional()
 }).describe('A column as sent by the client: without an id it\'s new and gets one.')).max(specsUpdateColumnsBodyColumnsMax),
-  "revision": zod.int()
+  "columnsRevision": zod.int()
 }).describe('The whole column list in order: adding, editing, moving and deleting all send it.')
 
 export const specsUpdateColumnsResponseOutputOneDatasetNameRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0-9._-]*$');
@@ -841,6 +845,7 @@ export const SpecsUpdateColumnsResponse = zod.object({
 }).describe('A row of the specification table (a variable): its values by column id.\n\nEmpty cells are left out. Values are plain text, kept as typed.')),
   "textBefore": zod.string(),
   "textAfter": zod.string(),
+  "columnsRevision": zod.int(),
   "spec": zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
@@ -882,11 +887,14 @@ export const SpecsAddRowParams = zod.object({
 export const specsAddRowBodyPositionOneMin = 0;
 
 export const specsAddRowBodyCopyFromOneRegExp = new RegExp('^[a-z0-9]{1,32}$');
+export const specsAddRowBodyValuesMaxOne = 20000;
+
 
 
 export const SpecsAddRowBody = zod.object({
   "position": zod.union([zod.int().min(specsAddRowBodyPositionOneMin),zod.null()]).optional(),
-  "copyFrom": zod.union([zod.string().regex(specsAddRowBodyCopyFromOneRegExp),zod.null()]).optional()
+  "copyFrom": zod.union([zod.string().regex(specsAddRowBodyCopyFromOneRegExp),zod.null()]).optional(),
+  "values": zod.record(zod.string(), zod.string().max(specsAddRowBodyValuesMaxOne)).optional()
 }).describe('Insert a row at `position` (0 = first; omitted = at the end), optionally a copy.')
 
 export const specsAddRowResponseOutputOneDatasetNameRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0-9._-]*$');
@@ -958,6 +966,7 @@ export const SpecsAddRowResponse = zod.object({
 }).describe('A row of the specification table (a variable): its values by column id.\n\nEmpty cells are left out. Values are plain text, kept as typed.')),
   "textBefore": zod.string(),
   "textAfter": zod.string(),
+  "columnsRevision": zod.int(),
   "spec": zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
@@ -985,59 +994,68 @@ export const SpecsAddRowResponse = zod.object({
 })
 
 /**
- * Set some cells of a row by column id ("" empties one); the other cells are kept.
- * @summary Update Row
+ * Set cells in many rows and add rows at the end, in one save (e.g. pasting a block).
+ * @summary Update Rows
  */
 
-export const specsUpdateRowPathRowIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
 
 
-export const SpecsUpdateRowParams = zod.object({
+export const SpecsUpdateRowsParams = zod.object({
   "spec_id": zod.uuid(),
-  "number": zod.int().min(1),
-  "row_id": zod.string().regex(specsUpdateRowPathRowIdRegExp)
+  "number": zod.int().min(1)
 })
 
-export const specsUpdateRowBodyValuesMaxOne = 20000;
+export const specsUpdateRowsBodyUpdatesItemValuesMaxOne = 20000;
+
+export const specsUpdateRowsBodyUpdatesItemRowIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
+export const specsUpdateRowsBodyUpdatesMax = 500;
+
+export const specsUpdateRowsBodyNewRowsItemMaxOne = 20000;
+
+export const specsUpdateRowsBodyNewRowsMax = 500;
 
 
 
-export const SpecsUpdateRowBody = zod.object({
-  "values": zod.record(zod.string(), zod.string().max(specsUpdateRowBodyValuesMaxOne))
-}).describe('Cells to set, by column id; "" empties one. Cells not listed are kept.')
+export const SpecsUpdateRowsBody = zod.object({
+  "updates": zod.array(zod.object({
+  "values": zod.record(zod.string(), zod.string().max(specsUpdateRowsBodyUpdatesItemValuesMaxOne)),
+  "rowId": zod.string().regex(specsUpdateRowsBodyUpdatesItemRowIdRegExp)
+})).max(specsUpdateRowsBodyUpdatesMax).optional(),
+  "newRows": zod.array(zod.record(zod.string(), zod.string().max(specsUpdateRowsBodyNewRowsItemMaxOne))).max(specsUpdateRowsBodyNewRowsMax).optional()
+}).describe('Many rows at once (e.g. a paste): cells to set in existing rows, and new rows to add\nat the end (each as its cells by column id). Saved together, or not at all.')
 
-export const specsUpdateRowResponseOutputOneDatasetNameRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0-9._-]*$');
-export const specsUpdateRowResponseOutputOneDatasetLabelOneMax = 200;
+export const specsUpdateRowsResponseOutputOneDatasetNameRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0-9._-]*$');
+export const specsUpdateRowsResponseOutputOneDatasetLabelOneMax = 200;
 
-export const specsUpdateRowResponseOutputOneDatasetFormatDefault = `CSV`;
-export const specsUpdateRowResponseOutputOneDatasetFormatMax = 40;
+export const specsUpdateRowsResponseOutputOneDatasetFormatDefault = `CSV`;
+export const specsUpdateRowsResponseOutputOneDatasetFormatMax = 40;
 
-export const specsUpdateRowResponseOutputOneSortKeysItemRegExp = new RegExp('^[A-Z][A-Z0-9_]*$');
-export const specsUpdateRowResponseOutputOneSortKeysMax = 20;
+export const specsUpdateRowsResponseOutputOneSortKeysItemRegExp = new RegExp('^[A-Z][A-Z0-9_]*$');
+export const specsUpdateRowsResponseOutputOneSortKeysMax = 20;
 
-export const specsUpdateRowResponseSourcesItemNameRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0-9._-]*$');
-export const specsUpdateRowResponseSourcesItemModelOneMax = 50;
+export const specsUpdateRowsResponseSourcesItemNameRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0-9._-]*$');
+export const specsUpdateRowsResponseSourcesItemModelOneMax = 50;
 
-export const specsUpdateRowResponseSourcesItemDescriptionOneMax = 5000;
+export const specsUpdateRowsResponseSourcesItemDescriptionOneMax = 5000;
 
-export const specsUpdateRowResponseColumnsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
-export const specsUpdateRowResponseColumnsItemNameMax = 60;
+export const specsUpdateRowsResponseColumnsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
+export const specsUpdateRowsResponseColumnsItemNameMax = 60;
 
-export const specsUpdateRowResponseColumnsItemTypeDefault = `text`;
-export const specsUpdateRowResponseColumnsItemOptionsItemMax = 40;
+export const specsUpdateRowsResponseColumnsItemTypeDefault = `text`;
+export const specsUpdateRowsResponseColumnsItemOptionsItemMax = 40;
 
-export const specsUpdateRowResponseColumnsItemOptionsMax = 30;
+export const specsUpdateRowsResponseColumnsItemOptionsMax = 30;
 
-export const specsUpdateRowResponseColumnsItemLockedDefault = false;
-export const specsUpdateRowResponseColumnsItemWidthOneMin = 80;
-export const specsUpdateRowResponseColumnsItemWidthOneMax = 800;
+export const specsUpdateRowsResponseColumnsItemLockedDefault = false;
+export const specsUpdateRowsResponseColumnsItemWidthOneMin = 80;
+export const specsUpdateRowsResponseColumnsItemWidthOneMax = 800;
 
-export const specsUpdateRowResponseRowsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
-export const specsUpdateRowResponseRowsItemValuesMaxOne = 20000;
+export const specsUpdateRowsResponseRowsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
+export const specsUpdateRowsResponseRowsItemValuesMaxOne = 20000;
 
 
 
-export const SpecsUpdateRowResponse = zod.object({
+export const SpecsUpdateRowsResponse = zod.object({
   "number": zod.int(),
   "label": zod.string(),
   "status": zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),
@@ -1051,30 +1069,31 @@ export const SpecsUpdateRowResponse = zod.object({
   "updatedAt": zod.iso.datetime({"offset":true}),
   "revision": zod.int(),
   "output": zod.union([zod.object({
-  "datasetName": zod.string().regex(specsUpdateRowResponseOutputOneDatasetNameRegExp),
-  "datasetLabel": zod.union([zod.string().max(specsUpdateRowResponseOutputOneDatasetLabelOneMax),zod.null()]),
-  "datasetFormat": zod.string().min(1).max(specsUpdateRowResponseOutputOneDatasetFormatMax).default(specsUpdateRowResponseOutputOneDatasetFormatDefault),
-  "sortKeys": zod.array(zod.string().regex(specsUpdateRowResponseOutputOneSortKeysItemRegExp)).max(specsUpdateRowResponseOutputOneSortKeysMax)
+  "datasetName": zod.string().regex(specsUpdateRowsResponseOutputOneDatasetNameRegExp),
+  "datasetLabel": zod.union([zod.string().max(specsUpdateRowsResponseOutputOneDatasetLabelOneMax),zod.null()]),
+  "datasetFormat": zod.string().min(1).max(specsUpdateRowsResponseOutputOneDatasetFormatMax).default(specsUpdateRowsResponseOutputOneDatasetFormatDefault),
+  "sortKeys": zod.array(zod.string().regex(specsUpdateRowsResponseOutputOneSortKeysItemRegExp)).max(specsUpdateRowsResponseOutputOneSortKeysMax)
 }).describe('Step 1: the NONMEM dataset the specification produces.'),zod.null()]),
   "sources": zod.array(zod.object({
-  "name": zod.string().regex(specsUpdateRowResponseSourcesItemNameRegExp),
-  "model": zod.union([zod.string().max(specsUpdateRowResponseSourcesItemModelOneMax),zod.null()]),
-  "description": zod.union([zod.string().max(specsUpdateRowResponseSourcesItemDescriptionOneMax),zod.null()])
+  "name": zod.string().regex(specsUpdateRowsResponseSourcesItemNameRegExp),
+  "model": zod.union([zod.string().max(specsUpdateRowsResponseSourcesItemModelOneMax),zod.null()]),
+  "description": zod.union([zod.string().max(specsUpdateRowsResponseSourcesItemDescriptionOneMax),zod.null()])
 }).describe('A dataset the output is built from. Only its name: the data never comes here.')),
   "columns": zod.array(zod.object({
-  "id": zod.string().regex(specsUpdateRowResponseColumnsItemIdRegExp),
-  "name": zod.string().min(1).max(specsUpdateRowResponseColumnsItemNameMax),
-  "type": zod.enum(['text', 'status', 'rich_text']).default(specsUpdateRowResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
-  "options": zod.array(zod.string().min(1).max(specsUpdateRowResponseColumnsItemOptionsItemMax)).max(specsUpdateRowResponseColumnsItemOptionsMax),
-  "locked": zod.boolean().default(specsUpdateRowResponseColumnsItemLockedDefault),
-  "width": zod.union([zod.int().min(specsUpdateRowResponseColumnsItemWidthOneMin).max(specsUpdateRowResponseColumnsItemWidthOneMax),zod.null()])
+  "id": zod.string().regex(specsUpdateRowsResponseColumnsItemIdRegExp),
+  "name": zod.string().min(1).max(specsUpdateRowsResponseColumnsItemNameMax),
+  "type": zod.enum(['text', 'status', 'rich_text']).default(specsUpdateRowsResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "options": zod.array(zod.string().min(1).max(specsUpdateRowsResponseColumnsItemOptionsItemMax)).max(specsUpdateRowsResponseColumnsItemOptionsMax),
+  "locked": zod.boolean().default(specsUpdateRowsResponseColumnsItemLockedDefault),
+  "width": zod.union([zod.int().min(specsUpdateRowsResponseColumnsItemWidthOneMin).max(specsUpdateRowsResponseColumnsItemWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
   "rows": zod.array(zod.object({
-  "id": zod.string().regex(specsUpdateRowResponseRowsItemIdRegExp),
-  "values": zod.record(zod.string(), zod.string().max(specsUpdateRowResponseRowsItemValuesMaxOne))
+  "id": zod.string().regex(specsUpdateRowsResponseRowsItemIdRegExp),
+  "values": zod.record(zod.string(), zod.string().max(specsUpdateRowsResponseRowsItemValuesMaxOne))
 }).describe('A row of the specification table (a variable): its values by column id.\n\nEmpty cells are left out. Values are plain text, kept as typed.')),
   "textBefore": zod.string(),
   "textAfter": zod.string(),
+  "columnsRevision": zod.int(),
   "spec": zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
@@ -1100,6 +1119,42 @@ export const SpecsUpdateRowResponse = zod.object({
 }),
   "permissions": zod.array(zod.string())
 })
+
+/**
+ * Set some cells of a row by column id ("" empties one); returns just that row.
+ * @summary Update Row
+ */
+
+export const specsUpdateRowPathRowIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
+
+
+export const SpecsUpdateRowParams = zod.object({
+  "spec_id": zod.uuid(),
+  "number": zod.int().min(1),
+  "row_id": zod.string().regex(specsUpdateRowPathRowIdRegExp)
+})
+
+export const specsUpdateRowBodyValuesMaxOne = 20000;
+
+
+
+export const SpecsUpdateRowBody = zod.object({
+  "values": zod.record(zod.string(), zod.string().max(specsUpdateRowBodyValuesMaxOne))
+}).describe('Cells to set, by column id; "" empties one. Cells not listed are kept.')
+
+export const specsUpdateRowResponseRowIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
+export const specsUpdateRowResponseRowValuesMaxOne = 20000;
+
+
+
+export const SpecsUpdateRowResponse = zod.object({
+  "row": zod.object({
+  "id": zod.string().regex(specsUpdateRowResponseRowIdRegExp),
+  "values": zod.record(zod.string(), zod.string().max(specsUpdateRowResponseRowValuesMaxOne))
+}).describe('A row of the specification table (a variable): its values by column id.\n\nEmpty cells are left out. Values are plain text, kept as typed.'),
+  "revision": zod.int(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+}).describe('What a cell save returns: only the row, and the version\'s new revision.')
 
 /**
  * Delete a row and its values. Returns the version as it is now.
@@ -1184,6 +1239,7 @@ export const SpecsDeleteRowResponse = zod.object({
 }).describe('A row of the specification table (a variable): its values by column id.\n\nEmpty cells are left out. Values are plain text, kept as typed.')),
   "textBefore": zod.string(),
   "textAfter": zod.string(),
+  "columnsRevision": zod.int(),
   "spec": zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
@@ -1301,6 +1357,7 @@ export const SpecsMoveRowResponse = zod.object({
 }).describe('A row of the specification table (a variable): its values by column id.\n\nEmpty cells are left out. Values are plain text, kept as typed.')),
   "textBefore": zod.string(),
   "textAfter": zod.string(),
+  "columnsRevision": zod.int(),
   "spec": zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
@@ -1419,6 +1476,7 @@ export const SpecsUpdateTextsResponse = zod.object({
 }).describe('A row of the specification table (a variable): its values by column id.\n\nEmpty cells are left out. Values are plain text, kept as typed.')),
   "textBefore": zod.string(),
   "textAfter": zod.string(),
+  "columnsRevision": zod.int(),
   "spec": zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),

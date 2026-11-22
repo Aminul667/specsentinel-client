@@ -171,17 +171,19 @@ export function ProjectsView() {
           <Table aria-busy={projects.isFetching} aria-label="Projects">
             {header}
             <TableBody>
-              {projects.isPending
-                ? <SkeletonRows count={5} cells={Object.values(COLUMNS)} />
-                : projects.data.data.map((project) => (
-                    <ProjectRow
-                      key={project.id}
-                      project={project}
-                      onOpen={() => router.push(`/projects/${project.id}`)}
-                      onEdit={() => setEditing(project)}
-                      onDelete={() => setDeleting(project)}
-                    />
-                  ))}
+              {projects.isPending ? (
+                <SkeletonRows count={5} cells={Object.values(COLUMNS)} />
+              ) : (
+                projects.data.data.map((project) => (
+                  <ProjectRow
+                    key={project.id}
+                    project={project}
+                    onOpen={() => router.push(`/projects/${project.id}`)}
+                    onEdit={() => setEditing(project)}
+                    onDelete={() => setDeleting(project)}
+                  />
+                ))
+              )}
             </TableBody>
           </Table>
           {projects.isSuccess && (
@@ -237,10 +239,7 @@ function ProjectRow({ project, onOpen, onEdit, onDelete }: ProjectRowProps) {
     <ClickableTableRow onOpen={onOpen}>
       <TableCell className={COLUMNS.project}>
         <div className="grid min-w-0 gap-0.5">
-          <Link
-            href={`/projects/${project.id}`}
-            className={ROW_LINK_CLASS}
-          >
+          <Link href={`/projects/${project.id}`} className={ROW_LINK_CLASS}>
             {project.code}
           </Link>
           {project.title && <span className="truncate text-muted-foreground">{project.title}</span>}
@@ -254,7 +253,7 @@ function ProjectRow({ project, onOpen, onEdit, onDelete }: ProjectRowProps) {
       </TableCell>
       <TableCell className={`${COLUMNS.studies} tabular-nums`}>{project.studyCount}</TableCell>
       <TableCell className={COLUMNS.role}>
-        <RoleBadge role={project.myRole} />
+        <RoleBadge role={project.myRole} innerAccess={project.innerAccess} />
       </TableCell>
       <TableCell className={`${COLUMNS.updated} text-muted-foreground tabular-nums`}>
         {formatDate(project.updatedAt)}

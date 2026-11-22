@@ -4,6 +4,7 @@
  * SpecSentinel API
  * OpenAPI spec version: 0.1.0
  */
+import type { RowCreateValues } from './rowCreateValues';
 
 /**
  * Insert a row at `position` (0 = first; omitted = at the end), optionally a copy.
@@ -11,4 +12,5 @@
 export interface RowCreate {
   position?: number | null;
   copyFrom?: string | null;
+  values?: RowCreateValues;
 }

@@ -2,13 +2,13 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { getAuthMeQueryKey, useAuthSignup } from "@/api/generated/endpoints/auth/auth";
 import { AppForm, AppInputField, AppPasswordField, AppSubmitButton } from "@/components/app-form";
-import { DEFAULT_AFTER_AUTH_PATH } from "@/lib/auth/redirect";
+import { DEFAULT_AFTER_AUTH_PATH, safeRedirectPath } from "@/lib/auth/redirect";
 import { PASSWORD_MIN_LENGTH, type RegisterFormValues, registerFormSchema } from "../schema";
 import { CheckEmail } from "./CheckEmail";
 import { GoogleButton } from "./GoogleButton";
@@ -18,11 +18,15 @@ export function RegisterForm() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const signup = useAuthSignup();
+  // Where to go once signed up, e.g. back to an invitation (?next=, checked)
+  const next = safeRedirectPath(useSearchParams().get("next"));
+  // Carried in the verification email too, so verifying leads back here (e.g. an invitation)
+  const returnTo = next === DEFAULT_AFTER_AUTH_PATH ? undefined : next;
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
 
   async function handleSubmit({ name, email, password }: RegisterFormValues) {
     // Throws ApiError on failure: AppForm shows it under the matching field
-    const result = await signup.mutateAsync({ data: { name, email, password } });
+    const result = await signup.mutateAsync({ data: { name, email, password, next: returnTo } });
 
     if (result.verificationRequired) {
       setPendingEmail(email);
@@ -36,12 +40,12 @@ export function RegisterForm() {
     toast.success("Welcome to SpecSentinel", {
       description: "We've also emailed you a link to verify your address.",
     });
-    router.push(DEFAULT_AFTER_AUTH_PATH);
+    router.push(next);
     router.refresh();
   }
 
   if (pendingEmail) {
-    return <CheckEmail email={pendingEmail} onChangeEmail={() => setPendingEmail(null)} />;
+    return <CheckEmail email={pendingEmail} onChangeEmail={() => setPendingEmail(null)} next={returnTo} />;
   }
 
   return (
@@ -53,7 +57,7 @@ export function RegisterForm() {
         </p>
       </div>
 
-      <GoogleButton next={DEFAULT_AFTER_AUTH_PATH} />
+      <GoogleButton next={next} />
 
       <div className="flex items-center gap-3 text-xs text-muted-foreground" aria-hidden>
         <span className="h-px flex-1 bg-border" />
@@ -92,7 +96,7 @@ export function RegisterForm() {
 
       <p className="text-center text-sm text-muted-foreground">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">
+        <Link href={next === DEFAULT_AFTER_AUTH_PATH ? "/login" : `/login?${new URLSearchParams({ next })}`} className="font-medium text-primary underline-offset-4 hover:underline">
           Sign in
         </Link>
       </p>

@@ -21,12 +21,17 @@ export const authSignupBodyNameMax = 200;
 export const authSignupBodyPasswordMin = 10;
 export const authSignupBodyPasswordMax = 128;
 
+export const authSignupBodyNextOneMax = 300;
+
+
+export const authSignupBodyNextOneRegExp = new RegExp('^/([^/\\\\\\s]\\S*)?$');
 
 
 export const AuthSignupBody = zod.object({
   "name": zod.string().min(1).max(authSignupBodyNameMax),
   "email": zod.email(),
-  "password": zod.string().min(authSignupBodyPasswordMin).max(authSignupBodyPasswordMax)
+  "password": zod.string().min(authSignupBodyPasswordMin).max(authSignupBodyPasswordMax),
+  "next": zod.union([zod.string().max(authSignupBodyNextOneMax).regex(authSignupBodyNextOneRegExp),zod.null()]).optional()
 })
 
 export const AuthSignupResponse = zod.object({
@@ -74,8 +79,15 @@ export const AuthVerifyEmailResponse = zod.object({
  * Send a new verification email. Same response whether or not the email exists.
  * @summary Resend Verification
  */
+export const authResendVerificationBodyNextOneMax = 300;
+
+
+export const authResendVerificationBodyNextOneRegExp = new RegExp('^/([^/\\\\\\s]\\S*)?$');
+
+
 export const AuthResendVerificationBody = zod.object({
-  "email": zod.email()
+  "email": zod.email(),
+  "next": zod.union([zod.string().max(authResendVerificationBodyNextOneMax).regex(authResendVerificationBodyNextOneRegExp),zod.null()]).optional()
 })
 
 export const AuthResendVerificationResponse = zod.object({

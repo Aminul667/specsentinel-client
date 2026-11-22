@@ -30,6 +30,7 @@ export interface SpecVersionRead {
   rows: SpecRow[];
   textBefore: string;
   textAfter: string;
+  columnsRevision: number;
   spec: SpecSummary;
   permissions: string[];
 }

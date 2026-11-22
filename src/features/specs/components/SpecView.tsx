@@ -20,6 +20,7 @@ import { PageSkeleton } from "@/components/shared/PageSkeleton";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ShareButton } from "@/features/sharing/components/ShareDialog";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useRefreshProjectData } from "@/features/projects/hooks/useRefreshProjectData";
@@ -79,6 +80,14 @@ function SpecDetails({ spec }: { spec: SpecRead }) {
         description={spec.customName}
         actions={
           <>
+            <ShareButton
+              place="specs"
+              placeId={spec.id}
+              placeLabel={spec.identifier}
+              inheritedNote={`People with access to project ${spec.project.code} or study ${spec.study.number} also have access to this specification.`}
+              afterLeaveHref={`/studies/${spec.study.id}`}
+              permissions={spec.permissions}
+            />
             {can("edit") && (
               <RenameSpecDialog
                 spec={spec}
@@ -224,9 +233,7 @@ type VersionRowProps = { specId: string; version: SpecVersionSummary; canEdit: b
 function VersionRow({ specId, version, canEdit, onOpen }: VersionRowProps) {
   const router = useRouter();
   const href = `/specs/${specId}/versions/${version.number}`;
-  const dataset = version.datasetName
-    ? [version.datasetName, version.datasetFormat].filter(Boolean).join(" · ")
-    : null;
+  const dataset = version.datasetName ? [version.datasetName, version.datasetFormat].filter(Boolean).join(" · ") : null;
   const sources = `${version.sourceCount} ${version.sourceCount === 1 ? "source" : "sources"}`;
   // The first setup step not done yet (sources, then the table's columns)
   const todoStep =
@@ -253,9 +260,7 @@ function VersionRow({ specId, version, canEdit, onOpen }: VersionRowProps) {
         {version.datasetName ? (
           <div className="grid gap-0.5">
             <span className="font-mono">{version.datasetName}</span>
-            {version.datasetFormat && (
-              <span className="text-xs text-muted-foreground">{version.datasetFormat}</span>
-            )}
+            {version.datasetFormat && <span className="text-xs text-muted-foreground">{version.datasetFormat}</span>}
           </div>
         ) : (
           <span className="text-muted-foreground">—</span>
@@ -267,9 +272,7 @@ function VersionRow({ specId, version, canEdit, onOpen }: VersionRowProps) {
       <TableCell className={COLUMNS.status}>
         <SpecStatusBadge status={version.status} />
       </TableCell>
-      <TableCell className={`${COLUMNS.createdBy} text-muted-foreground`}>
-        {version.createdBy ?? "—"}
-      </TableCell>
+      <TableCell className={`${COLUMNS.createdBy} text-muted-foreground`}>{version.createdBy ?? "—"}</TableCell>
       <TableCell className={`${COLUMNS.updated} text-muted-foreground tabular-nums`}>
         {formatDate(version.updatedAt)}
       </TableCell>

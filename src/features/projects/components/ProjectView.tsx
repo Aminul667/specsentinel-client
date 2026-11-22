@@ -12,6 +12,7 @@ import { LoadError } from "@/components/shared/LoadError";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { PageSkeleton } from "@/components/shared/PageSkeleton";
 import { Button } from "@/components/ui/button";
+import { ShareButton } from "@/features/sharing/components/ShareDialog";
 import { RoleBadge } from "@/features/specs/components/Badges";
 import { useRefreshProjectData } from "../hooks/useRefreshProjectData";
 import { EditProjectDialog } from "./ProjectFormDialog";
@@ -55,13 +56,20 @@ function ProjectDetails({ project }: { project: ProjectRead }) {
         eyebrow={
           <>
             <span>Project</span>
-            <RoleBadge role={project.myRole} />
+            <RoleBadge role={project.myRole} innerAccess={project.innerAccess} />
           </>
         }
         title={project.title ? `${project.code} · ${project.title}` : project.code}
         description={project.description}
         actions={
           <>
+            <ShareButton
+              place="projects"
+              placeId={project.id}
+              placeLabel={`project ${project.code}`}
+              afterLeaveHref="/projects"
+              permissions={project.permissions}
+            />
             {can("edit") && (
               <EditProjectDialog
                 project={project}

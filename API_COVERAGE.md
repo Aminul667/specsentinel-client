@@ -2,7 +2,7 @@
 
 Which SpecSentinel API endpoints the frontend uses. Generated on 2026-11-21 by `pnpm api:coverage`; don't edit by hand.
 
-**41 of 42** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
+**49 of 50** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
 
 For each endpoint's inputs and outputs, see the backend's interactive docs (`/docs`).
 
@@ -18,7 +18,7 @@ For each endpoint's inputs and outputs, see the backend's interactive docs (`/do
 | Endpoint | What it does | Status | Used in |
 | --- | --- | --- | --- |
 | `POST /v1/auth/signup` | Create an account. | ✅ Used | `features/auth/components/RegisterForm.tsx`<br>`features/auth/schema.ts` |
-| `POST /v1/auth/verify-email` | Confirm the email with the token from the verification link, and sign in. | ✅ Used | `features/auth/components/VerifyEmail.tsx` |
+| `POST /v1/auth/verify-email` | Confirm the email with the token from the verification link, and sign in. | ✅ Used | `features/auth/components/VerifyEmail.test.tsx`<br>`features/auth/components/VerifyEmail.tsx` |
 | `POST /v1/auth/resend-verification` | Send a new verification email. | ✅ Used | `features/auth/components/CheckEmail.tsx`<br>`features/auth/components/LoginForm.tsx`<br>`features/auth/components/ResendVerificationForm.tsx`<br>`features/dashboard/components/DashboardView.tsx`<br>`features/settings/components/ProfileSection.tsx` |
 | `POST /v1/auth/login` | Sign in with email and password; sets the auth cookies. | ✅ Used | `features/auth/components/LoginForm.tsx` |
 | `POST /v1/auth/forgot-password` | Email a password-reset link. | ✅ Used | `features/auth/components/ForgotPasswordForm.tsx` |
@@ -27,7 +27,7 @@ For each endpoint's inputs and outputs, see the backend's interactive docs (`/do
 | `POST /v1/auth/set-password` | Add a password to an account that signs in with Google only. | ✅ Used | `features/settings/components/PasswordSection.tsx`<br>`features/settings/schema.ts` |
 | `POST /v1/auth/refresh` | Exchange the refresh-token cookie for a new token pair. | ✅ Used | `lib/api/fetcher.ts (automatic, when a request gets 401)` |
 | `POST /v1/auth/logout` | Revoke this device's session and clear the cookies. | ✅ Used | `features/auth/hooks/useLogout.ts` |
-| `GET /v1/auth/me` | The signed-in user: profile, linked sign-in providers and permissions. | ✅ Used | `features/auth/components/LoginForm.tsx`<br>`features/auth/components/RegisterForm.tsx`<br>`features/auth/components/ResetPasswordForm.tsx`<br>`features/auth/components/VerifyEmail.tsx`<br>`features/auth/hooks/useLogout.ts`<br>`features/auth/hooks/useMe.ts`<br>`features/settings/components/PasswordSection.tsx`<br>`features/settings/components/ProfileSection.tsx`<br>`features/settings/components/SignInMethodsSection.tsx`<br>`providers/QueryProvider.tsx` |
+| `GET /v1/auth/me` | The signed-in user: profile, linked sign-in providers and permissions. | ✅ Used | `features/auth/components/LoginForm.tsx`<br>`features/auth/components/RegisterForm.tsx`<br>`features/auth/components/ResetPasswordForm.tsx`<br>`features/auth/components/VerifyEmail.test.tsx`<br>`features/auth/components/VerifyEmail.tsx`<br>`features/auth/hooks/useLogout.ts`<br>`features/auth/hooks/useMe.ts`<br>`features/settings/components/PasswordSection.tsx`<br>`features/settings/components/ProfileSection.tsx`<br>`features/settings/components/SignInMethodsSection.tsx`<br>`providers/QueryProvider.tsx` |
 | `GET /v1/auth/google/login` | Start Google sign-in (also used for sign-up). | ✅ Used | `features/auth/components/GoogleButton.tsx` |
 | `DELETE /v1/auth/google` | Unlink Google from the account (only if a password is set). | ✅ Used | `features/settings/components/SignInMethodsSection.tsx` |
 
@@ -80,7 +80,20 @@ For each endpoint's inputs and outputs, see the backend's interactive docs (`/do
 | `PUT /v1/specs/{spec_id}/versions/{number}/sources` | Replace a draft version's source datasets (at least one). | ✅ Used | `features/specs/components/VersionPages.tsx`<br>`features/specs/content.ts` |
 | `PUT /v1/specs/{spec_id}/versions/{number}/columns` | Replace a draft version's specification table columns, in order (new ones get an id). | ✅ Used | `features/specs/components/TableStep.tsx` |
 | `POST /v1/specs/{spec_id}/versions/{number}/rows` | Add a row (a variable) to a draft's specification table: empty, or a copy of another. | ✅ Used | `features/specs/components/TableStep.tsx` |
-| `PATCH /v1/specs/{spec_id}/versions/{number}/rows/{row_id}` | Set some cells of a row by column id ("" empties one); the other cells are kept. | ✅ Used | `features/specs/components/TableStep.tsx` |
+| `PATCH /v1/specs/{spec_id}/versions/{number}/rows` | Set cells in many rows and add rows at the end, in one save (e.g. | ✅ Used | `features/specs/components/TableStep.tsx` |
+| `PATCH /v1/specs/{spec_id}/versions/{number}/rows/{row_id}` | Set some cells of a row by column id ("" empties one); returns just that row. | ✅ Used | `features/specs/components/TableStep.tsx` |
 | `DELETE /v1/specs/{spec_id}/versions/{number}/rows/{row_id}` | Delete a row and its values. | ✅ Used | `features/specs/components/TableStep.tsx` |
 | `POST /v1/specs/{spec_id}/versions/{number}/rows/{row_id}/move` | Move a row to another position (0 = first). | ✅ Used | `features/specs/components/TableStep.tsx` |
 | `PUT /v1/specs/{spec_id}/versions/{number}/texts` | Set the rich text shown before and/or after the specification table ("" removes it). | ✅ Used | `features/specs/components/TableStep.tsx` |
+
+## sharing
+
+| Endpoint | What it does | Status | Used in |
+| --- | --- | --- | --- |
+| `GET /v1/{place}/{place_id}/members` | Who has access to a project, study or specification, and (for owners) open invitations. | ✅ Used | `features/sharing/components/ShareDialog.tsx` |
+| `POST /v1/{place}/{place_id}/invitations` | Invite someone by email with a role (owners only). | ✅ Used | `features/sharing/components/ShareDialog.tsx` |
+| `PATCH /v1/{place}/{place_id}/members/{member_id}` | Change someone's role (owners only; the last owner stays an owner). | ✅ Used | `features/sharing/components/ShareDialog.tsx` |
+| `DELETE /v1/{place}/{place_id}/members/{member_id}` | Take someone's access away (owners), or leave (yourself). | ✅ Used | `features/sharing/components/ShareDialog.tsx` |
+| `DELETE /v1/invitations/{invitation_id}` | Cancel an invitation that hasn't been accepted (owners only). | ✅ Used | `features/sharing/components/ShareDialog.tsx` |
+| `GET /v1/invitations/token/{token}` | What an invitation link is for, and whether it can still be used. | ✅ Used | `features/sharing/components/InvitationView.test.tsx`<br>`features/sharing/components/InvitationView.tsx` |
+| `POST /v1/invitations/token/{token}/accept` | Accept an invitation as the signed-in user, whose verified email must be the invited one. | ✅ Used | `features/sharing/components/InvitationView.test.tsx`<br>`features/sharing/components/InvitationView.tsx` |

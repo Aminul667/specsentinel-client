@@ -21,13 +21,15 @@ Guidance for Claude Code when working in this repository.
 | --- | --- |
 | Dev server | `pnpm dev` → http://localhost:3000 |
 | Lint / type-check | `pnpm lint` / `pnpm typecheck` |
+| Tests (Vitest + Testing Library, jsdom) | `pnpm test` (`pnpm test:watch` while working) |
+| Real-browser tests (Playwright; dev servers and Mailpit running) | `pnpm test:e2e` (signs up a throwaway `e2e-…@example.com` account, verifying it through Mailpit; each test deletes the project it creates) |
 | Regenerate the API layer (backend running) | `pnpm gen:api` |
 | Production build | `pnpm build` |
 | Add a shadcn component | `pnpm dlx shadcn@latest add <name>` |
 | Regenerate project-structure.ini | `pnpm structure` |
 | Update API_COVERAGE.md (backend running) | `pnpm api:coverage` |
 
-Run `pnpm lint` and `pnpm typecheck` before considering work done. **After adding, moving or removing any file or folder, run `pnpm structure`** so [project-structure.ini](project-structure.ini) stays current. **After using a new endpoint, or running `pnpm gen:api`, run `pnpm api:coverage`** so [API_COVERAGE.md](API_COVERAGE.md) shows which endpoints the frontend uses. Endpoints the UI must never call go in `NOT_FOR_THE_UI` in [scripts/api-coverage.mjs](scripts/api-coverage.mjs); endpoints called without generated code go in `DIRECT_USES`.
+Run `pnpm lint`, `pnpm typecheck` and `pnpm test` before considering work done. Tests sit next to what they test (`*.test.ts(x)`); add or update them with logic and components you change. **After adding, moving or removing any file or folder, run `pnpm structure`** so [project-structure.ini](project-structure.ini) stays current. **After using a new endpoint, or running `pnpm gen:api`, run `pnpm api:coverage`** so [API_COVERAGE.md](API_COVERAGE.md) shows which endpoints the frontend uses. Endpoints the UI must never call go in `NOT_FOR_THE_UI` in [scripts/api-coverage.mjs](scripts/api-coverage.mjs); endpoints called without generated code go in `DIRECT_USES`.
 
 ## Architecture
 
@@ -45,7 +47,7 @@ Run `pnpm lint` and `pnpm typecheck` before considering work done. **After addin
 - **Forms:** use `AppForm` + `AppInputField` (or `AppPasswordField` for passwords: it has a show/hide button) + `AppSubmitButton` from [src/components/app-form](src/components/app-form/). Pass a generated Zod schema (extend it for form-only rules such as "passwords match"). API errors appear under the matching field automatically. Friendly Zod messages are set in [src/lib/zod.ts](src/lib/zod.ts).
 - **Providers:** [src/providers/AppProviders.tsx](src/providers/AppProviders.tsx) (TanStack Query + toasts via `sonner`), wrapped once in the root layout.
 - **Routing:** `src/app/` uses route groups, each with its own `layout.tsx`:
-  - `(public)`: the navbar (`SiteHeader`) and footer for **every page outside the signed-in area**. Its pages: home, later terms/privacy.
+  - `(public)`: the navbar (`SiteHeader`) and footer for **every page outside the signed-in area**. Its pages: home, `/invitations/[token]` (an invitation: open to everyone, accepting needs the invited account), later terms/privacy.
     - `(public)/(auth)`: sign-up, sign-in and password pages, nested so they share the same navbar; its layout only adds the centred card. Forms and logic live in `src/features/auth/`.
   - `(app)`: the signed-in area in `AppShell` ([src/components/app-shell/](src/components/app-shell/)): shadcn sidebar + top bar. Pages: `/dashboard`, `/projects`, `/projects/[projectId]`, `/studies/[studyId]`, `/specs/[specId]` (versions table), `/specs/[specId]/versions/new` (wizard step 1), `/specs/[specId]/versions/[version]` (read-only) and `…/edit?step=output|sources|table` (the setup wizard: full pages with the shared `Stepper`, each step saved as you go), `/settings`. Sidebar items live in `APP_NAV` in `app-shell/navigation.ts` (mark unbuilt pages `soon: true`; restrict admin items with `permission`; `alsoMatches` keeps an item highlighted on related pages).
 

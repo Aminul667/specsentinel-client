@@ -6,8 +6,11 @@ import { useAuthResendVerification } from "@/api/generated/endpoints/auth/auth";
 import { AuthResendVerificationBody } from "@/api/generated/zod/auth/auth.zod";
 import { AppForm, AppInputField, AppSubmitButton } from "@/components/app-form";
 
-/** Ask for a new verification email (when a link has expired or is missing). */
-export function ResendVerificationForm() {
+/**
+ * Ask for a new verification email (when a link has expired or is missing).
+ * `next`: a page the new link leads back to after verifying (e.g. an invitation).
+ */
+export function ResendVerificationForm({ next }: { next?: string }) {
   const resend = useAuthResendVerification();
   const [sentTo, setSentTo] = useState<string | null>(null);
 
@@ -25,7 +28,7 @@ export function ResendVerificationForm() {
       schema={AuthResendVerificationBody}
       defaultValues={{ email: "" }}
       onSubmit={async ({ email }) => {
-        await resend.mutateAsync({ data: { email } });
+        await resend.mutateAsync({ data: { email, next } });
         setSentTo(email);
       }}
     >

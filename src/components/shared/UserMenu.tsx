@@ -22,7 +22,7 @@ export function initialsOf(name: string): string {
   return letters.map((part) => part?.[0]?.toUpperCase() ?? "").join("") || "?";
 }
 
-export function UserAvatar({ user }: { user: CurrentUser }) {
+export function UserAvatar({ user }: { user: Pick<CurrentUser, "name"> }) {
   return (
     <span
       aria-hidden

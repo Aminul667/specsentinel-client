@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { OutputDatasetOutput, SourceDatasetOutput } from "@/api/generated/models";
+import type { OutputDatasetOutput, SourceDatasetOutput, SpecColumn } from "@/api/generated/models";
 import { SpecsCreateVersionBody, SpecsUpdateSourcesBody } from "@/api/generated/zod/specs/specs.zod";
 import type { ComboboxOption } from "@/components/app-form";
 
@@ -125,3 +125,14 @@ export const SOURCE_DATASETS: ComboboxOption[] = [
 
 /** The fixed first column: row numbers. Shown, never stored, and its name is reserved. */
 export const ROW_NUMBER_COLUMN = "#";
+
+/** Plain text and status cells hold up to this many characters (rich text has more room). */
+export const MAX_TEXT_CELL_LENGTH = 5000;
+
+/** "Column 1", "Column 2"…: the first such name not in use. */
+export function nextColumnName(columns: SpecColumn[]) {
+  const taken = new Set(columns.map((column) => column.name.toLowerCase()));
+  let n = columns.length + 1;
+  while (taken.has(`column ${n}`)) n += 1;
+  return `Column ${n}`;
+}

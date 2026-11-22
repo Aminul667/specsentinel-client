@@ -28,3 +28,11 @@ export const MEMBER_ROLES: Record<MemberRole, string> = {
   reviewer: "Reviewer",
   viewer: "Viewer",
 };
+
+/** What each role can do, in one line (shown when choosing a role, e.g. inviting someone). */
+export const MEMBER_ROLE_DESCRIPTIONS: Record<MemberRole, string> = {
+  owner: "Everything, including inviting people and deleting",
+  editor: "Writes and changes the content",
+  reviewer: "Reads, comments and reviews",
+  viewer: "Reads and exports",
+};

@@ -31,6 +31,7 @@ import type {
   ErrorResponse,
   LoginRequest,
   MessageResponse,
+  ResendVerificationRequest,
   ResetPasswordRequest,
   SetPasswordRequest,
   SignupRequest,
@@ -253,14 +254,14 @@ export const useAuthVerifyEmail = <TError = ErrorType<ErrorResponse>,
  * Send a new verification email. Same response whether or not the email exists.
  * @summary Resend Verification
  */
-export const authResendVerification = async (emailRequest: EmailRequest, options?: Parameters<typeof apiFetch>[1]): Promise<MessageResponse> => {
+export const authResendVerification = async (resendVerificationRequest: ResendVerificationRequest, options?: Parameters<typeof apiFetch>[1]): Promise<MessageResponse> => {
 
   return apiFetch<MessageResponse>(getAuthResendVerificationUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(emailRequest)
+    body: JSON.stringify(resendVerificationRequest)
   }
 );}
 
@@ -298,9 +299,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type AuthResendVerificationMutationResult = NonNullable<Awaited<ReturnType<typeof authResendVerification>>>
-    export type AuthResendVerificationMutationBody = EmailRequest
+    export type AuthResendVerificationMutationBody = ResendVerificationRequest
     export type AuthResendVerificationMutationError = ErrorType<ErrorResponse>
-    export type AuthResendVerificationMutationVariables = {data: EmailRequest}
+    export type AuthResendVerificationMutationVariables = {data: ResendVerificationRequest}
 
     /**
  * Send a new verification email. Same response whether or not the email exists.

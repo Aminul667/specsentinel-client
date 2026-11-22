@@ -132,9 +132,7 @@ export function StudiesTable({ project }: { project: ProjectRead }) {
         </DataTableFrame>
       )}
 
-      {editing && (
-        <EditStudyDialog study={editing} open onOpenChange={(open) => !open && setEditing(null)} />
-      )}
+      {editing && <EditStudyDialog study={editing} open onOpenChange={(open) => !open && setEditing(null)} />}
       {deleting && (
         <ConfirmDeleteDialog
           thing={`study ${deleting.number}`}
@@ -176,7 +174,7 @@ function StudyRow({ study, onOpen, onEdit, onDelete }: StudyRowProps) {
       </TableCell>
       <TableCell className={`${COLUMNS.specs} tabular-nums`}>{study.specCount}</TableCell>
       <TableCell className={COLUMNS.role}>
-        <RoleBadge role={study.myRole} />
+        <RoleBadge role={study.myRole} innerAccess={study.innerAccess} level="study" />
       </TableCell>
       <TableCell className={`${COLUMNS.updated} text-muted-foreground tabular-nums`}>
         {formatDate(study.updatedAt)}

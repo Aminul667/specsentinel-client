@@ -6,8 +6,8 @@ import { toast } from "sonner";
 
 import { getAuthMeQueryKey, useAuthLogout } from "@/api/generated/endpoints/auth/auth";
 
-/** Signs out on this device, clears cached user data and goes to the home page. */
-export function useLogout() {
+/** Signs out on this device, clears cached user data and goes to `redirectTo` (the home page). */
+export function useLogout(redirectTo = "/") {
   const queryClient = useQueryClient();
   const router = useRouter();
 
@@ -18,7 +18,7 @@ export function useLogout() {
         queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== getAuthMeQueryKey()[0] });
         queryClient.setQueryData(getAuthMeQueryKey(), null);
         toast.success("You're signed out");
-        router.push("/");
+        router.push(redirectTo);
         router.refresh();
       },
     },

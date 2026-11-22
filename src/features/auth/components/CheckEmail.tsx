@@ -11,10 +11,12 @@ type CheckEmailProps = {
   email: string;
   /** Go back to the form, e.g. to fix a mistyped address. */
   onChangeEmail: () => void;
+  /** A page the verification link leads back to (e.g. an invitation). */
+  next?: string;
 };
 
 /** Shown after sign-up when the email must be verified before signing in. */
-export function CheckEmail({ email, onChangeEmail }: CheckEmailProps) {
+export function CheckEmail({ email, onChangeEmail, next }: CheckEmailProps) {
   const resend = useAuthResendVerification({
     mutation: {
       onSuccess: () => toast.success("Email sent again", { description: `Check ${email}.` }),
@@ -37,7 +39,7 @@ export function CheckEmail({ email, onChangeEmail }: CheckEmailProps) {
       <div className="grid gap-2">
         <Button
           variant="outline"
-          onClick={() => resend.mutate({ data: { email } })}
+          onClick={() => resend.mutate({ data: { email, next } })}
           disabled={resend.isPending}
         >
           {resend.isPending ? "Sending…" : "Send the email again"}

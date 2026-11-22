@@ -29,7 +29,9 @@ import type {
   OutputUpdate,
   RowCreate,
   RowMove,
+  RowSaved,
   RowValuesUpdate,
+  RowsUpdate,
   SourcesUpdate,
   SpecCreate,
   SpecRead,
@@ -1166,6 +1168,84 @@ export const useSpecsAddRow = <TError = ErrorType<ErrorResponse>,
       > => {
       return useMutation(getSpecsAddRowMutationOptions(options), queryClient);
     }
+    export const getSpecsUpdateRowsUrl = (specId: string,
+    number: number,) => {
+
+
+
+
+  return `/v1/specs/${specId}/versions/${number}/rows`
+}
+
+/**
+ * Set cells in many rows and add rows at the end, in one save (e.g. pasting a block).
+ * @summary Update Rows
+ */
+export const specsUpdateRows = async (specId: string,
+    number: number,
+    rowsUpdate: RowsUpdate, options?: Parameters<typeof apiFetch>[1]): Promise<SpecVersionRead> => {
+
+  return apiFetch<SpecVersionRead>(getSpecsUpdateRowsUrl(specId,number),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(rowsUpdate)
+  }
+);}
+
+
+
+
+
+export const getSpecsUpdateRowsMutationKey = () => ['specsUpdateRows'] as const;
+
+export const getSpecsUpdateRowsMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof specsUpdateRows>>, TError,SpecsUpdateRowsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof specsUpdateRows>>, TError,SpecsUpdateRowsMutationVariables, TContext> => {
+
+const mutationKey = getSpecsUpdateRowsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof specsUpdateRows>>, SpecsUpdateRowsMutationVariables> = (props) => {
+          const {specId,number,data} = props ?? {};
+
+          return  specsUpdateRows(specId,number,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SpecsUpdateRowsMutationResult = NonNullable<Awaited<ReturnType<typeof specsUpdateRows>>>
+    export type SpecsUpdateRowsMutationBody = RowsUpdate
+    export type SpecsUpdateRowsMutationError = ErrorType<ErrorResponse>
+    export type SpecsUpdateRowsMutationVariables = {specId: string;number: number;data: RowsUpdate}
+
+    /**
+ * Set cells in many rows and add rows at the end, in one save (e.g. pasting a block).
+ * @summary Update Rows
+ */
+export const useSpecsUpdateRows = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof specsUpdateRows>>, TError,SpecsUpdateRowsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof specsUpdateRows>>,
+        TError,
+        SpecsUpdateRowsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSpecsUpdateRowsMutationOptions(options), queryClient);
+    }
     export const getSpecsUpdateRowUrl = (specId: string,
     number: number,
     rowId: string,) => {
@@ -1177,15 +1257,15 @@ export const useSpecsAddRow = <TError = ErrorType<ErrorResponse>,
 }
 
 /**
- * Set some cells of a row by column id ("" empties one); the other cells are kept.
+ * Set some cells of a row by column id ("" empties one); returns just that row.
  * @summary Update Row
  */
 export const specsUpdateRow = async (specId: string,
     number: number,
     rowId: string,
-    rowValuesUpdate: RowValuesUpdate, options?: Parameters<typeof apiFetch>[1]): Promise<SpecVersionRead> => {
+    rowValuesUpdate: RowValuesUpdate, options?: Parameters<typeof apiFetch>[1]): Promise<RowSaved> => {
 
-  return apiFetch<SpecVersionRead>(getSpecsUpdateRowUrl(specId,number,rowId),
+  return apiFetch<RowSaved>(getSpecsUpdateRowUrl(specId,number,rowId),
   {
     ...options,
     method: 'PATCH',
@@ -1233,7 +1313,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SpecsUpdateRowMutationVariables = {specId: string;number: number;rowId: string;data: RowValuesUpdate}
 
     /**
- * Set some cells of a row by column id ("" empties one); the other cells are kept.
+ * Set some cells of a row by column id ("" empties one); returns just that row.
  * @summary Update Row
  */
 export const useSpecsUpdateRow = <TError = ErrorType<ErrorResponse>,

@@ -1,28 +1,9 @@
 "use client";
 
-import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
-import { useQueryClient } from "@tanstack/react-query";
-import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
-  ArrowUp,
-  Check,
-  Columns3,
-  Copy,
-  GripVertical,
-  ListChecks,
-  LoaderCircle,
-  Lock,
-  LockOpen,
-  MoreHorizontal,
-  Pencil,
-  Rows3,
-  Trash2,
-  X,
-} from "lucide-react";
+import { DndContext, DragOverlay } from "@dnd-kit/core";
+import { ArrowLeft, Columns3, GripVertical, Rows3 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -32,6 +13,7 @@ import {
   specsMoveRow,
   specsUpdateColumns,
   specsUpdateRow,
+  specsUpdateRows,
   specsUpdateTexts,
 } from "@/api/generated/endpoints/specs/specs";
 import type { ColumnInput, SpecColumn, SpecVersionRead } from "@/api/generated/models";
@@ -39,27 +21,23 @@ import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
 import { DeleteIconButton } from "@/components/shared/DeleteIconButton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { useRefreshProjectData } from "@/features/projects/hooks/useRefreshProjectData";
 import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
 import { cn } from "@/lib/utils";
-import { COLUMN_TYPES, type FieldTypeInfo } from "../columnTypes";
-import { ROW_NUMBER_COLUMN } from "../content";
-import { CellValue, ColumnHeader, RowNumberHeader, tableLayout, ZoomableTableFrame } from "./specTableLayout";
+import { COLUMN_TYPES } from "../columnTypes";
+import { nextColumnName, ROW_NUMBER_COLUMN } from "../content";
+import { SaveStatus, useSaveQueue } from "../hooks/useSaveQueue";
+import { useTableDnd } from "../hooks/useTableDnd";
+import { parseClipboardTable, planPaste } from "../paste";
+import { ColumnMenu } from "./ColumnMenu";
+import { ColumnName } from "./ColumnName";
 import { ColumnResizeHandle } from "./ColumnResizeHandle";
+import { type CellMove, EditableCell } from "./EditableCell";
 import { RichTextDialog } from "./RichTextDialog";
-import { RichTextEditor } from "./RichTextEditor";
+import { RowMenu } from "./RowMenu";
+import { ColumnHeader, RowNumberHeader, tableLayout, ZoomableTableFrame } from "./specTableLayout";
 import { StatusValuesDialog } from "./StatusValuesDialog";
+import { DragHandle, DropTh, DropTr } from "./tableDnd";
 import { TextBlock } from "./TextBlock";
-import { DragHandle, type DragItem, dropSide, DropTh, DropTr } from "./tableDnd";
 
 type TableStepProps = {
   version: SpecVersionRead;
@@ -69,102 +47,57 @@ type TableStepProps = {
 
 type Cell = { row: number; col: number };
 
-/** "Column 1", "Column 2"…: the first such name not in use. */
-function nextColumnName(columns: SpecColumn[]) {
-  const taken = new Set(columns.map((column) => column.name.toLowerCase()));
-  let n = columns.length + 1;
-  while (taken.has(`column ${n}`)) n += 1;
-  return `Column ${n}`;
-}
-
 /**
  * Step 3: the specification table. "Add column" and "Add row" build it; column names are
- * edited in their header, cells in place, like a spreadsheet. Every change is saved
- * straight away, one request at a time and in order.
+ * edited in their header, cells in place like a spreadsheet, and a block copied from Excel
+ * can be pasted in. Every change is saved straight away, in order (useSaveQueue).
  */
 export function TableStep({ version, backHref, finishHref }: TableStepProps) {
-  const queryClient = useQueryClient();
-  const refresh = useRefreshProjectData();
   const gridId = useId();
   const specId = version.spec.id;
   const number = version.number;
-  const versionKey = getSpecsGetVersionQueryKey(specId, number);
   const { columns, rows } = version;
+
+  // --- Editing state (also pauses the live refresh while something is being typed) ---
+  const [active, setActive] = useState<Cell | null>(null);
+  const [editing, setEditing] = useState<{ cell: Cell; draft: string } | null>(null);
+  // A rich-text cell open in the large editor, with what was typed so far
+  const [expanded, setExpanded] = useState<{ cell: Cell; draft: string } | null>(null);
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [statusColumn, setStatusColumn] = useState<SpecColumn | null>(null);
+  const [deletingColumn, setDeletingColumn] = useState<SpecColumn | null>(null);
+  const [deletingRow, setDeletingRow] = useState<number | null>(null);
+  const [rowMenuIndex, setRowMenuIndex] = useState<number | null>(null);
+  const [highlightId, setHighlightId] = useState<string | null>(null);
   // A column width being dragged: shown at once, saved when the drag ends
   const [dragWidth, setDragWidth] = useState<{ id: string; width: number } | null>(null);
+
+  const busy = Boolean(
+    editing || expanded || renamingId || statusColumn || deletingColumn || deletingRow !== null || dragWidth,
+  );
+  const { enqueue, run, latest, inFlight, failed } = useSaveQueue(getSpecsGetVersionQueryKey(specId, number), busy);
+
   const { lockedCount, rowNumberStyle, cellStyle, cellClass, rowNumberClass } = tableLayout(
     dragWidth
       ? columns.map((column) => (column.id === dragWidth.id ? { ...column, width: dragWidth.width } : column))
       : columns,
   );
 
-  // --- Saving: one request at a time, in order; the newest version replaces the cached one ---
-  const chain = useRef<Promise<unknown>>(Promise.resolve());
-  const [inFlight, setInFlight] = useState(0);
-  const [failed, setFailed] = useState(false);
-  // Cell edits shown before the server confirms them, by "rowId:columnId"
-  const [pending, setPending] = useState<Record<string, string>>({});
-
-  function enqueue(task: () => Promise<SpecVersionRead>): Promise<SpecVersionRead> {
-    setInFlight((count) => count + 1);
-    const result = chain.current.then(task).then((saved) => {
-      queryClient.setQueryData(versionKey, saved);
-      setFailed(false);
-      return saved;
-    });
-    chain.current = result.catch(() => undefined);
-    void result.catch(() => setFailed(true)).finally(() => setInFlight((count) => count - 1));
-    return result;
-  }
-
-  /** Save, then refresh lists (counts); errors become a toast. Returns null on failure. */
-  async function run(task: () => Promise<SpecVersionRead>, done?: string) {
-    try {
-      const saved = await enqueue(task);
-      if (done) toast.success(done);
-      void refresh();
-      return saved;
-    } catch (error) {
-      toast.error(getApiErrorMessage(error));
-      return null;
-    }
-  }
-
-  // --- Columns ---
-  // The revision to send with column changes: the newest one seen, read when the request runs
-  const latestRevision = () => queryClient.getQueryData<SpecVersionRead>(versionKey)?.revision ?? version.revision;
-  /** Save a column's width (null: automatic), keeping the dragged width on screen until it's saved. */
-  const setColumnWidth = async (column: SpecColumn, width: number | null) => {
-    if (width !== null) setDragWidth({ id: column.id, width });
-    await saveColumns(columns.map((other) => (other.id === column.id ? { ...other, width } : other)));
-    setDragWidth(null);
-  };
-
+  // --- Columns: every change sends the whole list, with the columns' revision it started from ---
   const saveColumns = (next: ColumnInput[], done?: string) =>
-    run(() => specsUpdateColumns(specId, number, { columns: next, revision: latestRevision() }), done);
-
-  const [renamingId, setRenamingId] = useState<string | null>(null);
-  const [highlightId, setHighlightId] = useState<string | null>(null);
-  const [deletingColumn, setDeletingColumn] = useState<SpecColumn | null>(null);
-  // The column whose status values are being set (turning it into a status column, or editing them)
-  const [statusColumn, setStatusColumn] = useState<SpecColumn | null>(null);
-
-  // Changing the type keeps the content (the server converts it: plain text <-> rich text);
-  // status cells whose value isn't in the list are marked, never removed
-  const changeType = (column: SpecColumn, type: "text" | "rich_text") => {
-    if (column.type === type) return;
-    void saveColumns(
-      columns.map((other) => (other.id === column.id ? { ...other, type, options: [] } : other)),
-      `${column.name} is now a ${COLUMN_TYPES[type].label.toLowerCase()} column`,
+    run(
+      () =>
+        specsUpdateColumns(specId, number, {
+          columns: next,
+          columnsRevision: latest()?.columnsRevision ?? version.columnsRevision,
+        }),
+      done,
     );
-  };
-  const saveStatusValues = async (column: SpecColumn, options: string[]) => {
-    const saved = await saveColumns(
-      columns.map((other) => (other.id === column.id ? { ...other, type: "status", options } : other)),
-      column.type === "status" ? "Status values saved" : `${column.name} is now a status column`,
+  const updateColumn = (column: SpecColumn, change: Partial<ColumnInput>, done?: string) =>
+    saveColumns(
+      columns.map((other) => (other.id === column.id ? { ...other, ...change } : other)),
+      done,
     );
-    if (!saved) throw new Error("The column couldn't be saved. Try again.");
-  };
 
   const addColumn = async () => {
     const saved = await saveColumns([...columns, { name: nextColumnName(columns) }]);
@@ -181,7 +114,7 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
     if (trimmed === ROW_NUMBER_COLUMN) return `"${ROW_NUMBER_COLUMN}" is the row-number column.`;
     const clash = columns.some((other) => other.id !== column.id && other.name.toLowerCase() === trimmed.toLowerCase());
     if (clash) return "There's already a column with this name.";
-    await saveColumns(columns.map((other) => (other.id === column.id ? { ...other, name: trimmed } : other)));
+    await updateColumn(column, { name: trimmed });
     return null;
   };
 
@@ -209,88 +142,32 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
     );
   };
 
-  const columnMenu = (column: SpecColumn, index: number) => (
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="-mr-1.5 size-7 shrink-0 text-muted-foreground"
-          aria-label={`Actions for column ${column.name}`}
-          title="Column actions"
-        >
-          <MoreHorizontal aria-hidden />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-72">
-        <DropdownMenuGroup>
-          <MenuSectionLabel>Field type</MenuSectionLabel>
-          {(Object.keys(COLUMN_TYPES) as (keyof typeof COLUMN_TYPES)[]).map((type) => (
-            <DropdownMenuItem
-              key={type}
-              className="items-start gap-3 py-2"
-              onSelect={() => (type === "status" ? setStatusColumn(column) : changeType(column, type))}
-            >
-              <FieldTypeOption info={COLUMN_TYPES[type]} />
-              {column.type === type && (
-                <Check className="mt-0.5 ml-auto size-4 text-primary" aria-label="Current type" />
-              )}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <MenuSectionLabel>Column</MenuSectionLabel>
-        <DropdownMenuItem onSelect={() => setRenamingId(column.id)}>
-          <Pencil aria-hidden />
-          Rename
-        </DropdownMenuItem>
-        {column.type === "status" && (
-          <DropdownMenuItem onSelect={() => setStatusColumn(column)}>
-            <ListChecks aria-hidden />
-            Edit status values
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuItem
-          disabled={column.locked || index <= lockedCount}
-          onSelect={() => moveColumn(index, index - 1)}
-        >
-          <ArrowLeft aria-hidden />
-          Move left
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          disabled={column.locked || index === columns.length - 1}
-          onSelect={() => moveColumn(index, index + 1)}
-        >
-          <ArrowRight aria-hidden />
-          Move right
-        </DropdownMenuItem>
-        {column.locked ? (
-          <DropdownMenuItem onSelect={() => setLock(index, false)}>
-            <LockOpen aria-hidden />
-            Unlock
-          </DropdownMenuItem>
-        ) : (
-          <DropdownMenuItem onSelect={() => setLock(index, true)}>
-            <Lock aria-hidden />
-            Lock
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" disabled={column.locked} onSelect={() => setDeletingColumn(column)}>
-          <Trash2 aria-hidden />
-          {column.locked ? "Unlock to delete" : "Delete"}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
+  /** Save a column's width (null: automatic), keeping the dragged width on screen until it's saved. */
+  const setColumnWidth = async (column: SpecColumn, width: number | null) => {
+    if (width !== null) setDragWidth({ id: column.id, width });
+    await updateColumn(column, { width });
+    setDragWidth(null);
+  };
 
-  // --- Rows and cells ---
-  const [active, setActive] = useState<Cell | null>(null);
-  const [editing, setEditing] = useState<{ cell: Cell; draft: string } | null>(null);
-  // A rich-text cell open in the large editor, with what was typed so far
-  const [expanded, setExpanded] = useState<{ cell: Cell; draft: string } | null>(null);
-  const [deletingRow, setDeletingRow] = useState<number | null>(null);
+  // Changing the type keeps the content (the server converts plain text <-> rich text)
+  const changeType = (column: SpecColumn, type: "text" | "rich_text") => {
+    if (column.type === type) return;
+    void updateColumn(
+      column,
+      { type, options: [] },
+      `${column.name} is now a ${COLUMN_TYPES[type].label.toLowerCase()} column`,
+    );
+  };
+  const saveStatusValues = async (column: SpecColumn, options: string[]) => {
+    const done = column.type === "status" ? "Status values saved" : `${column.name} is now a status column`;
+    if (!(await updateColumn(column, { type: "status", options }, done))) {
+      throw new Error("The column couldn't be saved. Try again.");
+    }
+  };
 
+  // --- Cells ---
+  // Cell edits shown before the server confirms them, by "rowId:columnId"
+  const [pending, setPending] = useState<Record<string, string>>({});
   const cellId = (cell: Cell) => `${gridId}-${cell.row}-${cell.col}`;
   const valueOf = (rowIndex: number, colIndex: number) => {
     const row = rows[rowIndex];
@@ -339,6 +216,14 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
     col: Math.max(0, Math.min(columns.length - 1, col)),
   });
 
+  /** A cell's editor finished: save, stop editing it, and move where its key said. */
+  const finishEditing = (cell: Cell, value: string, move: CellMove) => {
+    commit(cell, value);
+    setEditing((current) => (current?.cell.row === cell.row && current.cell.col === cell.col ? null : current));
+    if (move === "down") setActive(clampCell(cell.row + 1, cell.col));
+    else if (move) setActive(step(cell, move === "forward") ?? cell);
+  };
+
   const onCellKeyDown = (event: React.KeyboardEvent, cell: Cell) => {
     const moves: Record<string, Cell> = {
       ArrowUp: clampCell(cell.row - 1, cell.col),
@@ -372,25 +257,24 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
     }
   };
 
-  const onEditorKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>, cell: Cell) => {
-    const draft = event.currentTarget.value;
-    if (event.key === "Escape") {
-      event.preventDefault();
-      setEditing(null);
-    } else if (event.key === "Enter" && !event.shiftKey && !event.altKey) {
-      // Enter saves and moves down; Shift+Enter is a new line
-      event.preventDefault();
-      commit(cell, draft);
-      setEditing(null);
-      setActive(clampCell(cell.row + 1, cell.col));
-    } else if (event.key === "Tab") {
-      event.preventDefault();
-      commit(cell, draft);
-      setEditing(null);
-      setActive(step(cell, !event.shiftKey) ?? cell);
-    }
+  /** Paste a block copied from Excel (or a single value) starting at `cell`, in one save. */
+  const paste = (event: React.ClipboardEvent, cell: Cell) => {
+    const table = parseClipboardTable(event.clipboardData.getData("text/plain"));
+    if (table.length === 0) return;
+    event.preventDefault();
+    const { request, cellCount, skippedColumns } = planPaste(table, columns, rows, cell);
+    const added = request.newRows?.length ?? 0;
+    const done = [
+      `${cellCount} ${cellCount === 1 ? "cell" : "cells"} pasted`,
+      added ? `${added} ${added === 1 ? "row" : "rows"} added` : null,
+      skippedColumns ? `${skippedColumns} ${skippedColumns === 1 ? "column didn't" : "columns didn't"} fit` : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    void run(() => specsUpdateRows(specId, number, request), done);
   };
 
+  // --- Rows ---
   const addRow = async (position?: number, copyFrom?: string) => {
     const saved = await run(() => specsAddRow(specId, number, { position, copyFrom }));
     if (!saved || copyFrom) return;
@@ -404,101 +288,56 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
     void run(() => specsMoveRow(specId, number, row.id, { position: to }), `Row ${index + 1} moved`);
   };
 
-  // --- Drag and drop: columns by their header handle, rows by the handle in "#" ---
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
-  const [dragging, setDragging] = useState<DragItem | null>(null);
-  const [dropTarget, setDropTarget] = useState<DragItem | null>(null);
+  // --- Deleting, with an Undo in the confirmation toast ---
+  const undoable = (message: string, undo: () => Promise<unknown>) =>
+    toast.success(message, { action: { label: "Undo", onClick: () => void undo() } });
 
-  /** Where `dragging` would land on `target`: "before"/"after", or null if it can't go there. */
-  const landing = (target: DragItem | null) => {
-    if (!dragging || !target || target.kind !== dragging.kind) return null;
-    // Columns can't be dropped among the locked (frozen) ones
-    if (dragging.kind === "column" && target.index < lockedCount) return null;
-    return dropSide(dragging.index, target.index);
-  };
-  const side = landing(dropTarget);
-  const columnDropLine = (index: number) =>
-    dropTarget?.kind === "column" && dropTarget.index === index && side
-      ? side === "before"
-        ? "shadow-[inset_3px_0_0_var(--color-primary)]"
-        : "shadow-[inset_-3px_0_0_var(--color-primary)]"
-      : undefined;
-  const rowDropLine = (index: number) =>
-    dropTarget?.kind === "row" && dropTarget.index === index && side
-      ? side === "before"
-        ? "shadow-[inset_0_3px_0_var(--color-primary)]"
-        : "shadow-[inset_0_-3px_0_var(--color-primary)]"
-      : undefined;
-
-  const endDrag = () => {
-    if (dragging && dropTarget && landing(dropTarget)) {
-      if (dragging.kind === "column") moveColumn(dragging.index, dropTarget.index);
-      else moveRow(dragging.index, dropTarget.index);
-    }
-    setDragging(null);
-    setDropTarget(null);
+  const deleteRow = async (index: number) => {
+    const row = rows[index];
+    if (!row) return;
+    setActive(null);
+    if (!(await run(() => specsDeleteRow(specId, number, row.id)))) return;
+    // Put back: the same values, at the same place
+    undoable(`Row ${index + 1} deleted`, () =>
+      run(() => specsAddRow(specId, number, { position: index, values: row.values }), `Row ${index + 1} put back`),
+    );
   };
 
-  // The row menu opens from a click on the row's drag handle (a drag doesn't open it)
-  const [rowMenuIndex, setRowMenuIndex] = useState<number | null>(null);
+  const deleteColumn = async (column: SpecColumn) => {
+    const index = columns.findIndex((other) => other.id === column.id);
+    const filled = rows.flatMap((row) => {
+      const value = row.values[column.id];
+      return value ? [{ rowId: row.id, values: { [column.id]: value } }] : [];
+    });
+    if (!(await saveColumns(columns.filter((other) => other.id !== column.id)))) return;
+    // Put back: the column (same id, type and width) where it was, then its values
+    undoable(`Column ${column.name} deleted`, async () => {
+      const current = latest();
+      if (!current) return;
+      const next = [...current.columns];
+      const lockedNow = next.findIndex((other) => !other.locked);
+      next.splice(Math.max(index, lockedNow === -1 ? next.length : lockedNow), 0, { ...column, locked: false });
+      const restored = await saveColumns(next);
+      if (!restored) return;
+      const stillThere = new Set(restored.rows.map((row) => row.id));
+      const updates = filled.filter((update) => stillThere.has(update.rowId));
+      if (updates.length) await run(() => specsUpdateRows(specId, number, { updates }));
+      toast.success(`Column ${column.name} put back`);
+    });
+  };
 
-  const rowMenu = (index: number) => (
-    <DropdownMenu
-      modal={false}
-      open={rowMenuIndex === index}
-      onOpenChange={(open) => setRowMenuIndex(open ? index : null)}
-    >
-      {/* Only positions the menu (the handle opens it); ignores the mouse so it never covers the handle */}
-      <DropdownMenuTrigger asChild>
-        <span className="pointer-events-none absolute top-0 left-0 size-6" aria-hidden tabIndex={-1} />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="min-w-44">
-        <DropdownMenuItem onSelect={() => void addRow(index)}>
-          <ArrowUp aria-hidden />
-          Insert row above
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => void addRow(index + 1)}>
-          <ArrowDown aria-hidden />
-          Insert row below
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => void addRow(index + 1, rows[index]?.id)}>
-          <Copy aria-hidden />
-          Duplicate
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem disabled={index === 0} onSelect={() => moveRow(index, index - 1)}>
-          <ArrowUp aria-hidden />
-          Move up
-        </DropdownMenuItem>
-        <DropdownMenuItem disabled={index === rows.length - 1} onSelect={() => moveRow(index, index + 1)}>
-          <ArrowDown aria-hidden />
-          Move down
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" onSelect={() => setDeletingRow(index)}>
-          <Trash2 aria-hidden />
-          Delete row
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
+  const rowLabel = (index: number) => {
+    const first = valueOf(index, 0).trim();
+    return `row ${index + 1}${first ? ` (${first})` : ""}`;
+  };
 
-  const status =
-    inFlight > 0 ? (
-      <span className="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
-        <LoaderCircle className="size-3.5 animate-spin" aria-hidden />
-        Saving…
-      </span>
-    ) : failed ? (
-      <span className="text-xs text-destructive" role="alert">
-        Couldn&apos;t save the last change
-      </span>
-    ) : columns.length > 0 ? (
-      <span className="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
-        <Check className="size-3.5" aria-hidden />
-        All changes saved
-      </span>
-    ) : null;
+  const dnd = useTableDnd({ lockedCount, moveColumn, moveRow });
+
+  /** Save the text before or after the table (like cells: in order, no revision check). */
+  const saveText = (texts: { textBefore?: string; textAfter?: string }) =>
+    enqueue(() => specsUpdateTexts(specId, number, texts)).catch((error: unknown) =>
+      toast.error(getApiErrorMessage(error)),
+    );
 
   const buttons = (
     <>
@@ -517,17 +356,6 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
       </Button>
     </>
   );
-
-  /** Save the text before or after the table (like cells: in order, no revision check). */
-  const saveText = (texts: { textBefore?: string; textAfter?: string }) =>
-    enqueue(() => specsUpdateTexts(specId, number, texts)).catch((error: unknown) =>
-      toast.error(getApiErrorMessage(error)),
-    );
-
-  const rowLabel = (index: number) => {
-    const first = valueOf(index, 0).trim();
-    return `row ${index + 1}${first ? ` (${first})` : ""}`;
-  };
   const canFinish = columns.length > 0 && rows.length > 0;
 
   return (
@@ -541,25 +369,19 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
         <CardHeader>
           <CardTitle>Specification table</CardTitle>
           <CardDescription>
-            Add columns and rows, then click a cell to type. Enter saves and moves down, Tab moves right, Esc cancels.
-            Locking a column freezes it and every column to its left.
+            Add columns and rows, then click a cell to type, or paste a block copied from Excel. Enter saves and moves
+            down, Tab moves right, Esc cancels. Locking a column freezes it and every column to its left.
           </CardDescription>
         </CardHeader>
         <CardContent>
           {columns.length === 0 ? (
             <div className="flex flex-wrap items-center gap-2">{buttons}</div>
           ) : (
-            <DndContext
-              sensors={sensors}
-              onDragStart={({ active: item }) => setDragging(item.data.current as DragItem)}
-              onDragOver={({ over: target }) => setDropTarget((target?.data.current as DragItem | undefined) ?? null)}
-              onDragEnd={endDrag}
-              onDragCancel={() => {
-                setDragging(null);
-                setDropTarget(null);
-              }}
-            >
-              <ZoomableTableFrame toolbarStart={buttons} toolbarStatus={status}>
+            <DndContext {...dnd.contextProps}>
+              <ZoomableTableFrame
+                toolbarStart={buttons}
+                toolbarStatus={<SaveStatus inFlight={inFlight} failed={failed} />}
+              >
                 {(tableProps) => (
                   <table
                     {...tableProps}
@@ -581,8 +403,8 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
                             className={cn(
                               "group/col relative bg-muted px-3 py-2 text-left align-middle",
                               cellClass(index),
-                              columnDropLine(index),
-                              dragging?.kind === "column" && dragging.index === index && "opacity-40",
+                              dnd.columnDropLine(index),
+                              dnd.isDragged("column", index) && "opacity-40",
                               column.id === highlightId &&
                                 "animate-in bg-accent duration-300 fade-in slide-in-from-left-2 motion-reduce:animate-none",
                             )}
@@ -615,7 +437,18 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
                                 />
                               }
                             >
-                              {columnMenu(column, index)}
+                              <ColumnMenu
+                                column={column}
+                                index={index}
+                                columnCount={columns.length}
+                                lockedCount={lockedCount}
+                                onChangeType={(type) => changeType(column, type)}
+                                onEditStatus={() => setStatusColumn(column)}
+                                onRename={() => setRenamingId(column.id)}
+                                onMove={(to) => moveColumn(index, to)}
+                                onLock={(locked) => setLock(index, locked)}
+                                onDelete={() => setDeletingColumn(column)}
+                              />
                             </ColumnHeader>
                             <ColumnResizeHandle
                               label={`Resize column ${column.name}`}
@@ -632,8 +465,8 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
                         <tr>
                           <td style={rowNumberStyle} className={cn("z-10 bg-card", rowNumberClass)} />
                           <td colSpan={columns.length} className="px-3 py-6 text-muted-foreground">
-                            No rows yet. Use <span className="font-medium text-foreground">Add row</span> to add the
-                            first one.
+                            No rows yet. Use <span className="font-medium text-foreground">Add row</span>, or paste rows
+                            copied from Excel into a cell once there is one.
                           </td>
                         </tr>
                       ) : (
@@ -644,12 +477,12 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
                             item={{ kind: "row", index: r }}
                             className={cn(
                               "group/row border-b last:border-b-0",
-                              dragging?.kind === "row" && dragging.index === r && "opacity-40",
+                              dnd.isDragged("row", r) && "opacity-40",
                             )}
                           >
                             <td
                               style={rowNumberStyle}
-                              className={cn("z-10 bg-card px-0.5 py-1.5 align-top", rowNumberClass, rowDropLine(r))}
+                              className={cn("z-10 bg-card px-0.5 py-1.5 align-top", rowNumberClass, dnd.rowDropLine(r))}
                             >
                               {/* The number; on hover (or while its menu is open) the row's actions take its place */}
                               <div className="relative flex h-6 items-center justify-center">
@@ -676,104 +509,50 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
                                   />
                                   <DeleteIconButton label={`Delete row ${r + 1}`} onClick={() => setDeletingRow(r)} />
                                 </div>
-                                {rowMenu(r)}
+                                <RowMenu
+                                  index={r}
+                                  rowCount={rows.length}
+                                  open={rowMenuIndex === r}
+                                  onOpenChange={(open) => setRowMenuIndex(open ? r : null)}
+                                  onInsert={(position) => void addRow(position)}
+                                  onDuplicate={() => void addRow(r + 1, row.id)}
+                                  onMove={(to) => moveRow(r, to)}
+                                  onDelete={() => setDeletingRow(r)}
+                                />
                               </div>
                             </td>
                             {columns.map((column, c) => {
                               const cell = { row: r, col: c };
-                              const value = valueOf(r, c);
-                              const isActive = active?.row === r && active.col === c;
                               const isEditing = editing?.cell.row === r && editing.cell.col === c;
                               return (
-                                <td
+                                <EditableCell
                                   key={column.id}
                                   id={cellId(cell)}
-                                  role="gridcell"
-                                  tabIndex={isActive || (!active && r === 0 && c === 0) ? 0 : -1}
-                                  aria-label={`${column.name}, row ${r + 1}${value ? "" : ", empty"}`}
+                                  column={column}
+                                  rowNumber={r + 1}
+                                  value={valueOf(r, c)}
+                                  active={active?.row === r && active.col === c}
+                                  tabStop={!active && r === 0 && c === 0}
+                                  draft={isEditing ? editing.draft : null}
                                   style={cellStyle(c)}
-                                  onClick={() => !isEditing && startEditing(cell)}
-                                  onFocus={() => !isActive && setActive(cell)}
-                                  onKeyDown={(event) => !isEditing && onCellKeyDown(event, cell)}
                                   className={cn(
-                                    "h-10 bg-card px-3 py-2 align-top outline-none",
-                                    column.type === "status" ? "cursor-default" : "cursor-text",
                                     c >= lockedCount && "relative",
                                     cellClass(c),
-                                    columnDropLine(c),
-                                    rowDropLine(r),
-                                    dragging?.kind === "column" && dragging.index === c && "opacity-40",
-                                    isActive && !isEditing && "ring-2 ring-primary ring-inset",
+                                    dnd.columnDropLine(c),
+                                    dnd.rowDropLine(r),
+                                    dnd.isDragged("column", c) && "opacity-40",
                                   )}
-                                >
-                                  <CellValue column={column} value={value} />
-                                  {isEditing && column.type === "status" && (
-                                    // A status cell picks one of its column's values
-                                    <DropdownMenu open onOpenChange={(open) => !open && setEditing(null)}>
-                                      <DropdownMenuTrigger asChild>
-                                        <span className="absolute inset-0" aria-hidden />
-                                      </DropdownMenuTrigger>
-                                      <DropdownMenuContent align="start" className="min-w-48">
-                                        {column.options.map((option) => (
-                                          <DropdownMenuItem key={option} onSelect={() => commit(cell, option)}>
-                                            {option}
-                                            {value === option && (
-                                              <Check className="ml-auto text-primary" aria-label="Current value" />
-                                            )}
-                                          </DropdownMenuItem>
-                                        ))}
-                                        {value && (
-                                          <>
-                                            <DropdownMenuSeparator />
-                                            <DropdownMenuItem onSelect={() => commit(cell, "")}>
-                                              <X aria-hidden />
-                                              Clear
-                                            </DropdownMenuItem>
-                                          </>
-                                        )}
-                                      </DropdownMenuContent>
-                                    </DropdownMenu>
-                                  )}
-                                  {isEditing && column.type === "rich_text" && (
-                                    <RichTextEditor
-                                      value={editing.draft}
-                                      label={`${column.name}, row ${r + 1}`}
-                                      onSave={(next) => {
-                                        commit(cell, next);
-                                        setEditing(null);
-                                      }}
-                                      onCancel={() => setEditing(null)}
-                                      onTab={(next, backwards) => {
-                                        commit(cell, next);
-                                        setEditing(null);
-                                        setActive(step(cell, !backwards) ?? cell);
-                                      }}
-                                      onExpand={(next) => {
-                                        setEditing(null);
-                                        setExpanded({ cell, draft: next });
-                                      }}
-                                    />
-                                  )}
-                                  {isEditing && column.type === "text" && (
-                                    <textarea
-                                      autoFocus
-                                      defaultValue={editing.draft}
-                                      aria-label={`${column.name}, row ${r + 1}`}
-                                      onFocus={(event) => {
-                                        const end = event.currentTarget.value.length;
-                                        event.currentTarget.setSelectionRange(end, end);
-                                      }}
-                                      onKeyDown={(event) => onEditorKeyDown(event, cell)}
-                                      onBlur={(event) => {
-                                        commit(cell, event.currentTarget.value);
-                                        setEditing((current) =>
-                                          current?.cell.row === r && current.cell.col === c ? null : current,
-                                        );
-                                      }}
-                                      className="absolute top-0 left-0 z-30 field-sizing-content max-h-60 min-h-full w-[max(100%,18rem)] resize-none rounded-md border-2 border-primary bg-background px-3 py-2 text-sm shadow-lg outline-none"
-                                    />
-                                  )}
-                                </td>
+                                  onStartEditing={() => startEditing(cell)}
+                                  onFocus={() => setActive(cell)}
+                                  onKeyDown={(event) => onCellKeyDown(event, cell)}
+                                  onPaste={(event) => paste(event, cell)}
+                                  onSave={(value, move) => finishEditing(cell, value, move)}
+                                  onCancel={() => setEditing(null)}
+                                  onExpand={(draft) => {
+                                    setEditing(null);
+                                    setExpanded({ cell, draft });
+                                  }}
+                                />
                               );
                             })}
                           </DropTr>
@@ -785,12 +564,12 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
               </ZoomableTableFrame>
               {/* What follows the pointer while dragging (outside the zoomed table, so it isn't scaled) */}
               <DragOverlay dropAnimation={null}>
-                {dragging && (
+                {dnd.dragging && (
                   <div className="flex w-fit items-center gap-2 rounded-md border bg-popover px-3 py-1.5 text-sm font-medium shadow-lg">
                     <GripVertical className="size-4 text-muted-foreground" aria-hidden />
-                    {dragging.kind === "column"
-                      ? columns[dragging.index]?.name
-                      : `Row ${dragging.index + 1}${valueOf(dragging.index, 0) ? ` · ${valueOf(dragging.index, 0).split("\n")[0]}` : ""}`}
+                    {dnd.dragging.kind === "column"
+                      ? columns[dnd.dragging.index]?.name
+                      : `Row ${dnd.dragging.index + 1}${valueOf(dnd.dragging.index, 0) ? ` · ${valueOf(dnd.dragging.index, 0).split("\n")[0]}` : ""}`}
                   </div>
                 )}
               </DragOverlay>
@@ -848,121 +627,21 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
       {deletingColumn && (
         <ConfirmDeleteDialog
           thing={`column ${deletingColumn.name}`}
-          consequence="It's removed from the specification table, with everything filled in under it."
+          consequence="It's removed from the specification table, with everything filled in under it. You can undo it straight after."
           open
           onOpenChange={(open) => !open && setDeletingColumn(null)}
-          onConfirm={() =>
-            saveColumns(
-              columns.filter((column) => column.id !== deletingColumn.id),
-              `Column ${deletingColumn.name} deleted`,
-            )
-          }
+          onConfirm={() => deleteColumn(deletingColumn)}
         />
       )}
       {deletingRow !== null && rows[deletingRow] && (
         <ConfirmDeleteDialog
           thing={rowLabel(deletingRow)}
-          consequence="Its values in every column are deleted too."
+          consequence="Its values in every column are deleted too. You can undo it straight after."
           open
           onOpenChange={(open) => !open && setDeletingRow(null)}
-          onConfirm={async () => {
-            const row = rows[deletingRow];
-            if (!row) return;
-            setActive(null);
-            await run(() => specsDeleteRow(specId, number, row.id), `Row ${deletingRow + 1} deleted`);
-          }}
+          onConfirm={() => deleteRow(deletingRow)}
         />
       )}
     </div>
-  );
-}
-
-type ColumnNameProps = {
-  column: SpecColumn;
-  editing: boolean;
-  onEdit: () => void;
-  onDone: () => void;
-  /** Saves the name; resolves to an error message to show, or null when done. */
-  onRename: (name: string) => Promise<string | null>;
-};
-
-/** A column's name in its header: click to rename in place (Enter saves, Esc cancels). */
-function ColumnName({ column, editing, onEdit, onDone, onRename }: ColumnNameProps) {
-  const [error, setError] = useState<string | null>(null);
-
-  if (!editing) {
-    return (
-      <button
-        type="button"
-        onClick={onEdit}
-        title="Rename"
-        className="block w-full truncate rounded-sm text-left font-medium outline-none hover:underline hover:decoration-dotted focus-visible:ring-3 focus-visible:ring-ring/50"
-      >
-        {column.name}
-      </button>
-    );
-  }
-
-  const save = async (value: string) => {
-    const problem = await onRename(value);
-    if (problem) {
-      setError(problem);
-      return;
-    }
-    setError(null);
-    onDone();
-  };
-
-  return (
-    <div className="grid gap-1">
-      <input
-        autoFocus
-        defaultValue={column.name}
-        maxLength={60}
-        aria-label="Column name"
-        aria-invalid={error ? true : undefined}
-        onFocus={(event) => event.currentTarget.select()}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") {
-            event.preventDefault();
-            void save(event.currentTarget.value);
-          } else if (event.key === "Escape") {
-            event.preventDefault();
-            setError(null);
-            onDone();
-          }
-        }}
-        onBlur={(event) => void save(event.currentTarget.value)}
-        className="h-7 w-full rounded-md border border-input bg-background px-1.5 text-sm font-medium outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
-      />
-      {error && (
-        <span role="alert" className="text-xs font-normal text-destructive">
-          {error}
-        </span>
-      )}
-    </div>
-  );
-}
-
-/** A section title inside a menu, e.g. "FIELD TYPE". */
-function MenuSectionLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <DropdownMenuLabel className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-      {children}
-    </DropdownMenuLabel>
-  );
-}
-
-/** A field type in the menu: its icon, name and one-line description. */
-function FieldTypeOption({ info }: { info: FieldTypeInfo }) {
-  const Icon = info.icon;
-  return (
-    <>
-      <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
-      <span className="grid gap-0.5">
-        <span className="font-medium">{info.label}</span>
-        <span className="text-xs text-muted-foreground">{info.description}</span>
-      </span>
-    </>
   );
 }

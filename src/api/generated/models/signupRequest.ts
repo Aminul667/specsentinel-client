@@ -17,4 +17,5 @@ export interface SignupRequest {
      * @maxLength 128
      */
   password: string;
+  next?: string | null;
 }

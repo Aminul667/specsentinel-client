@@ -22,6 +22,8 @@ import {
 import { SortKeysField } from "./SortKeysField";
 
 type StepFooterProps = {
+  /** Told when the step has changes not yet saved (to warn before leaving it). */
+  onDirtyChange?: (dirty: boolean) => void;
   submitLabel: string;
   /** "Back" to the previous step, or "Cancel" out of the flow. */
   back: { href: string; label: string };
@@ -49,9 +51,15 @@ type OutputStepFormProps = StepFooterProps & {
 };
 
 /** Step 1: the NONMEM dataset the specification produces. */
-export function OutputStepForm({ defaultValues, onSubmit, ...footer }: OutputStepFormProps) {
+export function OutputStepForm({ defaultValues, onSubmit, onDirtyChange, ...footer }: OutputStepFormProps) {
   return (
-    <AppForm schema={outputSchema} defaultValues={defaultValues} onSubmit={onSubmit} className="gap-6">
+    <AppForm
+      schema={outputSchema}
+      defaultValues={defaultValues}
+      onSubmit={onSubmit}
+      onDirtyChange={onDirtyChange}
+      className="gap-6"
+    >
       <Card>
         <CardHeader>
           <CardTitle>Output dataset</CardTitle>
@@ -96,15 +104,21 @@ type SourcesStepFormProps = StepFooterProps & {
 };
 
 /** Step 2: the datasets the output is built from (at least one). */
-export function SourcesStepForm({ defaultValues, onSubmit, ...footer }: SourcesStepFormProps) {
+export function SourcesStepForm({ defaultValues, onSubmit, onDirtyChange, ...footer }: SourcesStepFormProps) {
   return (
-    <AppForm schema={sourcesSchema} defaultValues={defaultValues} onSubmit={onSubmit} className="gap-6">
+    <AppForm
+      schema={sourcesSchema}
+      defaultValues={defaultValues}
+      onSubmit={onSubmit}
+      onDirtyChange={onDirtyChange}
+      className="gap-6"
+    >
       <Card>
         <CardHeader>
           <CardTitle>Source datasets</CardTitle>
           <CardDescription>
-            The SDTM, ADaM or other datasets the output is built from: at least one. Names only: the data itself
-            never comes into SpecSentinel.
+            The SDTM, ADaM or other datasets the output is built from: at least one. Names only: the data itself never
+            comes into SpecSentinel.
           </CardDescription>
         </CardHeader>
         <CardContent>
