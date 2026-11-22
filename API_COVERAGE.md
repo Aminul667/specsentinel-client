@@ -2,7 +2,7 @@
 
 Which SpecSentinel API endpoints the frontend uses. Generated on 2026-11-22 by `pnpm api:coverage`; don't edit by hand.
 
-**51 of 52** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
+**52 of 53** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
 
 For each endpoint's inputs and outputs, see the backend's interactive docs (`/docs`).
 
@@ -99,3 +99,9 @@ For each endpoint's inputs and outputs, see the backend's interactive docs (`/do
 | `DELETE /v1/invitations/{invitation_id}` | Cancel an invitation that hasn't been accepted (owners only). | ✅ Used | `features/sharing/components/ShareDialog.tsx` |
 | `GET /v1/invitations/token/{token}` | What an invitation link is for, and whether it can still be used. | ✅ Used | `features/sharing/components/InvitationView.test.tsx`<br>`features/sharing/components/InvitationView.tsx` |
 | `POST /v1/invitations/token/{token}/accept` | Accept an invitation as the signed-in user, whose verified email must be the invited one. | ✅ Used | `features/sharing/components/InvitationView.test.tsx`<br>`features/sharing/components/InvitationView.tsx` |
+
+## exports
+
+| Endpoint | What it does | Status | Used in |
+| --- | --- | --- | --- |
+| `GET /v1/specs/{spec_id}/versions/{number}/export` | Download a version as Excel (`xlsx`) or Word (`docx`); drafts are marked as not approved. | ✅ Used | `features/specs/components/ExportMenu.tsx` |

@@ -99,19 +99,8 @@ async function readErrorBody(response: Response): Promise<ApiErrorBody | null> {
   return null;
 }
 
-async function parse<T>(response: Response): Promise<T> {
-  if (!response.ok) {
-    const body = await readErrorBody(response);
-    throw new ApiError(response.status, body, `Request failed (${response.status})`);
-  }
-  if (response.status === 204) {
-    return undefined as T;
-  }
-  const text = await response.text();
-  return (text ? JSON.parse(text) : undefined) as T;
-}
-
-export async function apiFetch<T>(url: string, init: RequestInit = {}): Promise<T> {
+/** A successful response (after one session refresh on 401); throws ApiError otherwise. */
+async function request(url: string, init: RequestInit): Promise<Response> {
   let response: Response;
   try {
     response = await send(url, init);
@@ -130,7 +119,34 @@ export async function apiFetch<T>(url: string, init: RequestInit = {}): Promise<
     }
   }
 
-  return parse<T>(response);
+  if (!response.ok) {
+    const body = await readErrorBody(response);
+    throw new ApiError(response.status, body, `Request failed (${response.status})`);
+  }
+  return response;
+}
+
+export async function apiFetch<T>(url: string, init: RequestInit = {}): Promise<T> {
+  const response = await request(url, init);
+  if (response.status === 204) {
+    return undefined as T;
+  }
+  const text = await response.text();
+  return (text ? JSON.parse(text) : undefined) as T;
+}
+
+/** Downloads a file the API returns (e.g. an export) and saves it as `filename`. */
+export async function apiDownload(url: string, filename: string): Promise<void> {
+  const blob = await (await request(url, { method: "GET" })).blob();
+  const href = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = href;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  // Freed once the browser has picked the file up
+  setTimeout(() => URL.revokeObjectURL(href), 1000);
 }
 
 export default apiFetch;

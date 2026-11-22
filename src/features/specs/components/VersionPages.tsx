@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { outputToForm, sourcesToForm } from "../content";
 import { DATASET_TYPES } from "../labels";
 import { SpecStatusBadge } from "./Badges";
+import { ExportButton } from "./ExportMenu";
 import { TableStep } from "./TableStep";
 import { SpecDocument } from "./SpecDocument";
 import { OutputStepForm, SourcesStepForm } from "./StepForms";
@@ -255,15 +256,17 @@ function VersionDetails({ version }: { version: SpecVersionRead }) {
           </span>
         }
         actions={
-          canEdit &&
-          !incomplete && (
-            <Button variant="outline" asChild>
-              <Link href={stepHref(version, "output")}>
-                <Pencil aria-hidden />
-                Edit
-              </Link>
-            </Button>
-          )
+          <>
+            {version.permissions.includes("export") && <ExportButton specId={spec.id} version={version} />}
+            {canEdit && !incomplete && (
+              <Button variant="outline" asChild>
+                <Link href={stepHref(version, "output")}>
+                  <Pencil aria-hidden />
+                  Edit
+                </Link>
+              </Button>
+            )}
+          </>
         }
       />
 

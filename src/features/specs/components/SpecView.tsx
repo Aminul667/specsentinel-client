@@ -33,6 +33,7 @@ import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
 import { formatDate } from "@/lib/format";
 import { DATASET_TYPES } from "../labels";
 import { RoleBadge, SpecStatusBadge } from "./Badges";
+import { ExportMenuItems } from "./ExportMenu";
 import { RenameSpecDialog } from "./SpecFormDialog";
 
 /** Versions whose basics can still change (mirrors EDITABLE_STATUSES in the API). */
@@ -233,6 +234,7 @@ function VersionsTable({ spec }: { spec: SpecRead }) {
                 specId={spec.id}
                 version={version}
                 canEdit={canEdit && EDITABLE.has(version.status)}
+                canExport={spec.permissions.includes("export")}
                 // Only the latest version, while it isn't approved or in review
                 canDelete={canDelete && version.number === spec.currentVersion && EDITABLE.has(version.status)}
                 onOpen={() => router.push(`/specs/${spec.id}/versions/${version.number}`)}
@@ -249,11 +251,12 @@ type VersionRowProps = {
   specId: string;
   version: SpecVersionSummary;
   canEdit: boolean;
+  canExport: boolean;
   canDelete: boolean;
   onOpen: () => void;
 };
 
-function VersionRow({ specId, version, canEdit, canDelete, onOpen }: VersionRowProps) {
+function VersionRow({ specId, version, canEdit, canExport, canDelete, onOpen }: VersionRowProps) {
   const router = useRouter();
   const remove = useSpecsDeleteVersion();
   const refresh = useRefreshProjectData();
@@ -313,6 +316,12 @@ function VersionRow({ specId, version, canEdit, canDelete, onOpen }: VersionRowP
               <Pencil aria-hidden />
               {incomplete ? "Continue setup" : "Edit"}
             </DropdownMenuItem>
+          )}
+          {canExport && (
+            <>
+              <DropdownMenuSeparator />
+              <ExportMenuItems specId={specId} version={version} />
+            </>
           )}
           {canDelete && (
             <>

@@ -16,6 +16,8 @@ export * from './datasetType';
 export * from './emailRequest';
 export * from './errorResponse';
 export * from './errorSource';
+export * from './exportFormat';
+export * from './exportsExportVersionParams';
 export * from './healthHealth200';
 export * from './innerAccessRead';
 export * from './invitationAccepted';
