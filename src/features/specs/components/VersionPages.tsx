@@ -132,7 +132,7 @@ function withFormPaths(error: unknown) {
   return error;
 }
 
-// --- /specs/[specId]/versions/new: step 1, creating the version -----------------------------
+// --- /specs/[specId]/versions/new: step 1, creating v1 ---------------------------------------
 
 export function NewVersionView() {
   const { specId } = useParams<{ specId: string }>();
@@ -156,20 +156,18 @@ export function NewVersionView() {
   }
 
   const data = spec.data;
-  const first = data.versions.length === 0;
-  const nextLabel = `${data.identifier}-v${(data.currentVersion ?? 0) + 1}`;
   const backHref = `/specs/${data.id}`;
 
   return (
     <div className="mx-auto grid w-full max-w-4xl gap-6">
-      <AppBreadcrumbs items={specCrumbs(data, { label: first ? "Create" : "New version" })} />
+      <AppBreadcrumbs items={specCrumbs(data, { label: "Create" })} />
       <PageHeader
         eyebrow={<span>{DATASET_TYPES[data.datasetType].label} specification</span>}
-        title={first ? "Create specification" : `New version of ${data.identifier}`}
+        title="Create specification"
         description={
           <>
-            Saving this step creates <span className="font-mono">{nextLabel}</span> as a draft. Each step is saved as
-            you go, so you can stop and continue later.
+            Saving this step creates <span className="font-mono">{data.identifier}-v1</span> as a draft. Each step is
+            saved as you go, so you can stop and continue later.
           </>
         }
       />
@@ -179,8 +177,12 @@ export function NewVersionView() {
           text="Only its owners and editors can. Ask the specification owner for edit access."
           backHref={backHref}
         />
-      ) : data.newVersionBlocked ? (
-        <NotAllowed title="A new version can't start yet" text={data.newVersionBlocked} backHref={backHref} />
+      ) : data.versions.length > 0 ? (
+        <NotAllowed
+          title={`${data.identifier} has already been created`}
+          text="Later versions start as a copy of the latest approved one: use New version on the specification page."
+          backHref={backHref}
+        />
       ) : (
         <>
           <Stepper steps={wizardSteps(null, "output")} />

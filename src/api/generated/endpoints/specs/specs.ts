@@ -668,7 +668,7 @@ export const useSpecsDeleteSpec = <TError = ErrorType<ErrorResponse>,
 }
 
 /**
- * Start a specification's next version (v1 first) as a draft, from its output dataset.
+ * Create a specification's v1 as a draft, from its output dataset (setup step 1).
  * @summary Create Version
  */
 export const specsCreateVersion = async (specId: string,
@@ -722,7 +722,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SpecsCreateVersionMutationVariables = {specId: string;data: SpecVersionCreate}
 
     /**
- * Start a specification's next version (v1 first) as a draft, from its output dataset.
+ * Create a specification's v1 as a draft, from its output dataset (setup step 1).
  * @summary Create Version
  */
 export const useSpecsCreateVersion = <TError = ErrorType<ErrorResponse>,
@@ -734,6 +734,158 @@ export const useSpecsCreateVersion = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getSpecsCreateVersionMutationOptions(options), queryClient);
+    }
+    export const getSpecsStartNextVersionUrl = (specId: string,) => {
+
+
+
+
+  return `/v1/specs/${specId}/versions/next`
+}
+
+/**
+ * Start the next version as a draft copy of the latest one, once that is approved.
+ * @summary Start Next Version
+ */
+export const specsStartNextVersion = async (specId: string, options?: Parameters<typeof apiFetch>[1]): Promise<SpecVersionRead> => {
+
+  return apiFetch<SpecVersionRead>(getSpecsStartNextVersionUrl(specId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getSpecsStartNextVersionMutationKey = () => ['specsStartNextVersion'] as const;
+
+export const getSpecsStartNextVersionMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof specsStartNextVersion>>, TError,SpecsStartNextVersionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof specsStartNextVersion>>, TError,SpecsStartNextVersionMutationVariables, TContext> => {
+
+const mutationKey = getSpecsStartNextVersionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof specsStartNextVersion>>, SpecsStartNextVersionMutationVariables> = (props) => {
+          const {specId} = props ?? {};
+
+          return  specsStartNextVersion(specId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SpecsStartNextVersionMutationResult = NonNullable<Awaited<ReturnType<typeof specsStartNextVersion>>>
+
+    export type SpecsStartNextVersionMutationError = ErrorType<ErrorResponse>
+    export type SpecsStartNextVersionMutationVariables = {specId: string}
+
+    /**
+ * Start the next version as a draft copy of the latest one, once that is approved.
+ * @summary Start Next Version
+ */
+export const useSpecsStartNextVersion = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof specsStartNextVersion>>, TError,SpecsStartNextVersionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof specsStartNextVersion>>,
+        TError,
+        SpecsStartNextVersionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSpecsStartNextVersionMutationOptions(options), queryClient);
+    }
+    export const getSpecsDeleteVersionUrl = (specId: string,
+    number: number,) => {
+
+
+
+
+  return `/v1/specs/${specId}/versions/${number}`
+}
+
+/**
+ * Delete the latest version while it's a draft or has changes requested (owners only).
+ * @summary Delete Version
+ */
+export const specsDeleteVersion = async (specId: string,
+    number: number, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getSpecsDeleteVersionUrl(specId,number),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getSpecsDeleteVersionMutationKey = () => ['specsDeleteVersion'] as const;
+
+export const getSpecsDeleteVersionMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof specsDeleteVersion>>, TError,SpecsDeleteVersionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof specsDeleteVersion>>, TError,SpecsDeleteVersionMutationVariables, TContext> => {
+
+const mutationKey = getSpecsDeleteVersionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof specsDeleteVersion>>, SpecsDeleteVersionMutationVariables> = (props) => {
+          const {specId,number} = props ?? {};
+
+          return  specsDeleteVersion(specId,number,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SpecsDeleteVersionMutationResult = NonNullable<Awaited<ReturnType<typeof specsDeleteVersion>>>
+
+    export type SpecsDeleteVersionMutationError = ErrorType<ErrorResponse>
+    export type SpecsDeleteVersionMutationVariables = {specId: string;number: number}
+
+    /**
+ * Delete the latest version while it's a draft or has changes requested (owners only).
+ * @summary Delete Version
+ */
+export const useSpecsDeleteVersion = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof specsDeleteVersion>>, TError,SpecsDeleteVersionMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof specsDeleteVersion>>,
+        TError,
+        SpecsDeleteVersionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSpecsDeleteVersionMutationOptions(options), queryClient);
     }
     export const getSpecsGetVersionUrl = (specId: string,
     number: number,) => {

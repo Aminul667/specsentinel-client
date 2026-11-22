@@ -247,7 +247,7 @@ export const SpecsDeleteSpecParams = zod.object({
 export const SpecsDeleteSpecResponse = zod.void()
 
 /**
- * Start a specification's next version (v1 first) as a draft, from its output dataset.
+ * Create a specification's v1 as a draft, from its output dataset (setup step 1).
  * @summary Create Version
  */
 export const SpecsCreateVersionParams = zod.object({
@@ -272,7 +272,7 @@ export const SpecsCreateVersionBody = zod.object({
   "datasetLabel": zod.union([zod.string().max(specsCreateVersionBodyDatasetLabelOneMax),zod.null()]).optional(),
   "datasetFormat": zod.string().min(1).max(specsCreateVersionBodyDatasetFormatMax).default(specsCreateVersionBodyDatasetFormatDefault),
   "sortKeys": zod.array(zod.string().max(specsCreateVersionBodySortKeysItemMax)).max(specsCreateVersionBodySortKeysMax).optional()
-}).describe('Step 1: start a new version from its output dataset.')
+}).describe('Setup step 1: create v1 from its output dataset.')
 
 export const specsCreateVersionResponseOutputOneDatasetNameRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0-9._-]*$');
 export const specsCreateVersionResponseOutputOneDatasetLabelOneMax = 200;
@@ -369,6 +369,124 @@ export const SpecsCreateVersionResponse = zod.object({
 }),
   "permissions": zod.array(zod.string())
 })
+
+/**
+ * Start the next version as a draft copy of the latest one, once that is approved.
+ * @summary Start Next Version
+ */
+export const SpecsStartNextVersionParams = zod.object({
+  "spec_id": zod.uuid()
+})
+
+export const specsStartNextVersionResponseOutputOneDatasetNameRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0-9._-]*$');
+export const specsStartNextVersionResponseOutputOneDatasetLabelOneMax = 200;
+
+export const specsStartNextVersionResponseOutputOneDatasetFormatDefault = `CSV`;
+export const specsStartNextVersionResponseOutputOneDatasetFormatMax = 40;
+
+export const specsStartNextVersionResponseOutputOneSortKeysItemRegExp = new RegExp('^[A-Z][A-Z0-9_]*$');
+export const specsStartNextVersionResponseOutputOneSortKeysMax = 20;
+
+export const specsStartNextVersionResponseSourcesItemNameRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0-9._-]*$');
+export const specsStartNextVersionResponseSourcesItemModelOneMax = 50;
+
+export const specsStartNextVersionResponseSourcesItemDescriptionOneMax = 5000;
+
+export const specsStartNextVersionResponseColumnsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
+export const specsStartNextVersionResponseColumnsItemNameMax = 60;
+
+export const specsStartNextVersionResponseColumnsItemTypeDefault = `text`;
+export const specsStartNextVersionResponseColumnsItemOptionsItemMax = 40;
+
+export const specsStartNextVersionResponseColumnsItemOptionsMax = 30;
+
+export const specsStartNextVersionResponseColumnsItemLockedDefault = false;
+export const specsStartNextVersionResponseColumnsItemWidthOneMin = 80;
+export const specsStartNextVersionResponseColumnsItemWidthOneMax = 800;
+
+export const specsStartNextVersionResponseRowsItemIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
+export const specsStartNextVersionResponseRowsItemValuesMaxOne = 20000;
+
+
+
+export const SpecsStartNextVersionResponse = zod.object({
+  "number": zod.int(),
+  "label": zod.string(),
+  "status": zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),
+  "datasetName": zod.union([zod.string(),zod.null()]),
+  "datasetFormat": zod.union([zod.string(),zod.null()]),
+  "sourceCount": zod.int(),
+  "columnCount": zod.int(),
+  "rowCount": zod.int(),
+  "createdBy": zod.union([zod.string(),zod.null()]),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "revision": zod.int(),
+  "output": zod.union([zod.object({
+  "datasetName": zod.string().regex(specsStartNextVersionResponseOutputOneDatasetNameRegExp),
+  "datasetLabel": zod.union([zod.string().max(specsStartNextVersionResponseOutputOneDatasetLabelOneMax),zod.null()]),
+  "datasetFormat": zod.string().min(1).max(specsStartNextVersionResponseOutputOneDatasetFormatMax).default(specsStartNextVersionResponseOutputOneDatasetFormatDefault),
+  "sortKeys": zod.array(zod.string().regex(specsStartNextVersionResponseOutputOneSortKeysItemRegExp)).max(specsStartNextVersionResponseOutputOneSortKeysMax)
+}).describe('Step 1: the NONMEM dataset the specification produces.'),zod.null()]),
+  "sources": zod.array(zod.object({
+  "name": zod.string().regex(specsStartNextVersionResponseSourcesItemNameRegExp),
+  "model": zod.union([zod.string().max(specsStartNextVersionResponseSourcesItemModelOneMax),zod.null()]),
+  "description": zod.union([zod.string().max(specsStartNextVersionResponseSourcesItemDescriptionOneMax),zod.null()])
+}).describe('A dataset the output is built from. Only its name: the data never comes here.')),
+  "columns": zod.array(zod.object({
+  "id": zod.string().regex(specsStartNextVersionResponseColumnsItemIdRegExp),
+  "name": zod.string().min(1).max(specsStartNextVersionResponseColumnsItemNameMax),
+  "type": zod.enum(['text', 'status', 'rich_text']).default(specsStartNextVersionResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "options": zod.array(zod.string().min(1).max(specsStartNextVersionResponseColumnsItemOptionsItemMax)).max(specsStartNextVersionResponseColumnsItemOptionsMax),
+  "locked": zod.boolean().default(specsStartNextVersionResponseColumnsItemLockedDefault),
+  "width": zod.union([zod.int().min(specsStartNextVersionResponseColumnsItemWidthOneMin).max(specsStartNextVersionResponseColumnsItemWidthOneMax),zod.null()])
+}).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
+  "rows": zod.array(zod.object({
+  "id": zod.string().regex(specsStartNextVersionResponseRowsItemIdRegExp),
+  "values": zod.record(zod.string(), zod.string().max(specsStartNextVersionResponseRowsItemValuesMaxOne))
+}).describe('A row of the specification table (a variable): its values by column id.\n\nEmpty cells are left out. Values are plain text, kept as typed.')),
+  "textBefore": zod.string(),
+  "textAfter": zod.string(),
+  "columnsRevision": zod.int(),
+  "spec": zod.object({
+  "id": zod.uuid(),
+  "identifier": zod.string(),
+  "versionLabel": zod.string(),
+  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
+  "customName": zod.union([zod.string(),zod.null()]),
+  "currentVersion": zod.union([zod.int(),zod.null()]),
+  "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
+  "study": zod.object({
+  "id": zod.uuid(),
+  "number": zod.string(),
+  "title": zod.union([zod.string(),zod.null()])
+}).describe('Short form, e.g. for breadcrumbs.'),
+  "project": zod.object({
+  "id": zod.uuid(),
+  "code": zod.string(),
+  "title": zod.union([zod.string(),zod.null()])
+}).describe('Short form, e.g. for breadcrumbs.'),
+  "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
+  "permissions": zod.array(zod.string()),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true})
+}),
+  "permissions": zod.array(zod.string())
+})
+
+/**
+ * Delete the latest version while it's a draft or has changes requested (owners only).
+ * @summary Delete Version
+ */
+
+
+
+export const SpecsDeleteVersionParams = zod.object({
+  "spec_id": zod.uuid(),
+  "number": zod.int().min(1)
+})
+
+export const SpecsDeleteVersionResponse = zod.void()
 
 /**
  * One version of a specification with its content.

@@ -3,9 +3,15 @@
 import { ExternalLink, FilePlus2, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
+import { useState } from "react";
 import { toast } from "sonner";
 
-import { useSpecsDeleteSpec, useSpecsGetSpec } from "@/api/generated/endpoints/specs/specs";
+import {
+  useSpecsDeleteSpec,
+  useSpecsDeleteVersion,
+  useSpecsGetSpec,
+  useSpecsStartNextVersion,
+} from "@/api/generated/endpoints/specs/specs";
 import type { SpecRead, SpecVersionSummary } from "@/api/generated/models";
 import { AppBreadcrumbs } from "@/components/shared/AppBreadcrumbs";
 import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
@@ -18,12 +24,12 @@ import { LoadError } from "@/components/shared/LoadError";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { PageSkeleton } from "@/components/shared/PageSkeleton";
 import { SectionHeader } from "@/components/shared/SectionHeader";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ShareButton } from "@/features/sharing/components/ShareDialog";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useRefreshProjectData } from "@/features/projects/hooks/useRefreshProjectData";
+import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
 import { formatDate } from "@/lib/format";
 import { DATASET_TYPES } from "../labels";
 import { RoleBadge, SpecStatusBadge } from "./Badges";
@@ -142,29 +148,38 @@ function VersionsTable({ spec }: { spec: SpecRead }) {
   const router = useRouter();
   const { sortBy, sortOrder, sortProps } = useUrlSort(SORTS, "number");
   const canEdit = spec.permissions.includes("edit");
+  const canDelete = spec.permissions.includes("delete");
   const first = spec.versions.length === 0;
-  const newHref = `/specs/${spec.id}/versions/new`;
+  const startNext = useSpecsStartNextVersion();
+  const refresh = useRefreshProjectData();
 
   const createButton = (
     <Button asChild>
-      <Link href={newHref}>
+      <Link href={`/specs/${spec.id}/versions/new`}>
         <FilePlus2 aria-hidden />
         Create specification
       </Link>
     </Button>
   );
-  // After v1: offered once the latest version is approved; until then shown disabled with the reason
-  const newVersionButton = spec.newVersionBlocked ? (
-    <Button variant="outline" disabled title={spec.newVersionBlocked}>
+  // After v1: a draft copy of the latest version, once that is approved; until then disabled with the reason
+  const newVersionButton = (
+    <Button
+      variant="outline"
+      disabled={Boolean(spec.newVersionBlocked) || startNext.isPending}
+      title={spec.newVersionBlocked ?? `Start v${(spec.currentVersion ?? 0) + 1} as a copy of v${spec.currentVersion}`}
+      onClick={async () => {
+        try {
+          const version = await startNext.mutateAsync({ specId: spec.id });
+          await refresh();
+          toast.success(`${version.label} started as a copy of v${version.number - 1}`);
+          router.push(`/specs/${spec.id}/versions/${version.number}`);
+        } catch (error) {
+          toast.error(getApiErrorMessage(error));
+        }
+      }}
+    >
       <FilePlus2 aria-hidden />
       New version
-    </Button>
-  ) : (
-    <Button variant="outline" asChild>
-      <Link href={newHref}>
-        <FilePlus2 aria-hidden />
-        New version
-      </Link>
     </Button>
   );
 
@@ -218,6 +233,8 @@ function VersionsTable({ spec }: { spec: SpecRead }) {
                 specId={spec.id}
                 version={version}
                 canEdit={canEdit && EDITABLE.has(version.status)}
+                // Only the latest version, while it isn't approved or in review
+                canDelete={canDelete && version.number === spec.currentVersion && EDITABLE.has(version.status)}
                 onOpen={() => router.push(`/specs/${spec.id}/versions/${version.number}`)}
               />
             ))}
@@ -228,10 +245,19 @@ function VersionsTable({ spec }: { spec: SpecRead }) {
   );
 }
 
-type VersionRowProps = { specId: string; version: SpecVersionSummary; canEdit: boolean; onOpen: () => void };
+type VersionRowProps = {
+  specId: string;
+  version: SpecVersionSummary;
+  canEdit: boolean;
+  canDelete: boolean;
+  onOpen: () => void;
+};
 
-function VersionRow({ specId, version, canEdit, onOpen }: VersionRowProps) {
+function VersionRow({ specId, version, canEdit, canDelete, onOpen }: VersionRowProps) {
   const router = useRouter();
+  const remove = useSpecsDeleteVersion();
+  const refresh = useRefreshProjectData();
+  const [deleting, setDeleting] = useState(false);
   const href = `/specs/${specId}/versions/${version.number}`;
   const dataset = version.datasetName ? [version.datasetName, version.datasetFormat].filter(Boolean).join(" · ") : null;
   const sources = `${version.sourceCount} ${version.sourceCount === 1 ? "source" : "sources"}`;
@@ -288,15 +314,38 @@ function VersionRow({ specId, version, canEdit, onOpen }: VersionRowProps) {
               {incomplete ? "Continue setup" : "Edit"}
             </DropdownMenuItem>
           )}
-          <DropdownMenuSeparator />
-          <DropdownMenuItem disabled>
-            <Trash2 aria-hidden />
-            Delete version
-            <Badge variant="secondary" className="ml-auto">
-              Soon
-            </Badge>
-          </DropdownMenuItem>
+          {canDelete && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
+                <Trash2 aria-hidden />
+                Delete version
+              </DropdownMenuItem>
+            </>
+          )}
         </RowActionsMenu>
+        {deleting && (
+          <ConfirmDeleteDialog
+            thing={version.label}
+            consequence={
+              version.number > 1
+                ? `Everything in this draft is deleted, and v${version.number - 1} becomes the current version again.`
+                : "Everything in this draft is deleted, and the specification goes back to not being created yet."
+            }
+            open
+            onOpenChange={(next) => !next && setDeleting(false)}
+            onConfirm={async () => {
+              try {
+                await remove.mutateAsync({ specId, number: version.number });
+              } catch (error) {
+                toast.error(getApiErrorMessage(error));
+                return;
+              }
+              await refresh();
+              toast.success(`${version.label} deleted`);
+            }}
+          />
+        )}
       </TableCell>
     </ClickableTableRow>
   );
