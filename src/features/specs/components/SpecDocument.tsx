@@ -1,4 +1,6 @@
 import type { SpecColumn, SpecVersionRead } from "@/api/generated/models";
+import { CommentMarker } from "@/features/comments/components/CommentMarker";
+import { type CommentTarget, type TargetCounts, targetKey, targetLabel } from "@/features/comments/threads";
 import { cn } from "@/lib/utils";
 import { ROW_NUMBER_COLUMN } from "../content";
 import { RichTextView } from "../richText";
@@ -14,14 +16,34 @@ const AUTOMATIC_WIDTH = 200;
  * the table, the table, the text after, in reading order. The table fits the page width:
  * columns share it and long text wraps in its cell (nothing is cut off, no side scrolling).
  */
-export function SpecDocument({ version }: { version: SpecVersionRead }) {
+type DocumentComments = {
+  counts: Map<string, TargetCounts>;
+  canComment: boolean;
+  /** The cell or row whose threads are open in the side panel (highlighted). */
+  selected: CommentTarget | null;
+  onOpen: (target: CommentTarget) => void;
+};
+
+export function SpecDocument({ version, comments }: { version: SpecVersionRead; comments?: DocumentComments }) {
   const { columns, rows, textBefore, textAfter } = version;
   const small = columns.length > SMALL_TEXT_FROM_COLUMNS;
   // Widths set in the editor are kept as proportions of the page (automatic ones count as average)
   const weights = columns.map((column) => column.width ?? AUTOMATIC_WIDTH);
   const total = weights.reduce((sum, weight) => sum + weight, 0);
-  const columnShare = (column: SpecColumn) =>
-    ((column.width ?? AUTOMATIC_WIDTH) / total) * (100 - ROW_NUMBER_SHARE);
+  const columnShare = (column: SpecColumn) => ((column.width ?? AUTOMATIC_WIDTH) / total) * (100 - ROW_NUMBER_SHARE);
+  // With comments: room for the marker in each cell's corner, and the selected cell highlighted
+  const commentCell = (target: CommentTarget) =>
+    comments &&
+    cn("group relative pr-6", comments.selected && targetKey(comments.selected) === targetKey(target) && "bg-accent");
+  const marker = (target: CommentTarget) =>
+    comments && (
+      <CommentMarker
+        counts={comments.counts.get(targetKey(target))}
+        canComment={comments.canComment}
+        label={targetLabel(version, target)}
+        onOpen={() => comments.onOpen(target)}
+      />
+    );
 
   return (
     <article className="grid gap-6" aria-label={`${version.label} as a document`}>
@@ -62,10 +84,20 @@ export function SpecDocument({ version }: { version: SpecVersionRead }) {
             ) : (
               rows.map((row, index) => (
                 <tr key={row.id}>
-                  <td className={cn(CELL, "text-muted-foreground tabular-nums")}>{index + 1}</td>
+                  <td
+                    className={cn(
+                      CELL,
+                      "text-muted-foreground tabular-nums",
+                      commentCell({ rowId: row.id, columnId: null }),
+                    )}
+                  >
+                    {index + 1}
+                    {marker({ rowId: row.id, columnId: null })}
+                  </td>
                   {columns.map((column) => (
-                    <td key={column.id} className={CELL}>
+                    <td key={column.id} className={cn(CELL, commentCell({ rowId: row.id, columnId: column.id }))}>
                       <DocumentValue column={column} value={row.values[column.id] ?? ""} />
+                      {marker({ rowId: row.id, columnId: column.id })}
                     </td>
                   ))}
                 </tr>

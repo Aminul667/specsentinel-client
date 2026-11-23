@@ -1,0 +1,56 @@
+"use client";
+
+import { MessageSquare, MessageSquarePlus } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+import type { TargetCounts } from "../threads";
+
+type CommentMarkerProps = {
+  counts: TargetCounts | undefined;
+  canComment: boolean;
+  /** What it's about, for screen readers and the tooltip, e.g. "Row 2 (EVID) · Derivation". */
+  label: string;
+  onOpen: () => void;
+};
+
+/**
+ * In a cell's corner: the number of open threads, a quiet icon when they're all resolved, or
+ * (for people who can comment) an "add comment" button shown on hover or keyboard focus.
+ * The cell needs `relative` and `group`.
+ */
+export function CommentMarker({ counts, canComment, label, onOpen }: CommentMarkerProps) {
+  const open = counts?.open ?? 0;
+  const total = counts?.total ?? 0;
+  if (total === 0 && !canComment) return null;
+
+  const name =
+    open > 0
+      ? `${open} open ${open === 1 ? "comment" : "comments"} on ${label}`
+      : total > 0
+        ? `Resolved comments on ${label}`
+        : `Comment on ${label}`;
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={name}
+      title={name}
+      className={cn(
+        "absolute top-0.5 right-0.5 inline-flex h-5 min-w-5 items-center justify-center gap-0.5 rounded-md px-1 text-xs font-medium tabular-nums transition-opacity",
+        "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+        open > 0
+          ? "bg-info text-info-foreground"
+          : total > 0
+            ? "text-muted-foreground hover:bg-muted"
+            : "bg-background text-muted-foreground opacity-0 shadow-sm group-hover:opacity-100 hover:text-foreground focus-visible:opacity-100 pointer-coarse:opacity-100",
+      )}
+    >
+      {total === 0 ? (
+        <MessageSquarePlus className="size-3.5" aria-hidden />
+      ) : (
+        <MessageSquare className="size-3" aria-hidden />
+      )}
+      {open > 0 && open}
+    </button>
+  );
+}

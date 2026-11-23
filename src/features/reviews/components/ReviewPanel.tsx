@@ -3,11 +3,13 @@
 import { CircleCheck, Clock, MessageSquareWarning, Send, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { useCommentsListThreads } from "@/api/generated/endpoints/comments/comments";
 import { useReviewsWithdrawReview } from "@/api/generated/endpoints/reviews/reviews";
 import type { ReviewRead, SpecVersionRead } from "@/api/generated/models";
 import { Notice } from "@/components/shared/Notice";
 import { Button } from "@/components/ui/button";
 import { useMe } from "@/features/auth/hooks/useMe";
+import { isOpen } from "@/features/comments/threads";
 import { useRefreshProjectData } from "@/features/projects/hooks/useRefreshProjectData";
 import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
 import { formatDateTime } from "@/lib/format";
@@ -41,6 +43,7 @@ export function ReviewPanel({ specId, version, ready }: ReviewPanelProps) {
   const reviews = version.reviews ?? [];
   const latest = reviews.at(-1);
   const canEdit = version.permissions.includes("edit");
+  const openThreads = (useCommentsListThreads(specId, version.number).data ?? []).filter(isOpen).length;
 
   if (version.status === "in_review" && latest && !latest.outcome) {
     const submitter = latest.submittedBy;
@@ -61,6 +64,7 @@ export function ReviewPanel({ specId, version, ready }: ReviewPanelProps) {
                   specId={specId}
                   version={version}
                   decision="approve"
+                  openThreads={openThreads}
                   trigger={
                     <Button>
                       <CircleCheck aria-hidden />
@@ -72,6 +76,7 @@ export function ReviewPanel({ specId, version, ready }: ReviewPanelProps) {
                   specId={specId}
                   version={version}
                   decision="request_changes"
+                  openThreads={openThreads}
                   trigger={<Button variant="outline">Request changes</Button>}
                 />
               </>
@@ -148,6 +153,12 @@ export function ReviewPanel({ specId, version, ready }: ReviewPanelProps) {
         actions={submitButton("Submit again")}
       >
         {latest.comment && <p className="whitespace-pre-line text-foreground">{latest.comment}</p>}
+        {openThreads > 0 && (
+          <p className="text-foreground">
+            {openThreads} open {openThreads === 1 ? "comment" : "comments"} on the table (Comments, above the
+            specification).
+          </p>
+        )}
         <p>{canEdit ? "Make the changes, then submit it again." : "Its editors are making the changes."}</p>
       </Notice>
     );

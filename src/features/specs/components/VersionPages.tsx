@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowRight, Lock, Minimize2, MoveHorizontal, Pencil, TriangleAlert } from "lucide-react";
+import { ArrowRight, Lock, MessageSquare, Minimize2, MoveHorizontal, Pencil, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { useCommentsListThreads } from "@/api/generated/endpoints/comments/comments";
 import {
   useSpecsCreateVersion,
   useSpecsGetSpec,
@@ -36,6 +37,8 @@ import { DATASET_TYPES } from "../labels";
 import { SpecStatusBadge } from "./Badges";
 import { ReviewHistory } from "@/features/reviews/components/ReviewHistory";
 import { ReviewPanel } from "@/features/reviews/components/ReviewPanel";
+import { CommentsPanel } from "@/features/comments/components/CommentsPanel";
+import { type CommentTarget, countByTarget, isOpen } from "@/features/comments/threads";
 import { ExportButton } from "./ExportMenu";
 import { TableStep } from "./TableStep";
 import { SpecDocument } from "./SpecDocument";
@@ -245,6 +248,13 @@ function VersionDetails({ version }: { version: SpecVersionRead }) {
   const canEdit = version.permissions.includes("edit");
   const todo = nextStep(version);
   const incomplete = todo !== null;
+  const canComment = version.permissions.includes("comment");
+  const threads = useCommentsListThreads(spec.id, version.number).data ?? [];
+  const openThreads = threads.filter(isOpen).length;
+  const [commentsPanel, setCommentsPanel] = useState<{ open: boolean; target: CommentTarget | null }>({
+    open: false,
+    target: null,
+  });
 
   return (
     <div className={cn("mx-auto grid w-full gap-6", fullWidth ? "max-w-none" : "max-w-4xl")}>
@@ -385,20 +395,51 @@ function VersionDetails({ version }: { version: SpecVersionRead }) {
             : "No columns yet"
         }
         actions={
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-pressed={fullWidth}
-            onClick={() => setFullWidth(!fullWidth)}
-            title={fullWidth ? "Back to the reading width" : "Use the whole width of the screen"}
-          >
-            {fullWidth ? <Minimize2 aria-hidden /> : <MoveHorizontal aria-hidden />}
-            {fullWidth ? "Reading width" : "Full width"}
-          </Button>
+          <>
+            {rows.length > 0 && (
+              <Button variant="ghost" size="sm" onClick={() => setCommentsPanel({ open: true, target: null })}>
+                <MessageSquare aria-hidden />
+                Comments
+                {openThreads > 0 && (
+                  <span className="rounded-md bg-info px-1.5 text-xs text-info-foreground tabular-nums">
+                    {openThreads}
+                    <span className="sr-only"> open</span>
+                  </span>
+                )}
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-pressed={fullWidth}
+              onClick={() => setFullWidth(!fullWidth)}
+              title={fullWidth ? "Back to the reading width" : "Use the whole width of the screen"}
+            >
+              {fullWidth ? <Minimize2 aria-hidden /> : <MoveHorizontal aria-hidden />}
+              {fullWidth ? "Reading width" : "Full width"}
+            </Button>
+          </>
         }
       >
-        <SpecDocument version={version} />
+        <SpecDocument
+          version={version}
+          comments={{
+            counts: countByTarget(threads),
+            canComment,
+            selected: commentsPanel.open ? commentsPanel.target : null,
+            onOpen: (target) => setCommentsPanel({ open: true, target }),
+          }}
+        />
       </CollapsibleCard>
+      <CommentsPanel
+        specId={spec.id}
+        version={version}
+        threads={threads}
+        open={commentsPanel.open}
+        onOpenChange={(open) => setCommentsPanel((panel) => ({ ...panel, open }))}
+        target={commentsPanel.target}
+        onTargetChange={(target) => setCommentsPanel({ open: true, target })}
+      />
 
       <ReviewHistory reviews={version.reviews ?? []} />
     </div>

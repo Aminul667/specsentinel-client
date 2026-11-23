@@ -1,13 +1,16 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { PersonRead, ReviewRead, SpecVersionRead } from "@/api/generated/models";
+import { DecisionDialog } from "./DecisionDialog";
 import { ReviewPanel } from "./ReviewPanel";
 import { reviewEvents } from "./ReviewHistory";
 
 let meId = "ann";
 vi.mock("@/features/auth/hooks/useMe", () => ({ useMe: () => ({ data: { id: meId } }) }));
 vi.mock("@/features/projects/hooks/useRefreshProjectData", () => ({ useRefreshProjectData: () => vi.fn() }));
+vi.mock("@/api/generated/endpoints/comments/comments", () => ({ useCommentsListThreads: () => ({ data: [] }) }));
 vi.mock("@/api/generated/endpoints/reviews/reviews", () => ({
   useReviewsWithdrawReview: () => ({ isPending: false, mutateAsync: vi.fn() }),
   useReviewsDecideReview: () => ({ isPending: false, mutateAsync: vi.fn() }),
@@ -108,5 +111,22 @@ describe("reviewEvents", () => {
       ["Changes requested", "Ben", "Fix EVID"],
       ["Submitted again", "Ann", "Fixed EVID"],
     ]);
+  });
+});
+
+describe("DecisionDialog", () => {
+  it("warns about open comments when approving", async () => {
+    render(
+      <DecisionDialog
+        specId="s1"
+        version={{ number: 1, label: "SPEC-1001-PPK-v1" }}
+        decision="approve"
+        openThreads={3}
+        trigger={<button>Open</button>}
+      />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Open" }));
+    expect(screen.getByText("3 open comments on the table")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Approve anyway" })).toBeInTheDocument();
   });
 });

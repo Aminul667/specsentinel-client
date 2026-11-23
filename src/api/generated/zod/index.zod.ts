@@ -1,4 +1,5 @@
 export * from './auth/auth.zod';
+export * from './comments/comments.zod';
 export * from './exports/exports.zod';
 export * from './health/health.zod';
 export * from './projects/projects.zod';

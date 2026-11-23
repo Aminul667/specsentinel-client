@@ -2,7 +2,7 @@
 
 Which SpecSentinel API endpoints the frontend uses. Generated on 2026-11-23 by `pnpm api:coverage`; don't edit by hand.
 
-**56 of 57** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
+**62 of 63** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
 
 For each endpoint's inputs and outputs, see the backend's interactive docs (`/docs`).
 
@@ -114,3 +114,14 @@ For each endpoint's inputs and outputs, see the backend's interactive docs (`/do
 | `POST /v1/specs/{spec_id}/versions/{number}/submit` | Submit a version for review to reviewers picked or invited by email; read-only meanwhile. | ✅ Used | `features/reviews/components/ReviewPanel.test.tsx`<br>`features/reviews/components/SubmitReviewDialog.test.tsx`<br>`features/reviews/components/SubmitReviewDialog.tsx` |
 | `POST /v1/specs/{spec_id}/versions/{number}/withdraw` | Take a version back from review (its submitter or an owner); it becomes a draft again. | ✅ Used | `features/reviews/components/ReviewPanel.test.tsx`<br>`features/reviews/components/ReviewPanel.tsx` |
 | `POST /v1/specs/{spec_id}/versions/{number}/decision` | Approve a version in review, or request changes with a comment (a picked reviewer). | ✅ Used | `features/reviews/components/DecisionDialog.tsx`<br>`features/reviews/components/ReviewPanel.test.tsx` |
+
+## comments
+
+| Endpoint | What it does | Status | Used in |
+| --- | --- | --- | --- |
+| `GET /v1/specs/{spec_id}/versions/{number}/threads` | The version's comment threads, open and resolved, oldest first. | ✅ Used | `features/comments/useThreadActions.ts`<br>`features/reviews/components/ReviewPanel.test.tsx`<br>`features/reviews/components/ReviewPanel.tsx`<br>`features/specs/components/VersionPages.tsx` |
+| `POST /v1/specs/{spec_id}/versions/{number}/threads` | Comment on a cell or a row of the table, starting a thread (not on approved versions). | ✅ Used | `features/comments/useThreadActions.ts` |
+| `POST /v1/specs/{spec_id}/versions/{number}/threads/{thread_id}/comments` | Reply in an open thread. | ✅ Used | `features/comments/components/CommentForm.tsx`<br>`features/comments/useThreadActions.ts` |
+| `PATCH /v1/specs/{spec_id}/versions/{number}/threads/{thread_id}/comments/{comment_id}` | Edit your own comment in an open thread; it shows as edited. | ✅ Used | `features/comments/useThreadActions.ts` |
+| `POST /v1/specs/{spec_id}/versions/{number}/threads/{thread_id}/resolve` | Mark a thread resolved (anyone who can comment). | ✅ Used | `features/comments/useThreadActions.ts` |
+| `POST /v1/specs/{spec_id}/versions/{number}/threads/{thread_id}/reopen` | Open a resolved thread again (anyone who can comment). | ✅ Used | `features/comments/useThreadActions.ts` |
