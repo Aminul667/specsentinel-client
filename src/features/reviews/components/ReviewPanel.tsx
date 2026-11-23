@@ -4,7 +4,7 @@ import { CircleCheck, Clock, MessageSquareWarning, Send, Undo2 } from "lucide-re
 import { toast } from "sonner";
 
 import { useReviewsWithdrawReview } from "@/api/generated/endpoints/reviews/reviews";
-import type { SpecVersionRead } from "@/api/generated/models";
+import type { ReviewRead, SpecVersionRead } from "@/api/generated/models";
 import { Notice } from "@/components/shared/Notice";
 import { Button } from "@/components/ui/button";
 import { useMe } from "@/features/auth/hooks/useMe";
@@ -23,6 +23,16 @@ type ReviewPanelProps = {
 
 const names = (people: { name: string }[]) => people.map((person) => person.name).join(", ");
 
+/** Who was asked: reviewers, and anyone invited by email who hasn't accepted yet. */
+export function reviewersText(review: ReviewRead) {
+  const invited = review.invited ?? [];
+  const parts = [
+    review.reviewers.length > 0 && `Reviewers: ${names(review.reviewers)}`,
+    invited.length > 0 && `Invited, not accepted yet: ${invited.join(", ")}`,
+  ].filter(Boolean);
+  return parts.length > 0 ? `${parts.join(" · ")}. It's read-only until one of them decides.` : "";
+}
+
 /** Where the version stands in review, and what you can do about it now. */
 export function ReviewPanel({ specId, version, ready }: ReviewPanelProps) {
   const me = useMe().data;
@@ -37,6 +47,7 @@ export function ReviewPanel({ specId, version, ready }: ReviewPanelProps) {
     const mine = submitter?.userId === me?.id;
     const picked = !mine && latest.reviewers.some((reviewer) => reviewer.userId === me?.id);
     const canWithdraw = mine || version.permissions.includes("delete");
+    const nobodyLeft = latest.reviewers.length === 0 && (latest.invited ?? []).length === 0;
     return (
       <Notice
         tone="info"
@@ -88,9 +99,13 @@ export function ReviewPanel({ specId, version, ready }: ReviewPanelProps) {
       >
         <p>
           Submitted {formatDateTime(latest.submittedAt)}
-          {submitter ? ` by ${mine ? "you" : submitter.name}` : ""} · Reviewers: {names(latest.reviewers)}. It&apos;s
-          read-only until one of them decides.
+          {submitter ? ` by ${mine ? "you" : submitter.name}` : ""} · {reviewersText(latest)}
         </p>
+        {nobodyLeft && (
+          <p className="text-foreground">
+            Nobody can decide it: every invitation has expired or been cancelled. Withdraw it and submit it again.
+          </p>
+        )}
         {latest.changeNote && <p className="whitespace-pre-line text-foreground">{latest.changeNote}</p>}
       </Notice>
     );
@@ -114,6 +129,7 @@ export function ReviewPanel({ specId, version, ready }: ReviewPanelProps) {
         specId={specId}
         version={version}
         defaultReviewerIds={latest?.reviewers.map((reviewer) => reviewer.userId)}
+        defaultInviteEmails={latest?.invited}
         trigger={
           <Button>
             <Send aria-hidden />

@@ -10,4 +10,5 @@ export interface InvitationAccepted {
   scope: ShareScope;
   scopeId: string;
   label: string;
+  path?: string | null;
 }

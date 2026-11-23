@@ -16,6 +16,7 @@ export interface ReviewRead {
   submittedAt: string;
   changeNote: string | null;
   reviewers: PersonRead[];
+  invited?: string[];
   outcome: ReviewOutcome | null;
   decidedBy: PersonRead | null;
   decidedAt: string | null;

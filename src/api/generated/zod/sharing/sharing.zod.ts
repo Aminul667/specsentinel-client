@@ -145,6 +145,7 @@ export const SharingAcceptInvitationParams = zod.object({
 export const SharingAcceptInvitationResponse = zod.object({
   "scope": zod.enum(['project', 'study', 'spec']).describe('What someone is invited to (or a member of): a whole project, one study, or one spec.'),
   "scopeId": zod.uuid(),
-  "label": zod.string()
+  "label": zod.string(),
+  "path": zod.union([zod.string(),zod.null()]).optional()
 })
 

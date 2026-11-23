@@ -15,6 +15,7 @@ import { useMe } from "@/features/auth/hooks/useMe";
 import { useRefreshProjectData } from "@/features/projects/hooks/useRefreshProjectData";
 import { MEMBER_ROLE_DESCRIPTIONS, MEMBER_ROLES } from "@/features/specs/labels";
 import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
+import { safeRedirectPath } from "@/lib/auth/redirect";
 import { formatDateTime } from "@/lib/format";
 
 const PLACE_PATH: Record<ShareScope, string> = { project: "/projects", study: "/studies", spec: "/specs" };
@@ -130,7 +131,8 @@ export function InvitationView() {
               const accepted = await accept.mutateAsync({ token });
               await refreshLists();
               toast.success(`You now have access to ${accepted.label}`);
-              router.push(`${PLACE_PATH[accepted.scope]}/${accepted.scopeId}`);
+              // A review invitation goes straight to the version to review
+              router.push(safeRedirectPath(accepted.path, `${PLACE_PATH[accepted.scope]}/${accepted.scopeId}`));
             } catch (error) {
               toast.error(getApiErrorMessage(error));
             }

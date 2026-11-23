@@ -386,6 +386,7 @@ export const SpecsCreateVersionResponse = zod.object({
   "name": zod.string(),
   "email": zod.string()
 })),
+  "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
@@ -514,6 +515,7 @@ export const SpecsStartNextVersionResponse = zod.object({
   "name": zod.string(),
   "email": zod.string()
 })),
+  "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
@@ -660,6 +662,7 @@ export const SpecsGetVersionResponse = zod.object({
   "name": zod.string(),
   "email": zod.string()
 })),
+  "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
@@ -815,6 +818,7 @@ export const SpecsUpdateOutputResponse = zod.object({
   "name": zod.string(),
   "email": zod.string()
 })),
+  "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
@@ -966,6 +970,7 @@ export const SpecsUpdateSourcesResponse = zod.object({
   "name": zod.string(),
   "email": zod.string()
 })),
+  "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
@@ -1126,6 +1131,7 @@ export const SpecsUpdateColumnsResponse = zod.object({
   "name": zod.string(),
   "email": zod.string()
 })),
+  "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
@@ -1271,6 +1277,7 @@ export const SpecsAddRowResponse = zod.object({
   "name": zod.string(),
   "email": zod.string()
 })),
+  "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
@@ -1422,6 +1429,7 @@ export const SpecsUpdateRowsResponse = zod.object({
   "name": zod.string(),
   "email": zod.string()
 })),
+  "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
@@ -1592,6 +1600,7 @@ export const SpecsDeleteRowResponse = zod.object({
   "name": zod.string(),
   "email": zod.string()
 })),
+  "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
@@ -1734,6 +1743,7 @@ export const SpecsMoveRowResponse = zod.object({
   "name": zod.string(),
   "email": zod.string()
 })),
+  "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
@@ -1877,6 +1887,7 @@ export const SpecsUpdateTextsResponse = zod.object({
   "name": zod.string(),
   "email": zod.string()
 })),
+  "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),

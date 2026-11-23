@@ -5,11 +5,17 @@
  * OpenAPI spec version: 0.1.0
  */
 
+/**
+ * People to review it: picked from those who can, and/or invited by email.
+ *
+ * An invited address gets a Reviewer invitation to this specification (whether or not it
+ * has an account) and joins the review once accepted. One that already has access only as
+ * a viewer is made a reviewer, if the submitter can share the specification.
+ */
 export interface ReviewSubmit {
-  /**
-     * @minItems 1
-     * @maxItems 20
-     */
-  reviewerIds: string[];
+  /** @maxItems 20 */
+  reviewerIds?: string[];
+  /** @maxItems 20 */
+  inviteEmails?: string[];
   changeNote?: string | null;
 }

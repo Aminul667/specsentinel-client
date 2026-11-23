@@ -26,6 +26,7 @@ function review(overrides: Partial<ReviewRead> = {}): ReviewRead {
     submittedAt: "2026-11-20T10:00:00Z",
     changeNote: "Adds WT",
     reviewers: [ben],
+    invited: [],
     outcome: null,
     decidedBy: null,
     decidedAt: null,
@@ -68,6 +69,18 @@ describe("ReviewPanel", () => {
     expect(screen.queryByRole("button", { name: "Approve" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Withdraw" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Reviewers: Ben");
+  });
+
+  it("lists reviewers invited by email who haven't accepted yet", () => {
+    render(
+      <ReviewPanel specId="s1" version={version("in_review", [review({ invited: ["new@example.com"] })])} ready />,
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("Reviewers: Ben · Invited, not accepted yet: new@example.com");
+  });
+
+  it("says so when nobody is left to decide", () => {
+    render(<ReviewPanel specId="s1" version={version("in_review", [review({ reviewers: [] })])} ready />);
+    expect(screen.getByText(/Withdraw it and submit it again/)).toBeInTheDocument();
   });
 
   it("shows the requested changes and offers to submit again", () => {

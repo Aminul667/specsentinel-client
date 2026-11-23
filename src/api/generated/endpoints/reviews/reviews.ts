@@ -197,7 +197,10 @@ export const getReviewsSubmitForReviewUrl = (specId: string,
 }
 
 /**
- * Submit a version for review to the reviewers picked (emailed); read-only meanwhile.
+ * Submit a version for review to reviewers picked or invited by email; read-only meanwhile.
+ *
+ * Invited addresses get a Reviewer invitation to the specification and join the review
+ * when they accept it.
  * @summary Submit For Review
  */
 export const reviewsSubmitForReview = async (specId: string,
@@ -252,7 +255,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ReviewsSubmitForReviewMutationVariables = {specId: string;number: number;data: ReviewSubmit}
 
     /**
- * Submit a version for review to the reviewers picked (emailed); read-only meanwhile.
+ * Submit a version for review to reviewers picked or invited by email; read-only meanwhile.
+ *
+ * Invited addresses get a Reviewer invitation to the specification and join the review
+ * when they accept it.
  * @summary Submit For Review
  */
 export const useReviewsSubmitForReview = <TError = ErrorType<ErrorResponse>,

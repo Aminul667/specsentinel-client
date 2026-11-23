@@ -24,7 +24,10 @@ export const ReviewsListReviewersResponseItem = zod.object({
 export const ReviewsListReviewersResponse = zod.array(ReviewsListReviewersResponseItem)
 
 /**
- * Submit a version for review to the reviewers picked (emailed); read-only meanwhile.
+ * Submit a version for review to reviewers picked or invited by email; read-only meanwhile.
+ *
+ * Invited addresses get a Reviewer invitation to the specification and join the review
+ * when they accept it.
  * @summary Submit For Review
  */
 
@@ -37,14 +40,17 @@ export const ReviewsSubmitForReviewParams = zod.object({
 
 export const reviewsSubmitForReviewBodyReviewerIdsMax = 20;
 
+export const reviewsSubmitForReviewBodyInviteEmailsMax = 20;
+
 export const reviewsSubmitForReviewBodyChangeNoteOneMax = 5000;
 
 
 
 export const ReviewsSubmitForReviewBody = zod.object({
-  "reviewerIds": zod.array(zod.uuid()).min(1).max(reviewsSubmitForReviewBodyReviewerIdsMax),
+  "reviewerIds": zod.array(zod.uuid()).max(reviewsSubmitForReviewBodyReviewerIdsMax).optional(),
+  "inviteEmails": zod.array(zod.email()).max(reviewsSubmitForReviewBodyInviteEmailsMax).optional(),
   "changeNote": zod.union([zod.string().max(reviewsSubmitForReviewBodyChangeNoteOneMax),zod.null()]).optional()
-})
+}).describe('People to review it: picked from those who can, and/or invited by email.\n\nAn invited address gets a Reviewer invitation to this specification (whether or not it\nhas an account) and joins the review once accepted. One that already has access only as\na viewer is made a reviewer, if the submitter can share the specification.')
 
 export const reviewsSubmitForReviewResponseOutputOneDatasetNameRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0-9._-]*$');
 export const reviewsSubmitForReviewResponseOutputOneDatasetLabelOneMax = 200;
@@ -155,6 +161,7 @@ export const ReviewsSubmitForReviewResponse = zod.object({
   "name": zod.string(),
   "email": zod.string()
 })),
+  "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
@@ -287,6 +294,7 @@ export const ReviewsWithdrawReviewResponse = zod.object({
   "name": zod.string(),
   "email": zod.string()
 })),
+  "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
@@ -428,6 +436,7 @@ export const ReviewsDecideReviewResponse = zod.object({
   "name": zod.string(),
   "email": zod.string()
 })),
+  "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
