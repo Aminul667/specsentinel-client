@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Copy, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, MessageSquarePlus, Trash2 } from "lucide-react";
 
 import {
   DropdownMenu,
@@ -19,6 +19,8 @@ type RowMenuProps = {
   onDuplicate: () => void;
   onMove: (to: number) => void;
   onDelete: () => void;
+  /** Comment on the whole row (left out for people who can't comment). */
+  onComment?: () => void;
 };
 
 /**
@@ -34,6 +36,7 @@ export function RowMenu({
   onDuplicate,
   onMove,
   onDelete,
+  onComment,
 }: RowMenuProps) {
   return (
     <DropdownMenu modal={false} open={open} onOpenChange={onOpenChange}>
@@ -54,6 +57,12 @@ export function RowMenu({
           <Copy aria-hidden />
           Duplicate
         </DropdownMenuItem>
+        {onComment && (
+          <DropdownMenuItem onSelect={onComment}>
+            <MessageSquarePlus aria-hidden />
+            Comment on row
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem disabled={index === 0} onSelect={() => onMove(index - 1)}>
           <ArrowUp aria-hidden />

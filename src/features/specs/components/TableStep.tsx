@@ -21,6 +21,10 @@ import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
 import { DeleteIconButton } from "@/components/shared/DeleteIconButton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CommentMarker } from "@/features/comments/components/CommentMarker";
+import { CommentsButton } from "@/features/comments/components/CommentsButton";
+import { targetKey, targetLabel } from "@/features/comments/threads";
+import { useVersionComments } from "@/features/comments/useVersionComments";
 import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
 import { cn } from "@/lib/utils";
 import { COLUMN_TYPES } from "../columnTypes";
@@ -57,6 +61,7 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
   const specId = version.spec.id;
   const number = version.number;
   const { columns, rows } = version;
+  const comments = useVersionComments(version);
 
   // --- Editing state (also pauses the live refresh while something is being typed) ---
   const [active, setActive] = useState<Cell | null>(null);
@@ -354,6 +359,9 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
         <Rows3 aria-hidden />
         Add row
       </Button>
+      {rows.length > 0 && (
+        <CommentsButton variant="ghost" openThreads={comments.openThreads} onClick={() => comments.openPanel(null)} />
+      )}
     </>
   );
   const canFinish = columns.length > 0 && rows.length > 0;
@@ -518,11 +526,25 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
                                   onDuplicate={() => void addRow(r + 1, row.id)}
                                   onMove={(to) => moveRow(r, to)}
                                   onDelete={() => setDeletingRow(r)}
+                                  onComment={
+                                    comments.canComment
+                                      ? () => comments.openPanel({ rowId: row.id, columnId: null })
+                                      : undefined
+                                  }
                                 />
                               </div>
+                              {/* Threads on the whole row (new ones start from its menu: hover shows its actions here) */}
+                              <CommentMarker
+                                counts={comments.counts.get(targetKey({ rowId: row.id, columnId: null }))}
+                                canComment={false}
+                                label={targetLabel(version, { rowId: row.id, columnId: null })}
+                                onOpen={() => comments.openPanel({ rowId: row.id, columnId: null })}
+                                className="top-auto bottom-0.5"
+                              />
                             </td>
                             {columns.map((column, c) => {
                               const cell = { row: r, col: c };
+                              const target = { rowId: row.id, columnId: column.id };
                               const isEditing = editing?.cell.row === r && editing.cell.col === c;
                               return (
                                 <EditableCell
@@ -541,7 +563,19 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
                                     dnd.columnDropLine(c),
                                     dnd.rowDropLine(r),
                                     dnd.isDragged("column", c) && "opacity-40",
+                                    "group pr-7",
+                                    comments.selected &&
+                                      targetKey(comments.selected) === targetKey(target) &&
+                                      "bg-accent",
                                   )}
+                                  marker={
+                                    <CommentMarker
+                                      counts={comments.counts.get(targetKey(target))}
+                                      canComment={comments.canComment}
+                                      label={targetLabel(version, target)}
+                                      onOpen={() => comments.openPanel(target)}
+                                    />
+                                  }
                                   onStartEditing={() => startEditing(cell)}
                                   onFocus={() => setActive(cell)}
                                   onKeyDown={(event) => onCellKeyDown(event, cell)}
@@ -642,6 +676,7 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
           onConfirm={() => deleteRow(deletingRow)}
         />
       )}
+      {comments.panel}
     </div>
   );
 }

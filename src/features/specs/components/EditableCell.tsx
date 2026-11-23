@@ -40,6 +40,8 @@ type EditableCellProps = {
   onCancel: () => void;
   /** Rich text: continue in the large editor. */
   onExpand: (draft: string) => void;
+  /** Shown in the cell's corner, e.g. its comments. */
+  marker?: React.ReactNode;
 };
 
 /**
@@ -63,6 +65,7 @@ export function EditableCell({
   onSave,
   onCancel,
   onExpand,
+  marker,
 }: EditableCellProps) {
   const editing = draft !== null;
   const label = `${column.name}, row ${rowNumber}`;
@@ -86,6 +89,7 @@ export function EditableCell({
       )}
     >
       <CellValue column={column} value={value} />
+      {!editing && marker}
 
       {editing && column.type === "status" && (
         // A status cell picks one of its column's values

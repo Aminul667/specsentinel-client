@@ -11,6 +11,8 @@ type CommentMarkerProps = {
   /** What it's about, for screen readers and the tooltip, e.g. "Row 2 (EVID) · Derivation". */
   label: string;
   onOpen: () => void;
+  /** Where it sits in the cell, instead of the top right corner. */
+  className?: string;
 };
 
 /**
@@ -18,7 +20,7 @@ type CommentMarkerProps = {
  * (for people who can comment) an "add comment" button shown on hover or keyboard focus.
  * The cell needs `relative` and `group`.
  */
-export function CommentMarker({ counts, canComment, label, onOpen }: CommentMarkerProps) {
+export function CommentMarker({ counts, canComment, label, onOpen, className }: CommentMarkerProps) {
   const open = counts?.open ?? 0;
   const total = counts?.total ?? 0;
   if (total === 0 && !canComment) return null;
@@ -32,7 +34,12 @@ export function CommentMarker({ counts, canComment, label, onOpen }: CommentMark
   return (
     <button
       type="button"
-      onClick={onOpen}
+      // Not a click or key on the cell (which would start editing it in the editor)
+      onClick={(event) => {
+        event.stopPropagation();
+        onOpen();
+      }}
+      onKeyDown={(event) => event.stopPropagation()}
       aria-label={name}
       title={name}
       className={cn(
@@ -43,6 +50,7 @@ export function CommentMarker({ counts, canComment, label, onOpen }: CommentMark
           : total > 0
             ? "text-muted-foreground hover:bg-muted"
             : "bg-background text-muted-foreground opacity-0 shadow-sm group-hover:opacity-100 hover:text-foreground focus-visible:opacity-100 pointer-coarse:opacity-100",
+        className,
       )}
     >
       {total === 0 ? (

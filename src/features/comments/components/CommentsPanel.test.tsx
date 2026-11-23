@@ -135,3 +135,20 @@ describe("CommentMarker", () => {
     expect(container).toBeEmptyDOMElement();
   });
 });
+
+describe("CommentMarker in an editable cell", () => {
+  it("opens the comments without starting to edit the cell", async () => {
+    const onOpen = vi.fn();
+    const startEditing = vi.fn();
+    render(
+      <div onClick={startEditing} onKeyDown={startEditing}>
+        <CommentMarker counts={{ open: 1, total: 1 }} canComment label="Row 1 · Derivation" onOpen={onOpen} />
+      </div>,
+    );
+    const marker = screen.getByRole("button", { name: "1 open comment on Row 1 · Derivation" });
+    await userEvent.click(marker);
+    await userEvent.keyboard("{Enter}");
+    expect(onOpen).toHaveBeenCalled();
+    expect(startEditing).not.toHaveBeenCalled();
+  });
+});

@@ -1,6 +1,7 @@
 import type { SpecColumn, SpecVersionRead } from "@/api/generated/models";
 import { CommentMarker } from "@/features/comments/components/CommentMarker";
-import { type CommentTarget, type TargetCounts, targetKey, targetLabel } from "@/features/comments/threads";
+import { type CommentTarget, targetKey, targetLabel } from "@/features/comments/threads";
+import type { useVersionComments } from "@/features/comments/useVersionComments";
 import { cn } from "@/lib/utils";
 import { ROW_NUMBER_COLUMN } from "../content";
 import { RichTextView } from "../richText";
@@ -16,13 +17,7 @@ const AUTOMATIC_WIDTH = 200;
  * the table, the table, the text after, in reading order. The table fits the page width:
  * columns share it and long text wraps in its cell (nothing is cut off, no side scrolling).
  */
-type DocumentComments = {
-  counts: Map<string, TargetCounts>;
-  canComment: boolean;
-  /** The cell or row whose threads are open in the side panel (highlighted). */
-  selected: CommentTarget | null;
-  onOpen: (target: CommentTarget) => void;
-};
+type DocumentComments = Pick<ReturnType<typeof useVersionComments>, "counts" | "canComment" | "selected" | "openPanel">;
 
 export function SpecDocument({ version, comments }: { version: SpecVersionRead; comments?: DocumentComments }) {
   const { columns, rows, textBefore, textAfter } = version;
@@ -41,7 +36,7 @@ export function SpecDocument({ version, comments }: { version: SpecVersionRead; 
         counts={comments.counts.get(targetKey(target))}
         canComment={comments.canComment}
         label={targetLabel(version, target)}
-        onOpen={() => comments.onOpen(target)}
+        onOpen={() => comments.openPanel(target)}
       />
     );
 
