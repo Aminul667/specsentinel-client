@@ -250,7 +250,7 @@ function VersionDetails({ version }: { version: SpecVersionRead }) {
   const comments = useVersionComments(version);
 
   return (
-    <div className={cn("mx-auto grid w-full gap-6", fullWidth ? "max-w-none" : "max-w-4xl")}>
+    <div className={cn("mx-auto grid w-full gap-6", fullWidth ? "max-w-none" : "max-w-4xl", comments.roomForPanel)}>
       <AppBreadcrumbs items={specCrumbs(spec, { label: `v${version.number}` })} />
       <PageHeader
         eyebrow={<VersionEyebrow version={version} />}

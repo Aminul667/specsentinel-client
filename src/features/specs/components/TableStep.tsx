@@ -367,7 +367,7 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
   const canFinish = columns.length > 0 && rows.length > 0;
 
   return (
-    <div className="grid gap-6">
+    <div className={cn("grid gap-6", comments.roomForPanel)}>
       <TextBlock
         name="text before the table"
         value={version.textBefore}

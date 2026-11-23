@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 
 import { useCommentsListThreads } from "@/api/generated/endpoints/comments/comments";
 import type { SpecVersionRead } from "@/api/generated/models";
-import { CommentsPanel } from "./components/CommentsPanel";
+import { CommentsPanel, ROOM_FOR_PANEL } from "./components/CommentsPanel";
 import { type CommentTarget, countByTarget, isOpen } from "./threads";
 
 /**
@@ -30,6 +30,8 @@ export function useVersionComments(version: SpecVersionRead) {
     /** The cell or row the open panel shows (to highlight it). */
     selected: state.open ? state.target : null,
     openPanel,
+    /** Class for the page's main column: room for the open panel beside it (none when closed). */
+    roomForPanel: state.open ? ROOM_FOR_PANEL : undefined,
     panel: (
       <CommentsPanel
         specId={specId}

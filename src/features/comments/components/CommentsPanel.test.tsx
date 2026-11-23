@@ -152,3 +152,26 @@ describe("CommentMarker in an editable cell", () => {
     expect(startEditing).not.toHaveBeenCalled();
   });
 });
+
+describe("CommentsPanel beside the table", () => {
+  it("leaves the page visible and stays open when clicking on it", async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <>
+        <button>A cell</button>
+        <CommentsPanel
+          specId="s1"
+          version={version(["view", "comment"])}
+          threads={threads}
+          open
+          onOpenChange={onOpenChange}
+          target={null}
+          onTargetChange={vi.fn()}
+        />
+      </>,
+    );
+    expect(document.querySelector('[data-slot="sheet-overlay"]')).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "A cell" }));
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+});

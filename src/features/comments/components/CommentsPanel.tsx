@@ -29,6 +29,11 @@ const FILTERS: { value: ThreadFilter; label: string }[] = [
   { value: "all", label: "All" },
 ];
 
+// The panel's width, and the room a page leaves for it on wide screens (keep the two equal)
+const PANEL_WIDTH = "sm:max-w-md";
+/** For a page's main column while the panel is open: on wide screens, it ends where the panel starts. */
+export const ROOM_FOR_PANEL = "lg:mr-[28rem]";
+
 /** The side panel with a cell's (or row's) threads and a new comment, or all threads filtered. */
 export function CommentsPanel({
   specId,
@@ -43,8 +48,14 @@ export function CommentsPanel({
   const canComment = version.permissions.includes("comment");
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full gap-0 sm:max-w-md">
+    // Not modal: the table stays visible and usable beside it (pick another cell's marker,
+    // scroll, read the cell while writing). Esc or × closes it; clicks outside don't.
+    <Sheet modal={false} open={open} onOpenChange={onOpenChange}>
+      <SheetContent
+        side="right"
+        className={cn("w-full gap-0", PANEL_WIDTH)}
+        onInteractOutside={(event) => event.preventDefault()}
+      >
         <SheetHeader className="border-b">
           <SheetTitle>Comments</SheetTitle>
           <SheetDescription>
