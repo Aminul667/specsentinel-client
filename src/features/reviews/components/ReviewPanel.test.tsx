@@ -1,0 +1,99 @@
+import { render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { PersonRead, ReviewRead, SpecVersionRead } from "@/api/generated/models";
+import { ReviewPanel } from "./ReviewPanel";
+import { reviewEvents } from "./ReviewHistory";
+
+let meId = "ann";
+vi.mock("@/features/auth/hooks/useMe", () => ({ useMe: () => ({ data: { id: meId } }) }));
+vi.mock("@/features/projects/hooks/useRefreshProjectData", () => ({ useRefreshProjectData: () => vi.fn() }));
+vi.mock("@/api/generated/endpoints/reviews/reviews", () => ({
+  useReviewsWithdrawReview: () => ({ isPending: false, mutateAsync: vi.fn() }),
+  useReviewsDecideReview: () => ({ isPending: false, mutateAsync: vi.fn() }),
+  useReviewsSubmitForReview: () => ({ isPending: false, mutateAsync: vi.fn() }),
+  useReviewsListReviewers: () => ({ isPending: true }),
+}));
+
+const person = (userId: string, name: string): PersonRead => ({ userId, name, email: `${userId}@example.com` });
+const ann = person("ann", "Ann");
+const ben = person("ben", "Ben");
+
+function review(overrides: Partial<ReviewRead> = {}): ReviewRead {
+  return {
+    id: "r1",
+    submittedBy: ann,
+    submittedAt: "2026-11-20T10:00:00Z",
+    changeNote: "Adds WT",
+    reviewers: [ben],
+    outcome: null,
+    decidedBy: null,
+    decidedAt: null,
+    comment: null,
+    ...overrides,
+  };
+}
+
+function version(status: SpecVersionRead["status"], reviews: ReviewRead[], permissions = ["view", "edit"]) {
+  return { number: 1, label: "SPEC-1001-PPK-v1", status, reviews, permissions } as SpecVersionRead;
+}
+
+describe("ReviewPanel", () => {
+  beforeEach(() => {
+    meId = "ann";
+  });
+
+  it("offers a finished draft for review", () => {
+    render(<ReviewPanel specId="s1" version={version("draft", [])} ready />);
+    expect(screen.getByRole("button", { name: "Submit for review" })).toBeInTheDocument();
+  });
+
+  it("offers nothing while setup isn't finished", () => {
+    const { container } = render(<ReviewPanel specId="s1" version={version("draft", [])} ready={false} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("lets a picked reviewer decide", () => {
+    meId = "ben";
+    render(<ReviewPanel specId="s1" version={version("in_review", [review()], ["view", "review"])} ready />);
+    expect(screen.getByText("Waiting for your review")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Request changes" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Withdraw" })).not.toBeInTheDocument();
+  });
+
+  it("never lets the submitter decide, but lets them withdraw", () => {
+    render(<ReviewPanel specId="s1" version={version("in_review", [review()], ["view", "review"])} ready />);
+    expect(screen.getByText("In review")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Approve" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Withdraw" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Reviewers: Ben");
+  });
+
+  it("shows the requested changes and offers to submit again", () => {
+    const sentBack = review({
+      outcome: "changes_requested",
+      decidedBy: ben,
+      decidedAt: "2026-11-21T10:00:00Z",
+      comment: "Fix EVID",
+    });
+    render(<ReviewPanel specId="s1" version={version("changes_requested", [sentBack])} ready />);
+    expect(screen.getByText("Changes requested by Ben")).toBeInTheDocument();
+    expect(screen.getByText("Fix EVID")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Submit again" })).toBeInTheDocument();
+  });
+});
+
+describe("reviewEvents", () => {
+  it("lists each submission and how it ended, in order", () => {
+    const events = reviewEvents([
+      review({ outcome: "changes_requested", decidedBy: ben, decidedAt: "2026-11-21T10:00:00Z", comment: "Fix EVID" }),
+      review({ id: "r2", changeNote: "Fixed EVID" }),
+    ]);
+    expect(events.map((event) => [event.what, event.who?.name, event.text])).toEqual([
+      ["Submitted for review", "Ann", "Adds WT"],
+      ["Changes requested", "Ben", "Fix EVID"],
+      ["Submitted again", "Ann", "Fixed EVID"],
+    ]);
+  });
+});

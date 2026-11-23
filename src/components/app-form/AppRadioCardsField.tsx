@@ -6,6 +6,7 @@ import { useController, useFormContext } from "react-hook-form";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "@/lib/utils";
+import { choiceCardClass } from "./choiceCard";
 
 export type RadioCardOption = {
   value: string;
@@ -44,22 +45,12 @@ export function AppRadioCardsField({ name, label, options, className }: AppRadio
           const optionId = `${groupId}-${option.value}`;
           const disabled = Boolean(option.disabledReason);
           return (
-            <label
-              key={option.value}
-              htmlFor={optionId}
-              className={cn(
-                "flex items-start gap-3 rounded-lg border p-3 transition-colors",
-                "has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-accent",
-                disabled ? "cursor-not-allowed opacity-60" : "hover:bg-muted",
-              )}
-            >
+            <label key={option.value} htmlFor={optionId} className={choiceCardClass(disabled)}>
               <RadioGroupItem id={optionId} value={option.value} disabled={disabled} className="mt-0.5" />
               <span className="grid gap-0.5">
                 <span className="text-sm font-medium">{option.label}</span>
                 {(option.disabledReason ?? option.description) && (
-                  <span className="text-sm text-muted-foreground">
-                    {option.disabledReason ?? option.description}
-                  </span>
+                  <span className="text-sm text-muted-foreground">{option.disabledReason ?? option.description}</span>
                 )}
               </span>
             </label>

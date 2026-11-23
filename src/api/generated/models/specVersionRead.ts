@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { OutputDatasetOutput } from './outputDatasetOutput';
+import type { ReviewRead } from './reviewRead';
 import type { SourceDatasetOutput } from './sourceDatasetOutput';
 import type { SpecColumn } from './specColumn';
 import type { SpecRow } from './specRow';
@@ -21,6 +22,7 @@ export interface SpecVersionRead {
   columnCount: number;
   rowCount: number;
   createdBy: string | null;
+  changeNote?: string | null;
   createdAt: string;
   updatedAt: string;
   revision: number;
@@ -33,4 +35,5 @@ export interface SpecVersionRead {
   columnsRevision: number;
   spec: SpecSummary;
   permissions: string[];
+  reviews?: ReviewRead[];
 }

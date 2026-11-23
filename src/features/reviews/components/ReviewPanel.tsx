@@ -1,0 +1,148 @@
+"use client";
+
+import { CircleCheck, Clock, MessageSquareWarning, Send, Undo2 } from "lucide-react";
+import { toast } from "sonner";
+
+import { useReviewsWithdrawReview } from "@/api/generated/endpoints/reviews/reviews";
+import type { SpecVersionRead } from "@/api/generated/models";
+import { Notice } from "@/components/shared/Notice";
+import { Button } from "@/components/ui/button";
+import { useMe } from "@/features/auth/hooks/useMe";
+import { useRefreshProjectData } from "@/features/projects/hooks/useRefreshProjectData";
+import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
+import { formatDateTime } from "@/lib/format";
+import { DecisionDialog } from "./DecisionDialog";
+import { SubmitReviewDialog } from "./SubmitReviewDialog";
+
+type ReviewPanelProps = {
+  specId: string;
+  version: SpecVersionRead;
+  /** Setup finished (sources, columns, rows): only then can it be submitted. */
+  ready: boolean;
+};
+
+const names = (people: { name: string }[]) => people.map((person) => person.name).join(", ");
+
+/** Where the version stands in review, and what you can do about it now. */
+export function ReviewPanel({ specId, version, ready }: ReviewPanelProps) {
+  const me = useMe().data;
+  const withdraw = useReviewsWithdrawReview();
+  const refresh = useRefreshProjectData();
+  const reviews = version.reviews ?? [];
+  const latest = reviews.at(-1);
+  const canEdit = version.permissions.includes("edit");
+
+  if (version.status === "in_review" && latest && !latest.outcome) {
+    const submitter = latest.submittedBy;
+    const mine = submitter?.userId === me?.id;
+    const picked = !mine && latest.reviewers.some((reviewer) => reviewer.userId === me?.id);
+    const canWithdraw = mine || version.permissions.includes("delete");
+    return (
+      <Notice
+        tone="info"
+        icon={Clock}
+        title={picked ? "Waiting for your review" : "In review"}
+        actions={
+          <>
+            {picked && (
+              <>
+                <DecisionDialog
+                  specId={specId}
+                  version={version}
+                  decision="approve"
+                  trigger={
+                    <Button>
+                      <CircleCheck aria-hidden />
+                      Approve
+                    </Button>
+                  }
+                />
+                <DecisionDialog
+                  specId={specId}
+                  version={version}
+                  decision="request_changes"
+                  trigger={<Button variant="outline">Request changes</Button>}
+                />
+              </>
+            )}
+            {canWithdraw && (
+              <Button
+                variant="ghost"
+                disabled={withdraw.isPending}
+                onClick={async () => {
+                  try {
+                    await withdraw.mutateAsync({ specId, number: version.number });
+                    await refresh();
+                    toast.success(`${version.label} withdrawn: it's a draft again`);
+                  } catch (error) {
+                    toast.error(getApiErrorMessage(error));
+                  }
+                }}
+              >
+                <Undo2 aria-hidden />
+                Withdraw
+              </Button>
+            )}
+          </>
+        }
+      >
+        <p>
+          Submitted {formatDateTime(latest.submittedAt)}
+          {submitter ? ` by ${mine ? "you" : submitter.name}` : ""} · Reviewers: {names(latest.reviewers)}. It&apos;s
+          read-only until one of them decides.
+        </p>
+        {latest.changeNote && <p className="whitespace-pre-line text-foreground">{latest.changeNote}</p>}
+      </Notice>
+    );
+  }
+
+  if (version.status === "approved" && latest?.outcome === "approved") {
+    return (
+      <Notice tone="success" icon={CircleCheck} title="Approved">
+        <p>
+          {latest.decidedBy ? `By ${latest.decidedBy.name}` : "Approved"}
+          {latest.decidedAt ? ` on ${formatDateTime(latest.decidedAt)}` : ""}. This version can&apos;t change any more.
+        </p>
+        {latest.comment && <p className="whitespace-pre-line text-foreground">{latest.comment}</p>}
+      </Notice>
+    );
+  }
+
+  const submitButton = (label: string) =>
+    canEdit && ready ? (
+      <SubmitReviewDialog
+        specId={specId}
+        version={version}
+        defaultReviewerIds={latest?.reviewers.map((reviewer) => reviewer.userId)}
+        trigger={
+          <Button>
+            <Send aria-hidden />
+            {label}
+          </Button>
+        }
+      />
+    ) : undefined;
+
+  if (version.status === "changes_requested" && latest?.outcome === "changes_requested") {
+    return (
+      <Notice
+        tone="warning"
+        icon={MessageSquareWarning}
+        title={`Changes requested${latest.decidedBy ? ` by ${latest.decidedBy.name}` : ""}`}
+        actions={submitButton("Submit again")}
+      >
+        {latest.comment && <p className="whitespace-pre-line text-foreground">{latest.comment}</p>}
+        <p>{canEdit ? "Make the changes, then submit it again." : "Its editors are making the changes."}</p>
+      </Notice>
+    );
+  }
+
+  if (version.status === "draft" && canEdit && ready) {
+    return (
+      <Notice tone="neutral" icon={Send} title="Ready for review?" actions={submitButton("Submit for review")}>
+        <p>Send it to reviewers you pick. It&apos;s read-only while they review.</p>
+      </Notice>
+    );
+  }
+  return null;
+}

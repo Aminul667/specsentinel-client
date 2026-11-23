@@ -1,8 +1,8 @@
 # API coverage
 
-Which SpecSentinel API endpoints the frontend uses. Generated on 2026-11-22 by `pnpm api:coverage`; don't edit by hand.
+Which SpecSentinel API endpoints the frontend uses. Generated on 2026-11-23 by `pnpm api:coverage`; don't edit by hand.
 
-**52 of 53** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
+**56 of 57** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
 
 For each endpoint's inputs and outputs, see the backend's interactive docs (`/docs`).
 
@@ -105,3 +105,12 @@ For each endpoint's inputs and outputs, see the backend's interactive docs (`/do
 | Endpoint | What it does | Status | Used in |
 | --- | --- | --- | --- |
 | `GET /v1/specs/{spec_id}/versions/{number}/export` | Download a version as Excel (`xlsx`) or Word (`docx`); drafts are marked as not approved. | ✅ Used | `features/specs/components/ExportMenu.tsx` |
+
+## reviews
+
+| Endpoint | What it does | Status | Used in |
+| --- | --- | --- | --- |
+| `GET /v1/specs/{spec_id}/reviewers` | Who can be asked to review this specification (review permission on it, not you). | ✅ Used | `features/reviews/components/ReviewPanel.test.tsx`<br>`features/reviews/components/SubmitReviewDialog.tsx` |
+| `POST /v1/specs/{spec_id}/versions/{number}/submit` | Submit a version for review to the reviewers picked (emailed); read-only meanwhile. | ✅ Used | `features/reviews/components/ReviewPanel.test.tsx`<br>`features/reviews/components/SubmitReviewDialog.tsx` |
+| `POST /v1/specs/{spec_id}/versions/{number}/withdraw` | Take a version back from review (its submitter or an owner); it becomes a draft again. | ✅ Used | `features/reviews/components/ReviewPanel.test.tsx`<br>`features/reviews/components/ReviewPanel.tsx` |
+| `POST /v1/specs/{spec_id}/versions/{number}/decision` | Approve a version in review, or request changes with a comment (a picked reviewer). | ✅ Used | `features/reviews/components/DecisionDialog.tsx`<br>`features/reviews/components/ReviewPanel.test.tsx` |

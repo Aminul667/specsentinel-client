@@ -2,6 +2,7 @@ export * from './auth/auth.zod';
 export * from './exports/exports.zod';
 export * from './health/health.zod';
 export * from './projects/projects.zod';
+export * from './reviews/reviews.zod';
 export * from './sharing/sharing.zod';
 export * from './specs/specs.zod';
 export * from './studies/studies.zod';

@@ -276,6 +276,11 @@ function VersionRow({ specId, version, canEdit, canExport, canDelete, onOpen }: 
           <Link href={href} className={`${ROW_LINK_CLASS} font-mono`}>
             {version.label}
           </Link>
+          {version.changeNote && (
+            <span className="truncate text-xs text-muted-foreground" title={version.changeNote}>
+              {version.changeNote}
+            </span>
+          )}
           {dataset && <span className="truncate font-mono text-xs text-muted-foreground md:hidden">{dataset}</span>}
           <span className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground sm:hidden">
             <SpecStatusBadge status={version.status} />

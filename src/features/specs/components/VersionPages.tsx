@@ -18,6 +18,7 @@ import { AppBreadcrumbs } from "@/components/shared/AppBreadcrumbs";
 import { CollapsibleCard } from "@/components/shared/CollapsibleCard";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { LoadError } from "@/components/shared/LoadError";
+import { Notice } from "@/components/shared/Notice";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { PageSkeleton } from "@/components/shared/PageSkeleton";
 import { UnsavedChangesGuard } from "@/components/shared/UnsavedChangesGuard";
@@ -33,6 +34,8 @@ import { cn } from "@/lib/utils";
 import { outputToForm, sourcesToForm } from "../content";
 import { DATASET_TYPES } from "../labels";
 import { SpecStatusBadge } from "./Badges";
+import { ReviewHistory } from "@/features/reviews/components/ReviewHistory";
+import { ReviewPanel } from "@/features/reviews/components/ReviewPanel";
 import { ExportButton } from "./ExportMenu";
 import { TableStep } from "./TableStep";
 import { SpecDocument } from "./SpecDocument";
@@ -271,35 +274,34 @@ function VersionDetails({ version }: { version: SpecVersionRead }) {
       />
 
       {incomplete && (
-        <div
-          role="status"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3"
+        <Notice
+          tone="warning"
+          icon={TriangleAlert}
+          title="Setup isn't finished"
+          actions={
+            canEdit &&
+            todo && (
+              <Button asChild>
+                <Link href={stepHref(version, todo)}>
+                  Continue setup
+                  <ArrowRight aria-hidden />
+                </Link>
+              </Button>
+            )
+          }
         >
-          <div className="flex items-start gap-3">
-            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-            <div className="grid gap-0.5 text-sm">
-              <p className="font-medium">Setup isn&apos;t finished</p>
-              <p className="text-muted-foreground">
-                {todo === "sources"
-                  ? canEdit
-                    ? "Add at least one source dataset (step 2)."
-                    : "Its source datasets haven't been added yet."
-                  : canEdit
-                    ? "Add the specification table's columns and at least one row (step 3)."
-                    : "Its specification table isn't filled in yet."}
-              </p>
-            </div>
-          </div>
-          {canEdit && todo && (
-            <Button asChild>
-              <Link href={stepHref(version, todo)}>
-                Continue setup
-                <ArrowRight aria-hidden />
-              </Link>
-            </Button>
-          )}
-        </div>
+          <p>
+            {todo === "sources"
+              ? canEdit
+                ? "Add at least one source dataset (step 2)."
+                : "Its source datasets haven't been added yet."
+              : canEdit
+                ? "Add the specification table's columns and at least one row (step 3)."
+                : "Its specification table isn't filled in yet."}
+          </p>
+        </Notice>
       )}
+      <ReviewPanel specId={spec.id} version={version} ready={!incomplete} />
 
       <CollapsibleCard
         title="Output dataset"
@@ -397,6 +399,8 @@ function VersionDetails({ version }: { version: SpecVersionRead }) {
       >
         <SpecDocument version={version} />
       </CollapsibleCard>
+
+      <ReviewHistory reviews={version.reviews ?? []} />
     </div>
   );
 }

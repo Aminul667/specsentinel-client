@@ -16,6 +16,7 @@ export interface SpecVersionSummary {
   columnCount: number;
   rowCount: number;
   createdBy: string | null;
+  changeNote?: string | null;
   createdAt: string;
   updatedAt: string;
 }

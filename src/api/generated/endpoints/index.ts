@@ -2,6 +2,7 @@ export * from './auth/auth';
 export * from './exports/exports';
 export * from './health/health';
 export * from './projects/projects';
+export * from './reviews/reviews';
 export * from './sharing/sharing';
 export * from './specs/specs';
 export * from './studies/studies';

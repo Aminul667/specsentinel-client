@@ -90,6 +90,7 @@ export const SpecsCreateSpecResponse = zod.object({
   "columnCount": zod.int(),
   "rowCount": zod.int(),
   "createdBy": zod.union([zod.string(),zod.null()]),
+  "changeNote": zod.union([zod.string(),zod.null()]).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true})
 })),
@@ -175,6 +176,7 @@ export const SpecsGetSpecResponse = zod.object({
   "columnCount": zod.int(),
   "rowCount": zod.int(),
   "createdBy": zod.union([zod.string(),zod.null()]),
+  "changeNote": zod.union([zod.string(),zod.null()]).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true})
 })),
@@ -230,6 +232,7 @@ export const SpecsUpdateSpecResponse = zod.object({
   "columnCount": zod.int(),
   "rowCount": zod.int(),
   "createdBy": zod.union([zod.string(),zod.null()]),
+  "changeNote": zod.union([zod.string(),zod.null()]).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true})
 })),
@@ -315,6 +318,7 @@ export const SpecsCreateVersionResponse = zod.object({
   "columnCount": zod.int(),
   "rowCount": zod.int(),
   "createdBy": zod.union([zod.string(),zod.null()]),
+  "changeNote": zod.union([zod.string(),zod.null()]).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "revision": zod.int(),
@@ -367,7 +371,30 @@ export const SpecsCreateVersionResponse = zod.object({
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true})
 }),
-  "permissions": zod.array(zod.string())
+  "permissions": zod.array(zod.string()),
+  "reviews": zod.array(zod.object({
+  "id": zod.uuid(),
+  "submittedBy": zod.union([zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+}),zod.null()]),
+  "submittedAt": zod.iso.datetime({"offset":true}),
+  "changeNote": zod.union([zod.string(),zod.null()]),
+  "reviewers": zod.array(zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+})),
+  "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
+  "decidedBy": zod.union([zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+}),zod.null()]),
+  "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
+  "comment": zod.union([zod.string(),zod.null()])
+}).describe('One submission for review and how it ended (`outcome` None: still open).')).optional()
 })
 
 /**
@@ -419,6 +446,7 @@ export const SpecsStartNextVersionResponse = zod.object({
   "columnCount": zod.int(),
   "rowCount": zod.int(),
   "createdBy": zod.union([zod.string(),zod.null()]),
+  "changeNote": zod.union([zod.string(),zod.null()]).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "revision": zod.int(),
@@ -471,7 +499,30 @@ export const SpecsStartNextVersionResponse = zod.object({
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true})
 }),
-  "permissions": zod.array(zod.string())
+  "permissions": zod.array(zod.string()),
+  "reviews": zod.array(zod.object({
+  "id": zod.uuid(),
+  "submittedBy": zod.union([zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+}),zod.null()]),
+  "submittedAt": zod.iso.datetime({"offset":true}),
+  "changeNote": zod.union([zod.string(),zod.null()]),
+  "reviewers": zod.array(zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+})),
+  "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
+  "decidedBy": zod.union([zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+}),zod.null()]),
+  "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
+  "comment": zod.union([zod.string(),zod.null()])
+}).describe('One submission for review and how it ended (`outcome` None: still open).')).optional()
 })
 
 /**
@@ -541,6 +592,7 @@ export const SpecsGetVersionResponse = zod.object({
   "columnCount": zod.int(),
   "rowCount": zod.int(),
   "createdBy": zod.union([zod.string(),zod.null()]),
+  "changeNote": zod.union([zod.string(),zod.null()]).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "revision": zod.int(),
@@ -593,7 +645,30 @@ export const SpecsGetVersionResponse = zod.object({
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true})
 }),
-  "permissions": zod.array(zod.string())
+  "permissions": zod.array(zod.string()),
+  "reviews": zod.array(zod.object({
+  "id": zod.uuid(),
+  "submittedBy": zod.union([zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+}),zod.null()]),
+  "submittedAt": zod.iso.datetime({"offset":true}),
+  "changeNote": zod.union([zod.string(),zod.null()]),
+  "reviewers": zod.array(zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+})),
+  "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
+  "decidedBy": zod.union([zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+}),zod.null()]),
+  "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
+  "comment": zod.union([zod.string(),zod.null()])
+}).describe('One submission for review and how it ended (`outcome` None: still open).')).optional()
 })
 
 /**
@@ -672,6 +747,7 @@ export const SpecsUpdateOutputResponse = zod.object({
   "columnCount": zod.int(),
   "rowCount": zod.int(),
   "createdBy": zod.union([zod.string(),zod.null()]),
+  "changeNote": zod.union([zod.string(),zod.null()]).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "revision": zod.int(),
@@ -724,7 +800,30 @@ export const SpecsUpdateOutputResponse = zod.object({
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true})
 }),
-  "permissions": zod.array(zod.string())
+  "permissions": zod.array(zod.string()),
+  "reviews": zod.array(zod.object({
+  "id": zod.uuid(),
+  "submittedBy": zod.union([zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+}),zod.null()]),
+  "submittedAt": zod.iso.datetime({"offset":true}),
+  "changeNote": zod.union([zod.string(),zod.null()]),
+  "reviewers": zod.array(zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+})),
+  "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
+  "decidedBy": zod.union([zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+}),zod.null()]),
+  "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
+  "comment": zod.union([zod.string(),zod.null()])
+}).describe('One submission for review and how it ended (`outcome` None: still open).')).optional()
 })
 
 /**
@@ -799,6 +898,7 @@ export const SpecsUpdateSourcesResponse = zod.object({
   "columnCount": zod.int(),
   "rowCount": zod.int(),
   "createdBy": zod.union([zod.string(),zod.null()]),
+  "changeNote": zod.union([zod.string(),zod.null()]).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "revision": zod.int(),
@@ -851,7 +951,30 @@ export const SpecsUpdateSourcesResponse = zod.object({
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true})
 }),
-  "permissions": zod.array(zod.string())
+  "permissions": zod.array(zod.string()),
+  "reviews": zod.array(zod.object({
+  "id": zod.uuid(),
+  "submittedBy": zod.union([zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+}),zod.null()]),
+  "submittedAt": zod.iso.datetime({"offset":true}),
+  "changeNote": zod.union([zod.string(),zod.null()]),
+  "reviewers": zod.array(zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+})),
+  "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
+  "decidedBy": zod.union([zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+}),zod.null()]),
+  "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
+  "comment": zod.union([zod.string(),zod.null()])
+}).describe('One submission for review and how it ended (`outcome` None: still open).')).optional()
 })
 
 /**
@@ -935,6 +1058,7 @@ export const SpecsUpdateColumnsResponse = zod.object({
   "columnCount": zod.int(),
   "rowCount": zod.int(),
   "createdBy": zod.union([zod.string(),zod.null()]),
+  "changeNote": zod.union([zod.string(),zod.null()]).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "revision": zod.int(),
@@ -987,7 +1111,30 @@ export const SpecsUpdateColumnsResponse = zod.object({
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true})
 }),
-  "permissions": zod.array(zod.string())
+  "permissions": zod.array(zod.string()),
+  "reviews": zod.array(zod.object({
+  "id": zod.uuid(),
+  "submittedBy": zod.union([zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+}),zod.null()]),
+  "submittedAt": zod.iso.datetime({"offset":true}),
+  "changeNote": zod.union([zod.string(),zod.null()]),
+  "reviewers": zod.array(zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+})),
+  "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
+  "decidedBy": zod.union([zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+}),zod.null()]),
+  "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
+  "comment": zod.union([zod.string(),zod.null()])
+}).describe('One submission for review and how it ended (`outcome` None: still open).')).optional()
 })
 
 /**
@@ -1056,6 +1203,7 @@ export const SpecsAddRowResponse = zod.object({
   "columnCount": zod.int(),
   "rowCount": zod.int(),
   "createdBy": zod.union([zod.string(),zod.null()]),
+  "changeNote": zod.union([zod.string(),zod.null()]).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "revision": zod.int(),
@@ -1108,7 +1256,30 @@ export const SpecsAddRowResponse = zod.object({
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true})
 }),
-  "permissions": zod.array(zod.string())
+  "permissions": zod.array(zod.string()),
+  "reviews": zod.array(zod.object({
+  "id": zod.uuid(),
+  "submittedBy": zod.union([zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+}),zod.null()]),
+  "submittedAt": zod.iso.datetime({"offset":true}),
+  "changeNote": zod.union([zod.string(),zod.null()]),
+  "reviewers": zod.array(zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+})),
+  "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
+  "decidedBy": zod.union([zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+}),zod.null()]),
+  "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
+  "comment": zod.union([zod.string(),zod.null()])
+}).describe('One submission for review and how it ended (`outcome` None: still open).')).optional()
 })
 
 /**
@@ -1183,6 +1354,7 @@ export const SpecsUpdateRowsResponse = zod.object({
   "columnCount": zod.int(),
   "rowCount": zod.int(),
   "createdBy": zod.union([zod.string(),zod.null()]),
+  "changeNote": zod.union([zod.string(),zod.null()]).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "revision": zod.int(),
@@ -1235,7 +1407,30 @@ export const SpecsUpdateRowsResponse = zod.object({
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true})
 }),
-  "permissions": zod.array(zod.string())
+  "permissions": zod.array(zod.string()),
+  "reviews": zod.array(zod.object({
+  "id": zod.uuid(),
+  "submittedBy": zod.union([zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+}),zod.null()]),
+  "submittedAt": zod.iso.datetime({"offset":true}),
+  "changeNote": zod.union([zod.string(),zod.null()]),
+  "reviewers": zod.array(zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+})),
+  "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
+  "decidedBy": zod.union([zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+}),zod.null()]),
+  "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
+  "comment": zod.union([zod.string(),zod.null()])
+}).describe('One submission for review and how it ended (`outcome` None: still open).')).optional()
 })
 
 /**
@@ -1329,6 +1524,7 @@ export const SpecsDeleteRowResponse = zod.object({
   "columnCount": zod.int(),
   "rowCount": zod.int(),
   "createdBy": zod.union([zod.string(),zod.null()]),
+  "changeNote": zod.union([zod.string(),zod.null()]).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "revision": zod.int(),
@@ -1381,7 +1577,30 @@ export const SpecsDeleteRowResponse = zod.object({
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true})
 }),
-  "permissions": zod.array(zod.string())
+  "permissions": zod.array(zod.string()),
+  "reviews": zod.array(zod.object({
+  "id": zod.uuid(),
+  "submittedBy": zod.union([zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+}),zod.null()]),
+  "submittedAt": zod.iso.datetime({"offset":true}),
+  "changeNote": zod.union([zod.string(),zod.null()]),
+  "reviewers": zod.array(zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+})),
+  "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
+  "decidedBy": zod.union([zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+}),zod.null()]),
+  "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
+  "comment": zod.union([zod.string(),zod.null()])
+}).describe('One submission for review and how it ended (`outcome` None: still open).')).optional()
 })
 
 /**
@@ -1447,6 +1666,7 @@ export const SpecsMoveRowResponse = zod.object({
   "columnCount": zod.int(),
   "rowCount": zod.int(),
   "createdBy": zod.union([zod.string(),zod.null()]),
+  "changeNote": zod.union([zod.string(),zod.null()]).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "revision": zod.int(),
@@ -1499,7 +1719,30 @@ export const SpecsMoveRowResponse = zod.object({
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true})
 }),
-  "permissions": zod.array(zod.string())
+  "permissions": zod.array(zod.string()),
+  "reviews": zod.array(zod.object({
+  "id": zod.uuid(),
+  "submittedBy": zod.union([zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+}),zod.null()]),
+  "submittedAt": zod.iso.datetime({"offset":true}),
+  "changeNote": zod.union([zod.string(),zod.null()]),
+  "reviewers": zod.array(zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+})),
+  "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
+  "decidedBy": zod.union([zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+}),zod.null()]),
+  "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
+  "comment": zod.union([zod.string(),zod.null()])
+}).describe('One submission for review and how it ended (`outcome` None: still open).')).optional()
 })
 
 /**
@@ -1566,6 +1809,7 @@ export const SpecsUpdateTextsResponse = zod.object({
   "columnCount": zod.int(),
   "rowCount": zod.int(),
   "createdBy": zod.union([zod.string(),zod.null()]),
+  "changeNote": zod.union([zod.string(),zod.null()]).optional(),
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "revision": zod.int(),
@@ -1618,6 +1862,29 @@ export const SpecsUpdateTextsResponse = zod.object({
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true})
 }),
-  "permissions": zod.array(zod.string())
+  "permissions": zod.array(zod.string()),
+  "reviews": zod.array(zod.object({
+  "id": zod.uuid(),
+  "submittedBy": zod.union([zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+}),zod.null()]),
+  "submittedAt": zod.iso.datetime({"offset":true}),
+  "changeNote": zod.union([zod.string(),zod.null()]),
+  "reviewers": zod.array(zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+})),
+  "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
+  "decidedBy": zod.union([zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+}),zod.null()]),
+  "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
+  "comment": zod.union([zod.string(),zod.null()])
+}).describe('One submission for review and how it ended (`outcome` None: still open).')).optional()
 })
 
