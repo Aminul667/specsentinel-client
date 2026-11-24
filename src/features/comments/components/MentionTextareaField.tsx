@@ -5,6 +5,7 @@ import { useController, useFormContext } from "react-hook-form";
 
 import type { PersonRead } from "@/api/generated/models";
 import { Label } from "@/components/ui/label";
+import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { matchPeople, mentionQuery } from "../mentions";
@@ -69,79 +70,86 @@ export function MentionTextareaField({
   };
 
   return (
-    <div className="relative grid gap-2">
+    <div className="grid gap-2">
       <Label htmlFor={id}>{label}</Label>
-      <Textarea
-        id={id}
-        ref={(element) => {
-          ref.current = element;
-          text.field.ref(element);
-        }}
-        name={text.field.name}
-        value={value}
-        rows={3}
-        placeholder={placeholder}
-        autoFocus={autoFocus}
-        role="combobox"
-        aria-expanded={open}
-        aria-controls={open ? listId : undefined}
-        aria-autocomplete="list"
-        aria-activedescendant={open ? `${listId}-${active}` : undefined}
-        aria-invalid={text.fieldState.error ? true : undefined}
-        aria-describedby={text.fieldState.error ? errorId : undefined}
-        onChange={(event) => {
-          text.field.onChange(event.target.value);
-          update(event.target);
-        }}
-        onClick={(event) => update(event.currentTarget)}
-        onBlur={() => {
-          text.field.onBlur();
-          setQuery(null);
-        }}
-        onKeyDown={(event) => {
-          if (!open) return;
-          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-            event.preventDefault();
-            const step = event.key === "ArrowDown" ? 1 : -1;
-            setActive((current) => (current + step + matches.length) % matches.length);
-          } else if (event.key === "Enter" || event.key === "Tab") {
-            event.preventDefault();
-            const person = matches[active];
-            if (person) pick(person);
-          } else if (event.key === "Escape") {
-            event.preventDefault(); // close the list, not the panel
-            event.stopPropagation();
-            setQuery(null);
-          }
-        }}
-      />
-      {open && (
-        <ul
-          id={listId}
-          role="listbox"
-          aria-label="People to mention"
-          className="absolute top-full right-0 left-0 z-50 mt-1 grid max-h-60 overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
-        >
-          {matches.map((person, index) => (
-            <li
-              key={person.userId}
-              id={`${listId}-${index}`}
-              role="option"
-              aria-selected={index === active}
-              // Before the textarea's blur closes the list
-              onMouseDown={(event) => {
+      {/* The list floats in a popover (outside the panel's scrolling, so it's never cut off)
+          and opens above the field when there's no room below */}
+      <Popover open={open} onOpenChange={(next) => !next && setQuery(null)}>
+        <PopoverAnchor asChild>
+          <Textarea
+            id={id}
+            ref={(element) => {
+              ref.current = element;
+              text.field.ref(element);
+            }}
+            name={text.field.name}
+            value={value}
+            rows={3}
+            placeholder={placeholder}
+            autoFocus={autoFocus}
+            role="combobox"
+            aria-expanded={open}
+            aria-controls={open ? listId : undefined}
+            aria-autocomplete="list"
+            aria-activedescendant={open ? `${listId}-${active}` : undefined}
+            aria-invalid={text.fieldState.error ? true : undefined}
+            aria-describedby={text.fieldState.error ? errorId : undefined}
+            onChange={(event) => {
+              text.field.onChange(event.target.value);
+              update(event.target);
+            }}
+            onClick={(event) => update(event.currentTarget)}
+            onBlur={() => {
+              text.field.onBlur();
+              setQuery(null);
+            }}
+            onKeyDown={(event) => {
+              if (!open) return;
+              if (event.key === "ArrowDown" || event.key === "ArrowUp") {
                 event.preventDefault();
-                pick(person);
-              }}
-              onMouseEnter={() => setActive(index)}
-              className={cn("grid cursor-pointer rounded-sm px-2 py-1.5 text-sm", index === active && "bg-accent")}
-            >
-              <span className="font-medium">{person.name}</span>
-              <span className="text-xs text-muted-foreground">{person.email}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+                const step = event.key === "ArrowDown" ? 1 : -1;
+                setActive((current) => (current + step + matches.length) % matches.length);
+              } else if (event.key === "Enter" || event.key === "Tab") {
+                event.preventDefault();
+                const person = matches[active];
+                if (person) pick(person);
+              } else if (event.key === "Escape") {
+                event.preventDefault(); // close the list, not the panel
+                event.stopPropagation();
+                setQuery(null);
+              }
+            }}
+          />
+        </PopoverAnchor>
+        <PopoverContent
+          align="start"
+          // Typing goes on in the field: the list never takes the focus
+          onOpenAutoFocus={(event) => event.preventDefault()}
+          onCloseAutoFocus={(event) => event.preventDefault()}
+          className="w-(--radix-popover-trigger-width) min-w-56 p-1"
+        >
+          <ul id={listId} role="listbox" aria-label="People to mention" className="grid max-h-60 overflow-y-auto">
+            {matches.map((person, index) => (
+              <li
+                key={person.userId}
+                id={`${listId}-${index}`}
+                role="option"
+                aria-selected={index === active}
+                // Before the textarea's blur closes the list
+                onMouseDown={(event) => {
+                  event.preventDefault();
+                  pick(person);
+                }}
+                onMouseEnter={() => setActive(index)}
+                className={cn("grid cursor-pointer rounded-sm px-2 py-1.5 text-sm", index === active && "bg-accent")}
+              >
+                <span className="font-medium">{person.name}</span>
+                <span className="text-xs text-muted-foreground">{person.email}</span>
+              </li>
+            ))}
+          </ul>
+        </PopoverContent>
+      </Popover>
       {text.fieldState.error && (
         <p id={errorId} role="alert" className="text-sm text-destructive">
           {text.fieldState.error.message}
