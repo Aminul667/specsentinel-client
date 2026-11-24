@@ -98,6 +98,7 @@ export * from './usersListUsersParams';
 export * from './usersListUsersSortOrder';
 export * from './userStatus';
 export * from './userUpdate';
+export * from './waitingReview';
 export * from './workspaceRead';
 export * from './workspaceRole';
 export * from './workspaceType';

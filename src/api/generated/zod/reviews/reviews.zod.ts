@@ -8,6 +8,47 @@ import * as zod from 'zod';
 
 
 /**
+ * Versions waiting for your review (you were picked and haven't decided), oldest first.
+ * @summary List Waiting Reviews
+ */
+export const ReviewsListWaitingReviewsResponseItem = zod.object({
+  "spec": zod.object({
+  "id": zod.uuid(),
+  "identifier": zod.string(),
+  "versionLabel": zod.string(),
+  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
+  "customName": zod.union([zod.string(),zod.null()]),
+  "currentVersion": zod.union([zod.int(),zod.null()]),
+  "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
+  "study": zod.object({
+  "id": zod.uuid(),
+  "number": zod.string(),
+  "title": zod.union([zod.string(),zod.null()])
+}).describe('Short form, e.g. for breadcrumbs.'),
+  "project": zod.object({
+  "id": zod.uuid(),
+  "code": zod.string(),
+  "title": zod.union([zod.string(),zod.null()])
+}).describe('Short form, e.g. for breadcrumbs.'),
+  "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
+  "permissions": zod.array(zod.string()),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true})
+}),
+  "versionNumber": zod.int(),
+  "label": zod.string(),
+  "submittedBy": zod.union([zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+}),zod.null()]),
+  "submittedAt": zod.iso.datetime({"offset":true}),
+  "changeNote": zod.union([zod.string(),zod.null()]),
+  "openThreads": zod.int()
+}).describe('A version waiting for the signed-in user\'s review.')
+export const ReviewsListWaitingReviewsResponse = zod.array(ReviewsListWaitingReviewsResponseItem)
+
+/**
  * Who can be asked to review this specification (review permission on it, not you).
  * @summary List Reviewers
  */

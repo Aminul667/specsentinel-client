@@ -28,7 +28,8 @@ import type {
   ReviewDecision,
   ReviewSubmit,
   ReviewerCandidate,
-  SpecVersionRead
+  SpecVersionRead,
+  WaitingReview
 } from '../../models';
 
 import { apiFetch } from '../../../../lib/api/fetcher';
@@ -73,6 +74,119 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getReviewsListWaitingReviewsUrl = () => {
+
+
+
+
+  return `/v1/reviews/waiting`
+}
+
+/**
+ * Versions waiting for your review (you were picked and haven't decided), oldest first.
+ * @summary List Waiting Reviews
+ */
+export const reviewsListWaitingReviews = async ( options?: Parameters<typeof apiFetch>[1]): Promise<WaitingReview[]> => {
+
+  return apiFetch<WaitingReview[]>(getReviewsListWaitingReviewsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReviewsListWaitingReviewsQueryKey = () => {
+    return [
+    `/v1/reviews/waiting`
+    ] as const;
+    }
+
+
+export const getReviewsListWaitingReviewsQueryOptions = <TData = Awaited<ReturnType<typeof reviewsListWaitingReviews>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewsListWaitingReviews>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReviewsListWaitingReviewsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof reviewsListWaitingReviews>>> = ({ signal }) => reviewsListWaitingReviews({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof reviewsListWaitingReviews>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ReviewsListWaitingReviewsQueryResult = NonNullable<Awaited<ReturnType<typeof reviewsListWaitingReviews>>>
+export type ReviewsListWaitingReviewsQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * Versions waiting for your review (you were picked and haven't decided), oldest first.
+ * @summary List Waiting Reviews
+ */
+export function useReviewsListWaitingReviews<TData = Awaited<ReturnType<typeof reviewsListWaitingReviews>>, TError = ErrorType<ErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewsListWaitingReviews>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reviewsListWaitingReviews>>,
+          TError,
+          Awaited<ReturnType<typeof reviewsListWaitingReviews>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Versions waiting for your review (you were picked and haven't decided), oldest first.
+ * @summary List Waiting Reviews
+ */
+export function useReviewsListWaitingReviews<TData = Awaited<ReturnType<typeof reviewsListWaitingReviews>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewsListWaitingReviews>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reviewsListWaitingReviews>>,
+          TError,
+          Awaited<ReturnType<typeof reviewsListWaitingReviews>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Versions waiting for your review (you were picked and haven't decided), oldest first.
+ * @summary List Waiting Reviews
+ */
+export function useReviewsListWaitingReviews<TData = Awaited<ReturnType<typeof reviewsListWaitingReviews>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewsListWaitingReviews>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Versions waiting for your review (you were picked and haven't decided), oldest first.
+ * @summary List Waiting Reviews
+ */
+export function useReviewsListWaitingReviews<TData = Awaited<ReturnType<typeof reviewsListWaitingReviews>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewsListWaitingReviews>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getReviewsListWaitingReviewsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
 
 export const getReviewsListReviewersUrl = (specId: string,) => {
 

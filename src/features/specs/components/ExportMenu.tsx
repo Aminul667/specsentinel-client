@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Download, FileSpreadsheet, FileText, type LucideIcon } from "lucide-react";
+import { ChevronDown, Download, FileDown, FileSpreadsheet, FileText, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -19,7 +19,8 @@ import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
 
 export const EXPORT_FORMATS: { format: ExportFormat; label: string; hint: string; icon: LucideIcon }[] = [
   { format: "xlsx", label: "Excel", hint: "The table to work from", icon: FileSpreadsheet },
-  { format: "docx", label: "Word", hint: "The document to read and share", icon: FileText },
+  { format: "docx", label: "Word", hint: "The document to read and edit", icon: FileText },
+  { format: "pdf", label: "PDF", hint: "To read, print or file as it is", icon: FileDown },
 ];
 
 type ExportTarget = { specId: string; version: { number: number; label: string } };

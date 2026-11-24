@@ -8,6 +8,21 @@ import * as zod from 'zod';
 
 
 /**
+ * Who you can @mention in comments on this specification (everyone who can see it).
+ * @summary List Mentionable People
+ */
+export const CommentsListMentionablePeopleParams = zod.object({
+  "spec_id": zod.uuid()
+})
+
+export const CommentsListMentionablePeopleResponseItem = zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+})
+export const CommentsListMentionablePeopleResponse = zod.array(CommentsListMentionablePeopleResponseItem)
+
+/**
  * The version's comment threads, open and resolved, oldest first.
  * @summary List Threads
  */
@@ -39,13 +54,20 @@ export const CommentsListThreadsResponseItem = zod.object({
 }),zod.null()]),
   "body": zod.string(),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "editedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()])
+  "editedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
+  "mentions": zod.array(zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+})).optional()
 }))
 })
 export const CommentsListThreadsResponse = zod.array(CommentsListThreadsResponseItem)
 
 /**
  * Comment on a cell or a row of the table, starting a thread (not on approved versions).
+ *
+ * People in `mentionIds` are emailed a link to the thread.
  * @summary Start Thread
  */
 
@@ -58,12 +80,15 @@ export const CommentsStartThreadParams = zod.object({
 
 export const commentsStartThreadBodyBodyMax = 5000;
 
+export const commentsStartThreadBodyMentionIdsMax = 20;
+
 export const commentsStartThreadBodyRowIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const commentsStartThreadBodyColumnIdOneRegExp = new RegExp('^[a-z0-9]{1,32}$');
 
 
 export const CommentsStartThreadBody = zod.object({
   "body": zod.string().min(1).max(commentsStartThreadBodyBodyMax),
+  "mentionIds": zod.array(zod.uuid()).max(commentsStartThreadBodyMentionIdsMax).optional(),
   "rowId": zod.string().regex(commentsStartThreadBodyRowIdRegExp),
   "columnId": zod.union([zod.string().regex(commentsStartThreadBodyColumnIdOneRegExp),zod.null()]).optional()
 }).describe('Start a thread on a cell (`column_id` given) or on a whole row.')
@@ -88,12 +113,17 @@ export const CommentsStartThreadResponse = zod.object({
 }),zod.null()]),
   "body": zod.string(),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "editedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()])
+  "editedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
+  "mentions": zod.array(zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+})).optional()
 }))
 })
 
 /**
- * Reply in an open thread.
+ * Reply in an open thread (people mentioned are emailed).
  * @summary Reply To Thread
  */
 
@@ -107,10 +137,13 @@ export const CommentsReplyToThreadParams = zod.object({
 
 export const commentsReplyToThreadBodyBodyMax = 5000;
 
+export const commentsReplyToThreadBodyMentionIdsMax = 20;
+
 
 
 export const CommentsReplyToThreadBody = zod.object({
-  "body": zod.string().min(1).max(commentsReplyToThreadBodyBodyMax)
+  "body": zod.string().min(1).max(commentsReplyToThreadBodyBodyMax),
+  "mentionIds": zod.array(zod.uuid()).max(commentsReplyToThreadBodyMentionIdsMax).optional()
 })
 
 export const CommentsReplyToThreadResponse = zod.object({
@@ -133,12 +166,18 @@ export const CommentsReplyToThreadResponse = zod.object({
 }),zod.null()]),
   "body": zod.string(),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "editedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()])
+  "editedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
+  "mentions": zod.array(zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+})).optional()
 }))
 })
 
 /**
- * Edit your own comment in an open thread; it shows as edited.
+ * Edit your own comment in an open thread; it shows as edited (people newly mentioned
+ * are emailed).
  * @summary Edit Comment
  */
 
@@ -153,10 +192,13 @@ export const CommentsEditCommentParams = zod.object({
 
 export const commentsEditCommentBodyBodyMax = 5000;
 
+export const commentsEditCommentBodyMentionIdsMax = 20;
+
 
 
 export const CommentsEditCommentBody = zod.object({
-  "body": zod.string().min(1).max(commentsEditCommentBodyBodyMax)
+  "body": zod.string().min(1).max(commentsEditCommentBodyBodyMax),
+  "mentionIds": zod.array(zod.uuid()).max(commentsEditCommentBodyMentionIdsMax).optional()
 })
 
 export const CommentsEditCommentResponse = zod.object({
@@ -179,7 +221,12 @@ export const CommentsEditCommentResponse = zod.object({
 }),zod.null()]),
   "body": zod.string(),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "editedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()])
+  "editedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
+  "mentions": zod.array(zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+})).optional()
 }))
 })
 
@@ -216,7 +263,12 @@ export const CommentsResolveThreadResponse = zod.object({
 }),zod.null()]),
   "body": zod.string(),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "editedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()])
+  "editedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
+  "mentions": zod.array(zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+})).optional()
 }))
 })
 
@@ -253,7 +305,12 @@ export const CommentsReopenThreadResponse = zod.object({
 }),zod.null()]),
   "body": zod.string(),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "editedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()])
+  "editedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
+  "mentions": zod.array(zod.object({
+  "userId": zod.uuid(),
+  "name": zod.string(),
+  "email": zod.string()
+})).optional()
 }))
 })
 

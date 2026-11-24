@@ -20,7 +20,7 @@ export const ExportsExportVersionParams = zod.object({
 })
 
 export const ExportsExportVersionQueryParams = zod.object({
-  "format": zod.enum(['xlsx', 'docx'])
+  "format": zod.enum(['xlsx', 'docx', 'pdf'])
 })
 
 export const ExportsExportVersionResponse = zod.unknown()

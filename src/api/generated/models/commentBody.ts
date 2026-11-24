@@ -11,4 +11,6 @@ export interface CommentBody {
      * @maxLength 5000
      */
   body: string;
+  /** @maxItems 20 */
+  mentionIds?: string[];
 }

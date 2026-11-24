@@ -11,4 +11,5 @@ export type ExportFormat = typeof ExportFormat[keyof typeof ExportFormat];
 export const ExportFormat = {
   xlsx: 'xlsx',
   docx: 'docx',
+  pdf: 'pdf',
 } as const;

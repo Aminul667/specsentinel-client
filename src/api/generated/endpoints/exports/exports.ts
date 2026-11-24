@@ -70,9 +70,9 @@ export const getExportsExportVersionUrl = (specId: string,
  */
 export const exportsExportVersion = async (specId: string,
     number: number,
-    params: ExportsExportVersionParams, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+    params: ExportsExportVersionParams, options?: Parameters<typeof apiFetch>[1]): Promise<Blob> => {
 
-  return apiFetch<unknown>(getExportsExportVersionUrl(specId,number,params),
+  return apiFetch<Blob>(getExportsExportVersionUrl(specId,number,params),
   {
     ...options,
     method: 'GET'

@@ -26,6 +26,7 @@ import type {
 import type {
   CommentBody,
   ErrorResponse,
+  PersonRead,
   ThreadCreate,
   ThreadRead
 } from '../../models';
@@ -72,6 +73,119 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getCommentsListMentionablePeopleUrl = (specId: string,) => {
+
+
+
+
+  return `/v1/specs/${specId}/mentionable`
+}
+
+/**
+ * Who you can @mention in comments on this specification (everyone who can see it).
+ * @summary List Mentionable People
+ */
+export const commentsListMentionablePeople = async (specId: string, options?: Parameters<typeof apiFetch>[1]): Promise<PersonRead[]> => {
+
+  return apiFetch<PersonRead[]>(getCommentsListMentionablePeopleUrl(specId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getCommentsListMentionablePeopleQueryKey = (specId: string,) => {
+    return [
+    `/v1/specs/${specId}/mentionable`
+    ] as const;
+    }
+
+
+export const getCommentsListMentionablePeopleQueryOptions = <TData = Awaited<ReturnType<typeof commentsListMentionablePeople>>, TError = ErrorType<ErrorResponse>>(specId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof commentsListMentionablePeople>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCommentsListMentionablePeopleQueryKey(specId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof commentsListMentionablePeople>>> = ({ signal }) => commentsListMentionablePeople(specId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: specId !== null && specId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof commentsListMentionablePeople>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CommentsListMentionablePeopleQueryResult = NonNullable<Awaited<ReturnType<typeof commentsListMentionablePeople>>>
+export type CommentsListMentionablePeopleQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * Who you can @mention in comments on this specification (everyone who can see it).
+ * @summary List Mentionable People
+ */
+export function useCommentsListMentionablePeople<TData = Awaited<ReturnType<typeof commentsListMentionablePeople>>, TError = ErrorType<ErrorResponse>>(
+ specId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof commentsListMentionablePeople>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof commentsListMentionablePeople>>,
+          TError,
+          Awaited<ReturnType<typeof commentsListMentionablePeople>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Who you can @mention in comments on this specification (everyone who can see it).
+ * @summary List Mentionable People
+ */
+export function useCommentsListMentionablePeople<TData = Awaited<ReturnType<typeof commentsListMentionablePeople>>, TError = ErrorType<ErrorResponse>>(
+ specId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof commentsListMentionablePeople>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof commentsListMentionablePeople>>,
+          TError,
+          Awaited<ReturnType<typeof commentsListMentionablePeople>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Who you can @mention in comments on this specification (everyone who can see it).
+ * @summary List Mentionable People
+ */
+export function useCommentsListMentionablePeople<TData = Awaited<ReturnType<typeof commentsListMentionablePeople>>, TError = ErrorType<ErrorResponse>>(
+ specId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof commentsListMentionablePeople>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Who you can @mention in comments on this specification (everyone who can see it).
+ * @summary List Mentionable People
+ */
+export function useCommentsListMentionablePeople<TData = Awaited<ReturnType<typeof commentsListMentionablePeople>>, TError = ErrorType<ErrorResponse>>(
+ specId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof commentsListMentionablePeople>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCommentsListMentionablePeopleQueryOptions(specId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
 
 export const getCommentsListThreadsUrl = (specId: string,
     number: number,) => {
@@ -205,6 +319,8 @@ export const getCommentsStartThreadUrl = (specId: string,
 
 /**
  * Comment on a cell or a row of the table, starting a thread (not on approved versions).
+ *
+ * People in `mentionIds` are emailed a link to the thread.
  * @summary Start Thread
  */
 export const commentsStartThread = async (specId: string,
@@ -260,6 +376,8 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /**
  * Comment on a cell or a row of the table, starting a thread (not on approved versions).
+ *
+ * People in `mentionIds` are emailed a link to the thread.
  * @summary Start Thread
  */
 export const useCommentsStartThread = <TError = ErrorType<ErrorResponse>,
@@ -283,7 +401,7 @@ export const useCommentsStartThread = <TError = ErrorType<ErrorResponse>,
 }
 
 /**
- * Reply in an open thread.
+ * Reply in an open thread (people mentioned are emailed).
  * @summary Reply To Thread
  */
 export const commentsReplyToThread = async (specId: string,
@@ -339,7 +457,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CommentsReplyToThreadMutationVariables = {specId: string;number: number;threadId: string;data: CommentBody}
 
     /**
- * Reply in an open thread.
+ * Reply in an open thread (people mentioned are emailed).
  * @summary Reply To Thread
  */
 export const useCommentsReplyToThread = <TError = ErrorType<ErrorResponse>,
@@ -364,7 +482,8 @@ export const useCommentsReplyToThread = <TError = ErrorType<ErrorResponse>,
 }
 
 /**
- * Edit your own comment in an open thread; it shows as edited.
+ * Edit your own comment in an open thread; it shows as edited (people newly mentioned
+ * are emailed).
  * @summary Edit Comment
  */
 export const commentsEditComment = async (specId: string,
@@ -421,7 +540,8 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CommentsEditCommentMutationVariables = {specId: string;number: number;threadId: string;commentId: string;data: CommentBody}
 
     /**
- * Edit your own comment in an open thread; it shows as edited.
+ * Edit your own comment in an open thread; it shows as edited (people newly mentioned
+ * are emailed).
  * @summary Edit Comment
  */
 export const useCommentsEditComment = <TError = ErrorType<ErrorResponse>,

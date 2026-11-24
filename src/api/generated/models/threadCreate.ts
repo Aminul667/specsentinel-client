@@ -14,6 +14,8 @@ export interface ThreadCreate {
      * @maxLength 5000
      */
   body: string;
+  /** @maxItems 20 */
+  mentionIds?: string[];
   /** @pattern ^[a-z0-9]{1,32}$ */
   rowId: string;
   columnId?: string | null;

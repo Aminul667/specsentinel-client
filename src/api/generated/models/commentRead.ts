@@ -12,4 +12,5 @@ export interface CommentRead {
   body: string;
   createdAt: string;
   editedAt: string | null;
+  mentions?: PersonRead[];
 }
