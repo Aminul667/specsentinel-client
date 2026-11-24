@@ -2,7 +2,7 @@
 
 Which SpecSentinel API endpoints the frontend uses. Generated on 2026-11-24 by `pnpm api:coverage`; don't edit by hand.
 
-**64 of 65** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
+**72 of 73** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
 
 For each endpoint's inputs and outputs, see the backend's interactive docs (`/docs`).
 
@@ -96,6 +96,8 @@ For each endpoint's inputs and outputs, see the backend's interactive docs (`/do
 | `POST /v1/{place}/{place_id}/invitations` | Invite someone by email with a role (owners only). | ✅ Used | `features/sharing/components/ShareDialog.tsx` |
 | `PATCH /v1/{place}/{place_id}/members/{member_id}` | Change someone's role (owners only; the last owner stays an owner). | ✅ Used | `features/sharing/components/ShareDialog.tsx` |
 | `DELETE /v1/{place}/{place_id}/members/{member_id}` | Take someone's access away (owners), or leave (yourself). | ✅ Used | `features/sharing/components/ShareDialog.tsx` |
+| `GET /v1/invitations/mine` | Open invitations to your (verified) email address, newest first. | ✅ Used | `features/dashboard/components/InvitationsCard.test.tsx`<br>`features/dashboard/components/InvitationsCard.tsx` |
+| `POST /v1/invitations/{invitation_id}/accept` | Accept one of your invitations in the app, without its email link. | ✅ Used | `features/dashboard/components/InvitationsCard.test.tsx`<br>`features/dashboard/components/InvitationsCard.tsx` |
 | `DELETE /v1/invitations/{invitation_id}` | Cancel an invitation that hasn't been accepted (owners only). | ✅ Used | `features/sharing/components/ShareDialog.tsx` |
 | `GET /v1/invitations/token/{token}` | What an invitation link is for, and whether it can still be used. | ✅ Used | `features/sharing/components/InvitationView.test.tsx`<br>`features/sharing/components/InvitationView.tsx` |
 | `POST /v1/invitations/token/{token}/accept` | Accept an invitation as the signed-in user, whose verified email must be the invited one. | ✅ Used | `features/sharing/components/InvitationView.test.tsx`<br>`features/sharing/components/InvitationView.tsx` |
@@ -127,3 +129,14 @@ For each endpoint's inputs and outputs, see the backend's interactive docs (`/do
 | `PATCH /v1/specs/{spec_id}/versions/{number}/threads/{thread_id}/comments/{comment_id}` | Edit your own comment in an open thread; it shows as edited (people newly mentioned are emailed). | ✅ Used | `features/comments/useThreadActions.ts` |
 | `POST /v1/specs/{spec_id}/versions/{number}/threads/{thread_id}/resolve` | Mark a thread resolved (anyone who can comment). | ✅ Used | `features/comments/useThreadActions.ts` |
 | `POST /v1/specs/{spec_id}/versions/{number}/threads/{thread_id}/reopen` | Open a resolved thread again (anyone who can comment). | ✅ Used | `features/comments/useThreadActions.ts` |
+
+## notifications
+
+| Endpoint | What it does | Status | Used in |
+| --- | --- | --- | --- |
+| `GET /v1/notifications` | Your latest notifications (newest first), with how many are unread. | ✅ Used | `features/notifications/components/NotificationBell.test.tsx`<br>`features/notifications/components/NotificationBell.tsx` |
+| `GET /v1/notifications/unread-count` | How many of your notifications are unread (cheap to poll for the bell). | ✅ Used | `features/notifications/components/NotificationBell.test.tsx`<br>`features/notifications/components/NotificationBell.tsx` |
+| `POST /v1/notifications/{notification_id}/read` | Mark one of your notifications read (it then stays out of your digest). | ✅ Used | `features/notifications/components/NotificationBell.test.tsx`<br>`features/notifications/components/NotificationBell.tsx` |
+| `POST /v1/notifications/read-all` | Mark all your notifications read. | ✅ Used | `features/notifications/components/NotificationBell.test.tsx`<br>`features/notifications/components/NotificationBell.tsx` |
+| `GET /v1/notifications/settings` | How you get each kind of notification by email (they always show in the app). | ✅ Used | `features/settings/components/NotificationsSection.test.tsx`<br>`features/settings/components/NotificationsSection.tsx` |
+| `PUT /v1/notifications/settings` | Choose immediately, in a digest or never for each kind, and how often digests come. | ✅ Used | `features/settings/components/NotificationsSection.test.tsx`<br>`features/settings/components/NotificationsSection.tsx` |

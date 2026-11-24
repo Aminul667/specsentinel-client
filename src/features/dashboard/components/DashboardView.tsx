@@ -16,6 +16,7 @@ import { useMe } from "@/features/auth/hooks/useMe";
 import { CreateProjectDialog } from "@/features/projects/components/ProjectFormDialog";
 import { SpecRow } from "@/features/projects/components/StudyView";
 import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
+import { InvitationsCard } from "./InvitationsCard";
 import { WaitingReviewsCard } from "./WaitingReviewsCard";
 
 export function DashboardView() {
@@ -33,6 +34,7 @@ export function DashboardView() {
 
       {!user.emailVerified && <VerifyEmailReminder user={user} />}
 
+      <InvitationsCard />
       <WaitingReviewsCard />
 
       <div className="grid gap-6 lg:grid-cols-3">

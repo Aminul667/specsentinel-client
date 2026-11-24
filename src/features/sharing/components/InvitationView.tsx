@@ -6,7 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { useSharingAcceptInvitation, useSharingPreviewInvitation } from "@/api/generated/endpoints/sharing/sharing";
-import type { InvitationPreview, ShareScope } from "@/api/generated/models";
+import type { InvitationPreview } from "@/api/generated/models";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,10 +15,8 @@ import { useMe } from "@/features/auth/hooks/useMe";
 import { useRefreshProjectData } from "@/features/projects/hooks/useRefreshProjectData";
 import { MEMBER_ROLE_DESCRIPTIONS, MEMBER_ROLES } from "@/features/specs/labels";
 import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
-import { safeRedirectPath } from "@/lib/auth/redirect";
 import { formatDateTime } from "@/lib/format";
-
-const PLACE_PATH: Record<ShareScope, string> = { project: "/projects", study: "/studies", spec: "/specs" };
+import { acceptedPath } from "../paths";
 
 /** Why an invitation can't be used any more, by its status. */
 const CLOSED: Record<Exclude<InvitationPreview["status"], "pending">, (preview: InvitationPreview) => string> = {
@@ -132,7 +130,7 @@ export function InvitationView() {
               await refreshLists();
               toast.success(`You now have access to ${accepted.label}`);
               // A review invitation goes straight to the version to review
-              router.push(safeRedirectPath(accepted.path, `${PLACE_PATH[accepted.scope]}/${accepted.scopeId}`));
+              router.push(acceptedPath(accepted));
             } catch (error) {
               toast.error(getApiErrorMessage(error));
             }

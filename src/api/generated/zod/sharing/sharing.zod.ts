@@ -107,6 +107,36 @@ export const SharingRemoveMemberParams = zod.object({
 export const SharingRemoveMemberResponse = zod.void()
 
 /**
+ * Open invitations to your (verified) email address, newest first.
+ * @summary List My Invitations
+ */
+export const SharingListMyInvitationsResponseItem = zod.object({
+  "id": zod.uuid(),
+  "scope": zod.enum(['project', 'study', 'spec']).describe('What someone is invited to (or a member of): a whole project, one study, or one spec.'),
+  "label": zod.string(),
+  "role": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
+  "invitedBy": zod.union([zod.string(),zod.null()]),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "expiresAt": zod.iso.datetime({"offset":true})
+}).describe('An open invitation to your email address, to accept in the app.')
+export const SharingListMyInvitationsResponse = zod.array(SharingListMyInvitationsResponseItem)
+
+/**
+ * Accept one of your invitations in the app, without its email link.
+ * @summary Accept My Invitation
+ */
+export const SharingAcceptMyInvitationParams = zod.object({
+  "invitation_id": zod.uuid()
+})
+
+export const SharingAcceptMyInvitationResponse = zod.object({
+  "scope": zod.enum(['project', 'study', 'spec']).describe('What someone is invited to (or a member of): a whole project, one study, or one spec.'),
+  "scopeId": zod.uuid(),
+  "label": zod.string(),
+  "path": zod.union([zod.string(),zod.null()]).optional()
+})
+
+/**
  * Cancel an invitation that hasn't been accepted (owners only).
  * @summary Revoke Invitation
  */

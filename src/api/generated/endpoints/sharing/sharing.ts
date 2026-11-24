@@ -29,6 +29,7 @@ import type {
   InvitationCreate,
   InvitationPreview,
   InvitationRead,
+  MyInvitation,
   RoleUpdate,
   ShareInfo,
   SharePath
@@ -434,6 +435,194 @@ export const useSharingRemoveMember = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getSharingRemoveMemberMutationOptions(options), queryClient);
+    }
+    export const getSharingListMyInvitationsUrl = () => {
+
+
+
+
+  return `/v1/invitations/mine`
+}
+
+/**
+ * Open invitations to your (verified) email address, newest first.
+ * @summary List My Invitations
+ */
+export const sharingListMyInvitations = async ( options?: Parameters<typeof apiFetch>[1]): Promise<MyInvitation[]> => {
+
+  return apiFetch<MyInvitation[]>(getSharingListMyInvitationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSharingListMyInvitationsQueryKey = () => {
+    return [
+    `/v1/invitations/mine`
+    ] as const;
+    }
+
+
+export const getSharingListMyInvitationsQueryOptions = <TData = Awaited<ReturnType<typeof sharingListMyInvitations>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sharingListMyInvitations>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSharingListMyInvitationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sharingListMyInvitations>>> = ({ signal }) => sharingListMyInvitations({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sharingListMyInvitations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SharingListMyInvitationsQueryResult = NonNullable<Awaited<ReturnType<typeof sharingListMyInvitations>>>
+export type SharingListMyInvitationsQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * Open invitations to your (verified) email address, newest first.
+ * @summary List My Invitations
+ */
+export function useSharingListMyInvitations<TData = Awaited<ReturnType<typeof sharingListMyInvitations>>, TError = ErrorType<ErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sharingListMyInvitations>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sharingListMyInvitations>>,
+          TError,
+          Awaited<ReturnType<typeof sharingListMyInvitations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Open invitations to your (verified) email address, newest first.
+ * @summary List My Invitations
+ */
+export function useSharingListMyInvitations<TData = Awaited<ReturnType<typeof sharingListMyInvitations>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sharingListMyInvitations>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sharingListMyInvitations>>,
+          TError,
+          Awaited<ReturnType<typeof sharingListMyInvitations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Open invitations to your (verified) email address, newest first.
+ * @summary List My Invitations
+ */
+export function useSharingListMyInvitations<TData = Awaited<ReturnType<typeof sharingListMyInvitations>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sharingListMyInvitations>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Open invitations to your (verified) email address, newest first.
+ * @summary List My Invitations
+ */
+export function useSharingListMyInvitations<TData = Awaited<ReturnType<typeof sharingListMyInvitations>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sharingListMyInvitations>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSharingListMyInvitationsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSharingAcceptMyInvitationUrl = (invitationId: string,) => {
+
+
+
+
+  return `/v1/invitations/${invitationId}/accept`
+}
+
+/**
+ * Accept one of your invitations in the app, without its email link.
+ * @summary Accept My Invitation
+ */
+export const sharingAcceptMyInvitation = async (invitationId: string, options?: Parameters<typeof apiFetch>[1]): Promise<InvitationAccepted> => {
+
+  return apiFetch<InvitationAccepted>(getSharingAcceptMyInvitationUrl(invitationId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getSharingAcceptMyInvitationMutationKey = () => ['sharingAcceptMyInvitation'] as const;
+
+export const getSharingAcceptMyInvitationMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sharingAcceptMyInvitation>>, TError,SharingAcceptMyInvitationMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sharingAcceptMyInvitation>>, TError,SharingAcceptMyInvitationMutationVariables, TContext> => {
+
+const mutationKey = getSharingAcceptMyInvitationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sharingAcceptMyInvitation>>, SharingAcceptMyInvitationMutationVariables> = (props) => {
+          const {invitationId} = props ?? {};
+
+          return  sharingAcceptMyInvitation(invitationId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SharingAcceptMyInvitationMutationResult = NonNullable<Awaited<ReturnType<typeof sharingAcceptMyInvitation>>>
+
+    export type SharingAcceptMyInvitationMutationError = ErrorType<ErrorResponse>
+    export type SharingAcceptMyInvitationMutationVariables = {invitationId: string}
+
+    /**
+ * Accept one of your invitations in the app, without its email link.
+ * @summary Accept My Invitation
+ */
+export const useSharingAcceptMyInvitation = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sharingAcceptMyInvitation>>, TError,SharingAcceptMyInvitationMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof sharingAcceptMyInvitation>>,
+        TError,
+        SharingAcceptMyInvitationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSharingAcceptMyInvitationMutationOptions(options), queryClient);
     }
     export const getSharingRevokeInvitationUrl = (invitationId: string,) => {
 

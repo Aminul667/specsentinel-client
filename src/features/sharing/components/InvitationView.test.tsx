@@ -20,8 +20,7 @@ vi.mock("@/features/auth/hooks/useMe", () => ({ useMe: () => ({ isPending: false
 vi.mock("@/features/auth/hooks/useLogout", () => ({ useLogout: () => ({ isPending: false, mutate: vi.fn() }) }));
 vi.mock("@/features/projects/hooks/useRefreshProjectData", () => ({ useRefreshProjectData: () => vi.fn() }));
 
-const user = (email: string, emailVerified = true) =>
-  ({ id: "u1", email, name: "Ben", emailVerified }) as CurrentUser;
+const user = (email: string, emailVerified = true) => ({ id: "u1", email, name: "Ben", emailVerified }) as CurrentUser;
 
 describe("InvitationView", () => {
   beforeEach(() => {

@@ -3,18 +3,10 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import {
-  getAuthMeQueryKey,
-  useAuthChangePassword,
-  useAuthSetPassword,
-} from "@/api/generated/endpoints/auth/auth";
+import { getAuthMeQueryKey, useAuthChangePassword, useAuthSetPassword } from "@/api/generated/endpoints/auth/auth";
 import type { CurrentUser } from "@/api/generated/models";
 import { AppForm, AppPasswordField, AppSubmitButton } from "@/components/app-form";
-import {
-  changePasswordFormSchema,
-  NEW_PASSWORD_MIN_LENGTH,
-  setPasswordFormSchema,
-} from "../schema";
+import { changePasswordFormSchema, NEW_PASSWORD_MIN_LENGTH, setPasswordFormSchema } from "../schema";
 import { SettingsSection } from "./SettingsSection";
 
 /** Change the password, or add one if the account only signs in with Google. */
@@ -44,12 +36,7 @@ function ChangePassword() {
         }}
       >
         <AppPasswordField name="currentPassword" label="Current password" autoComplete="current-password" />
-        <AppPasswordField
-          name="newPassword"
-          label="New password"
-          autoComplete="new-password"
-          description={hint}
-        />
+        <AppPasswordField name="newPassword" label="New password" autoComplete="new-password" description={hint} />
         <AppPasswordField name="confirmPassword" label="Confirm new password" autoComplete="new-password" />
         <AppSubmitButton className="justify-self-start">Change password</AppSubmitButton>
       </AppForm>

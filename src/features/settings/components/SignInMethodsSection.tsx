@@ -89,9 +89,7 @@ function UnlinkGoogle({ canUnlink }: { canUnlink: boolean }) {
 
   if (!canUnlink) {
     return (
-      <p className="text-sm text-muted-foreground">
-        To unlink Google, add a password first, so you can still sign in.
-      </p>
+      <p className="text-sm text-muted-foreground">To unlink Google, add a password first, so you can still sign in.</p>
     );
   }
 
