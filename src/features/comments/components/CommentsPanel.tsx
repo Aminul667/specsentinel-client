@@ -21,6 +21,8 @@ type CommentsPanelProps = {
   /** The cell or row shown; null lists every thread. */
   target: CommentTarget | null;
   onTargetChange: (target: CommentTarget | null) => void;
+  /** A thread opened from a link to it (outlined). */
+  highlightedThreadId?: string | null;
 };
 
 const FILTERS: { value: ThreadFilter; label: string }[] = [
@@ -43,9 +45,10 @@ export function CommentsPanel({
   onOpenChange,
   target,
   onTargetChange,
+  highlightedThreadId,
 }: CommentsPanelProps) {
-  const actions = useThreadActions(specId, version.number);
   const canComment = version.permissions.includes("comment");
+  const actions = useThreadActions(specId, version.number, canComment);
 
   return (
     // Not modal: the table stays visible and usable beside it (pick another cell's marker,
@@ -70,6 +73,7 @@ export function CommentsPanel({
               target={target}
               actions={actions}
               canComment={canComment}
+              highlightedThreadId={highlightedThreadId}
               onBack={() => onTargetChange(null)}
             />
           ) : (
@@ -100,8 +104,9 @@ function TargetThreads({
   target,
   actions,
   canComment,
+  highlightedThreadId,
   onBack,
-}: ListProps & { target: CommentTarget; onBack: () => void }) {
+}: ListProps & { target: CommentTarget; highlightedThreadId?: string | null; onBack: () => void }) {
   // Open ones first, each group oldest first
   const ordered = [...threads.filter(isOpen), ...threads.filter((thread) => !isOpen(thread))];
   return (
@@ -111,14 +116,21 @@ function TargetThreads({
         All comments
       </Button>
       {ordered.map((thread) => (
-        <ThreadView key={thread.id} thread={thread} actions={actions} canComment={canComment} />
+        <ThreadView
+          key={thread.id}
+          thread={thread}
+          actions={actions}
+          canComment={canComment}
+          highlighted={thread.id === highlightedThreadId}
+        />
       ))}
       {canComment ? (
         <CommentForm
           label={ordered.length ? "New thread" : "Comment"}
           submitLabel="Comment"
           placeholder={target.columnId ? "About this cell…" : "About this whole row…"}
-          onSubmit={(body) => actions.start(target, body)}
+          people={actions.people}
+          onSubmit={(comment) => actions.start(target, comment)}
         />
       ) : (
         ordered.length === 0 && <p className="text-sm text-muted-foreground">No comments here.</p>

@@ -1,15 +1,16 @@
 "use client";
 
 import { CircleCheck, Pencil, RotateCcw } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import type { CommentRead, ThreadRead } from "@/api/generated/models";
+import type { CommentBody, CommentRead, PersonRead, ThreadRead } from "@/api/generated/models";
 import { Button } from "@/components/ui/button";
 import { useMe } from "@/features/auth/hooks/useMe";
 import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { splitMentions } from "../mentions";
 import { isOpen } from "../threads";
 import type { useThreadActions } from "../useThreadActions";
 import { CommentForm } from "./CommentForm";
@@ -20,12 +21,18 @@ type ThreadViewProps = {
   canComment: boolean;
   /** Above the comments, e.g. a link to the cell it's about. */
   heading?: React.ReactNode;
+  /** Opened from a link to it (e.g. a mention email): outlined and scrolled into view. */
+  highlighted?: boolean;
 };
 
 /** A thread: its comments in order, then reply and resolve (or reopen). */
-export function ThreadView({ thread, actions, canComment, heading }: ThreadViewProps) {
+export function ThreadView({ thread, actions, canComment, heading, highlighted }: ThreadViewProps) {
   const [replying, setReplying] = useState(false);
   const open = isOpen(thread);
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (highlighted) ref.current?.scrollIntoView({ block: "nearest" });
+  }, [highlighted]);
 
   const settle = async (resolved: boolean) => {
     try {
@@ -37,7 +44,10 @@ export function ThreadView({ thread, actions, canComment, heading }: ThreadViewP
   };
 
   return (
-    <article className={cn("grid gap-3 rounded-lg border p-3", !open && "bg-muted/50")}>
+    <article
+      ref={ref}
+      className={cn("grid gap-3 rounded-lg border p-3", !open && "bg-muted/50", highlighted && "ring-2 ring-primary")}
+    >
       {(heading || !open) && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           {heading}
@@ -55,7 +65,8 @@ export function ThreadView({ thread, actions, canComment, heading }: ThreadViewP
             <CommentItem
               comment={comment}
               canEdit={canComment && open}
-              onEdit={(body) => actions.edit(thread.id, comment.id, body)}
+              people={actions.people}
+              onEdit={(edited) => actions.edit(thread.id, comment.id, edited)}
             />
           </li>
         ))}
@@ -66,8 +77,9 @@ export function ThreadView({ thread, actions, canComment, heading }: ThreadViewP
             <CommentForm
               label="Reply"
               submitLabel="Reply"
-              onSubmit={async (body) => {
-                await actions.reply(thread.id, body);
+              people={actions.people}
+              onSubmit={async (reply) => {
+                await actions.reply(thread.id, reply);
                 setReplying(false);
               }}
               onCancel={() => setReplying(false)}
@@ -99,10 +111,15 @@ export function ThreadView({ thread, actions, canComment, heading }: ThreadViewP
   );
 }
 
-type CommentItemProps = { comment: CommentRead; canEdit: boolean; onEdit: (body: string) => Promise<unknown> };
+type CommentItemProps = {
+  comment: CommentRead;
+  canEdit: boolean;
+  people: PersonRead[];
+  onEdit: (comment: CommentBody) => Promise<unknown>;
+};
 
 /** One comment: who, when (and whether it was edited), the text; its author can edit it. */
-function CommentItem({ comment, canEdit, onEdit }: CommentItemProps) {
+function CommentItem({ comment, canEdit, people, onEdit }: CommentItemProps) {
   const me = useMe().data;
   const [editing, setEditing] = useState(false);
   const mine = Boolean(me && comment.author?.userId === me.id);
@@ -112,9 +129,11 @@ function CommentItem({ comment, canEdit, onEdit }: CommentItemProps) {
       <CommentForm
         label="Edit your comment"
         submitLabel="Save"
+        people={people}
         defaultBody={comment.body}
-        onSubmit={async (body) => {
-          await onEdit(body);
+        defaultMentions={comment.mentions}
+        onSubmit={async (edited) => {
+          await onEdit(edited);
           setEditing(false);
         }}
         onCancel={() => setEditing(false)}
@@ -143,7 +162,17 @@ function CommentItem({ comment, canEdit, onEdit }: CommentItemProps) {
           </Button>
         )}
       </div>
-      <p className="text-sm whitespace-pre-line text-pretty">{comment.body}</p>
+      <p className="text-sm whitespace-pre-line text-pretty">
+        {splitMentions(comment.body, comment.mentions ?? []).map((part, index) =>
+          part.mention ? (
+            <span key={index} className="font-medium text-primary" title={part.mention.email}>
+              {part.text}
+            </span>
+          ) : (
+            part.text
+          ),
+        )}
+      </p>
     </div>
   );
 }

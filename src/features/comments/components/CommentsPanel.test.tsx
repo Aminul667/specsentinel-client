@@ -6,12 +6,17 @@ import type { SpecColumn, SpecVersionRead, ThreadRead } from "@/api/generated/mo
 import { CommentMarker } from "./CommentMarker";
 import { CommentsPanel } from "./CommentsPanel";
 
+const BEN_ID = "6f1c2b9e-3a1d-4c8e-9b7a-2d5e8f0a1b3c";
 const actions = {
   start: vi.fn(),
   reply: vi.fn(),
   edit: vi.fn(),
   setResolved: vi.fn(),
   settling: false,
+  people: [
+    { userId: "rev", name: "Rev", email: "rev@example.com" },
+    { userId: BEN_ID, name: "Ben Lee", email: "ben@example.com" },
+  ],
 };
 vi.mock("../useThreadActions", () => ({ useThreadActions: () => actions }));
 vi.mock("@/features/auth/hooks/useMe", () => ({ useMe: () => ({ data: { id: "rev" } }) }));
@@ -100,7 +105,7 @@ describe("CommentsPanel", () => {
     expect(within(panel).getByRole("button", { name: "Edit your comment" })).toBeInTheDocument();
     await userEvent.type(within(panel).getByLabelText("New thread"), "Units?");
     await userEvent.click(within(panel).getByRole("button", { name: "Comment" }));
-    expect(actions.start).toHaveBeenCalledWith({ rowId: "r1", columnId: "der" }, "Units?");
+    expect(actions.start).toHaveBeenCalledWith({ rowId: "r1", columnId: "der" }, { body: "Units?", mentionIds: [] });
   });
 
   it("is read-only for viewers", () => {
@@ -173,5 +178,61 @@ describe("CommentsPanel beside the table", () => {
     expect(document.querySelector('[data-slot="sheet-overlay"]')).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "A cell" }));
     expect(onOpenChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("@mentions", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("picks people from the list and sends who's still mentioned", async () => {
+    render(
+      <CommentsPanel
+        specId="s1"
+        version={version(["view", "comment"])}
+        threads={[]}
+        open
+        onOpenChange={vi.fn()}
+        target={{ rowId: "r1", columnId: "der" }}
+        onTargetChange={vi.fn()}
+      />,
+    );
+    const field = screen.getByRole("combobox", { name: "Comment" });
+    await userEvent.type(field, "Ask @le");
+    expect(screen.getByRole("listbox", { name: "People to mention" })).toBeInTheDocument();
+    await userEvent.keyboard("{Enter}");
+    expect(field).toHaveValue("Ask @Ben Lee ");
+    await userEvent.type(field, "about units");
+    await userEvent.click(screen.getByRole("button", { name: "Comment" }));
+    expect(actions.start).toHaveBeenCalledWith(
+      { rowId: "r1", columnId: "der" },
+      { body: "Ask @Ben Lee about units", mentionIds: [BEN_ID] },
+    );
+  });
+
+  it("shows mentions in a comment", () => {
+    const mentioning = thread("m", {
+      comments: [
+        {
+          id: "m-1",
+          author: person("ann", "Ann"),
+          body: "@Rev please check",
+          createdAt: "2026-11-23T10:00:00Z",
+          editedAt: null,
+          mentions: [person("rev", "Rev")],
+        },
+      ],
+    });
+    render(
+      <CommentsPanel
+        specId="s1"
+        version={version(["view"])}
+        threads={[mentioning]}
+        open
+        onOpenChange={vi.fn()}
+        target={{ rowId: "r1", columnId: "der" }}
+        onTargetChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("@Rev")).toHaveAttribute("title", "rev@example.com");
   });
 });
