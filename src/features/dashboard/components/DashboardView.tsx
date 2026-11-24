@@ -16,6 +16,7 @@ import { useMe } from "@/features/auth/hooks/useMe";
 import { CreateProjectDialog } from "@/features/projects/components/ProjectFormDialog";
 import { SpecRow } from "@/features/projects/components/StudyView";
 import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
+import { WaitingReviewsCard } from "./WaitingReviewsCard";
 
 export function DashboardView() {
   const { data: user } = useMe();
@@ -31,6 +32,8 @@ export function DashboardView() {
       </div>
 
       {!user.emailVerified && <VerifyEmailReminder user={user} />}
+
+      <WaitingReviewsCard />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <RecentSpecsCard />
@@ -167,8 +170,7 @@ function VerifyEmailReminder({ user }: { user: CurrentUser }) {
   const resend = useAuthResendVerification({
     mutation: {
       onSuccess: () => toast.success("Verification email sent", { description: `Check ${user.email}.` }),
-      onError: (error) =>
-        toast.error("Couldn't send the email", { description: getApiErrorMessage(error) }),
+      onError: (error) => toast.error("Couldn't send the email", { description: getApiErrorMessage(error) }),
     },
   });
 
@@ -179,8 +181,8 @@ function VerifyEmailReminder({ user }: { user: CurrentUser }) {
     >
       <MailWarning className="size-5 shrink-0" aria-hidden />
       <p className="flex-1">
-        Please verify your email address. We sent a link to <strong>{user.email}</strong>; you&apos;ll
-        need a verified email to accept invitations.
+        Please verify your email address. We sent a link to <strong>{user.email}</strong>; you&apos;ll need a verified
+        email to accept invitations.
       </p>
       <Button
         variant="outline"
