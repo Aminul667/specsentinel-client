@@ -459,7 +459,7 @@ export const useNotificationsMarkAllNotificationsRead = <TError = ErrorType<Erro
 }
 
 /**
- * How you get each kind of notification by email (they always show in the app).
+ * How you get mention emails (everything else is emailed straight away).
  * @summary Get Notification Settings
  */
 export const notificationsGetNotificationSettings = async ( options?: Parameters<typeof apiFetch>[1]): Promise<NotificationSettingsRead> => {
@@ -507,7 +507,7 @@ export type NotificationsGetNotificationSettingsQueryError = ErrorType<ErrorResp
 
 
 /**
- * How you get each kind of notification by email (they always show in the app).
+ * How you get mention emails (everything else is emailed straight away).
  * @summary Get Notification Settings
  */
 export function useNotificationsGetNotificationSettings<TData = Awaited<ReturnType<typeof notificationsGetNotificationSettings>>, TError = ErrorType<ErrorResponse>>(
@@ -521,7 +521,7 @@ export function useNotificationsGetNotificationSettings<TData = Awaited<ReturnTy
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * How you get each kind of notification by email (they always show in the app).
+ * How you get mention emails (everything else is emailed straight away).
  * @summary Get Notification Settings
  */
 export function useNotificationsGetNotificationSettings<TData = Awaited<ReturnType<typeof notificationsGetNotificationSettings>>, TError = ErrorType<ErrorResponse>>(
@@ -535,7 +535,7 @@ export function useNotificationsGetNotificationSettings<TData = Awaited<ReturnTy
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * How you get each kind of notification by email (they always show in the app).
+ * How you get mention emails (everything else is emailed straight away).
  * @summary Get Notification Settings
  */
 export function useNotificationsGetNotificationSettings<TData = Awaited<ReturnType<typeof notificationsGetNotificationSettings>>, TError = ErrorType<ErrorResponse>>(
@@ -543,7 +543,7 @@ export function useNotificationsGetNotificationSettings<TData = Awaited<ReturnTy
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * How you get each kind of notification by email (they always show in the app).
+ * How you get mention emails (everything else is emailed straight away).
  * @summary Get Notification Settings
  */
 export function useNotificationsGetNotificationSettings<TData = Awaited<ReturnType<typeof notificationsGetNotificationSettings>>, TError = ErrorType<ErrorResponse>>(
@@ -572,7 +572,7 @@ export const getNotificationsUpdateNotificationSettingsUrl = () => {
 }
 
 /**
- * Choose immediately, in a digest or never for each kind, and how often digests come.
+ * Choose mention emails immediately, in a digest or never, and how often digests come.
  * @summary Update Notification Settings
  */
 export const notificationsUpdateNotificationSettings = async (notificationSettingsUpdate: NotificationSettingsUpdate, options?: Parameters<typeof apiFetch>[1]): Promise<NotificationSettingsRead> => {
@@ -625,7 +625,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type NotificationsUpdateNotificationSettingsMutationVariables = {data: NotificationSettingsUpdate}
 
     /**
- * Choose immediately, in a digest or never for each kind, and how often digests come.
+ * Choose mention emails immediately, in a digest or never, and how often digests come.
  * @summary Update Notification Settings
  */
 export const useNotificationsUpdateNotificationSettings = <TError = ErrorType<ErrorResponse>,

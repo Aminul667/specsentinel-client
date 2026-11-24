@@ -8,13 +8,10 @@ import type { Delivery } from './delivery';
 import type { NotificationSettingsReadDigestHours } from './notificationSettingsReadDigestHours';
 
 /**
- * How you get each kind by email; everything also shows in the app.
- *
- * Invitations aren't listed: their email carries the link to accept, so it's always sent.
+ * How you get mention emails. Everything else is emailed straight away, and everything
+ * also shows in the app.
  */
 export interface NotificationSettingsRead {
   mention: Delivery;
-  reviewRequested: Delivery;
-  reviewDecided: Delivery;
   digestHours: NotificationSettingsReadDigestHours;
 }

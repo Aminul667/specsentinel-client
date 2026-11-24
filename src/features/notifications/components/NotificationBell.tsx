@@ -146,7 +146,7 @@ function NotificationList({ onClose }: { onClose: () => void }) {
         <Button asChild variant="ghost" size="sm" className="w-full justify-start" onClick={onClose}>
           <Link href="/settings#notifications">
             <Settings aria-hidden />
-            Email settings
+            Mention emails
           </Link>
         </Button>
       </div>

@@ -50,31 +50,25 @@ export const NotificationsMarkNotificationReadResponse = zod.void()
 export const NotificationsMarkAllNotificationsReadResponse = zod.void()
 
 /**
- * How you get each kind of notification by email (they always show in the app).
+ * How you get mention emails (everything else is emailed straight away).
  * @summary Get Notification Settings
  */
 export const NotificationsGetNotificationSettingsResponse = zod.object({
   "mention": zod.enum(['immediately', 'digest', 'never']).describe('How someone gets a kind of notification by email (it\'s always in the app).'),
-  "reviewRequested": zod.enum(['immediately', 'digest', 'never']).describe('How someone gets a kind of notification by email (it\'s always in the app).'),
-  "reviewDecided": zod.enum(['immediately', 'digest', 'never']).describe('How someone gets a kind of notification by email (it\'s always in the app).'),
   "digestHours": zod.union([zod.literal(1),zod.literal(4),zod.literal(24)])
-}).describe('How you get each kind by email; everything also shows in the app.\n\nInvitations aren\'t listed: their email carries the link to accept, so it\'s always sent.')
+}).describe('How you get mention emails. Everything else is emailed straight away, and everything\nalso shows in the app.')
 
 /**
- * Choose immediately, in a digest or never for each kind, and how often digests come.
+ * Choose mention emails immediately, in a digest or never, and how often digests come.
  * @summary Update Notification Settings
  */
 export const NotificationsUpdateNotificationSettingsBody = zod.object({
   "mention": zod.enum(['immediately', 'digest', 'never']).describe('How someone gets a kind of notification by email (it\'s always in the app).'),
-  "reviewRequested": zod.enum(['immediately', 'digest', 'never']).describe('How someone gets a kind of notification by email (it\'s always in the app).'),
-  "reviewDecided": zod.enum(['immediately', 'digest', 'never']).describe('How someone gets a kind of notification by email (it\'s always in the app).'),
   "digestHours": zod.union([zod.literal(1),zod.literal(4),zod.literal(24)])
 })
 
 export const NotificationsUpdateNotificationSettingsResponse = zod.object({
   "mention": zod.enum(['immediately', 'digest', 'never']).describe('How someone gets a kind of notification by email (it\'s always in the app).'),
-  "reviewRequested": zod.enum(['immediately', 'digest', 'never']).describe('How someone gets a kind of notification by email (it\'s always in the app).'),
-  "reviewDecided": zod.enum(['immediately', 'digest', 'never']).describe('How someone gets a kind of notification by email (it\'s always in the app).'),
   "digestHours": zod.union([zod.literal(1),zod.literal(4),zod.literal(24)])
-}).describe('How you get each kind by email; everything also shows in the app.\n\nInvitations aren\'t listed: their email carries the link to accept, so it\'s always sent.')
+}).describe('How you get mention emails. Everything else is emailed straight away, and everything\nalso shows in the app.')
 

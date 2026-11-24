@@ -12,22 +12,23 @@ vi.mock("@/api/generated/endpoints/notifications/notifications", () => ({
   useNotificationsGetNotificationSettings: () => ({
     isPending: false,
     isError: false,
-    data: { mention: "digest", reviewRequested: "immediately", reviewDecided: "immediately", digestHours: 24 },
+    data: { mention: "digest", digestHours: 24 },
   }),
   useNotificationsUpdateNotificationSettings: () => ({ mutateAsync }),
 }));
 
 describe("NotificationsSection", () => {
-  it("shows the current choices and saves new ones", async () => {
+  it("chooses how mentions are emailed, and how often the digest comes", async () => {
     render(<NotificationsSection />);
-    expect(screen.getByRole("radio", { name: "In a digest: Someone @mentions me" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: /In a digest/ })).toBeChecked();
     expect(screen.getByRole("radio", { name: /Once a day/ })).toBeChecked();
 
-    await userEvent.click(screen.getByRole("radio", { name: "Never: I'm asked to review a version" }));
     await userEvent.click(screen.getByRole("radio", { name: /Every 4 hours/ }));
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(mutateAsync).toHaveBeenCalledWith({
-      data: { mention: "digest", reviewRequested: "never", reviewDecided: "immediately", digestHours: 4 },
-    });
+    expect(mutateAsync).toHaveBeenLastCalledWith({ data: { mention: "digest", digestHours: 4 } });
+
+    // The interval only matters for the digest
+    await userEvent.click(screen.getByRole("radio", { name: /Immediately/ }));
+    expect(screen.queryByRole("radio", { name: /Every hour/ })).not.toBeInTheDocument();
   });
 });

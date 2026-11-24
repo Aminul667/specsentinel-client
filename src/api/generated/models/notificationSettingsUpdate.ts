@@ -9,7 +9,5 @@ import type { NotificationSettingsUpdateDigestHours } from './notificationSettin
 
 export interface NotificationSettingsUpdate {
   mention: Delivery;
-  reviewRequested: Delivery;
-  reviewDecided: Delivery;
   digestHours: NotificationSettingsUpdateDigestHours;
 }
