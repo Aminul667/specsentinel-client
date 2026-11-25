@@ -143,41 +143,44 @@ function CommentItem({ comment, canEdit, people, onEdit }: CommentItemProps) {
   }
   const author = comment.author ?? { name: "Deleted account" };
   return (
-    <div className="grid grid-cols-[auto_1fr] gap-x-2.5 gap-y-1">
+    <div className="flex gap-2.5">
       <UserAvatar user={author} className="mt-0.5" />
-      <div className="flex min-w-0 items-baseline justify-between gap-2">
-        <p className="min-w-0 text-sm">
-          <span className="font-medium" title={comment.author?.email}>
-            {author.name}
-          </span>{" "}
-          <span className="text-xs text-muted-foreground tabular-nums">
-            {formatDateTime(comment.createdAt)}
-            {comment.editedAt && <span title={`Edited ${formatDateTime(comment.editedAt)}`}> · edited</span>}
-          </span>
-        </p>
-        {mine && canEdit && (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Edit your comment"
-            title="Edit"
-            onClick={() => setEditing(true)}
-          >
-            <Pencil aria-hidden />
-          </Button>
-        )}
-      </div>
-      <p className="col-start-2 text-sm whitespace-pre-line text-pretty">
-        {splitMentions(comment.body, comment.mentions ?? []).map((part, index) =>
-          part.mention ? (
-            <span key={index} className="font-medium text-primary" title={part.mention.email}>
-              {part.text}
+      <div className="grid min-w-0 flex-1 gap-1.5">
+        <div className="flex items-start justify-between gap-2">
+          {/* Who, then when on the line below */}
+          <p className="grid min-w-0">
+            <span className="truncate text-sm font-medium" title={comment.author?.email}>
+              {author.name}
             </span>
-          ) : (
-            part.text
-          ),
-        )}
-      </p>
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {formatDateTime(comment.createdAt)}
+              {comment.editedAt && <span title={`Edited ${formatDateTime(comment.editedAt)}`}> · edited</span>}
+            </span>
+          </p>
+          {mine && canEdit && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Edit your comment"
+              title="Edit"
+              onClick={() => setEditing(true)}
+            >
+              <Pencil aria-hidden />
+            </Button>
+          )}
+        </div>
+        <p className="text-sm whitespace-pre-line text-pretty">
+          {splitMentions(comment.body, comment.mentions ?? []).map((part, index) =>
+            part.mention ? (
+              <span key={index} className="font-medium text-primary" title={part.mention.email}>
+                {part.text}
+              </span>
+            ) : (
+              part.text
+            ),
+          )}
+        </p>
+      </div>
     </div>
   );
 }
