@@ -32,7 +32,9 @@ const FILTERS: { value: ThreadFilter; label: string }[] = [
 ];
 
 // The panel's width, and the room a page leaves for it on wide screens (keep the two equal)
-const PANEL_WIDTH = "sm:max-w-lg xl:max-w-xl"; // 32rem, 36rem on wide screens
+// 32rem, 36rem on wide screens. Same `data-[side=right]` prefix as the Sheet's own width classes,
+// or theirs (more specific) win
+const PANEL_WIDTH = "data-[side=right]:w-full data-[side=right]:sm:max-w-lg data-[side=right]:xl:max-w-xl";
 /** For a page's main column while the panel is open: on wide screens, it ends where the panel starts. */
 export const ROOM_FOR_PANEL = "lg:mr-[32rem] xl:mr-[36rem]";
 
@@ -56,7 +58,7 @@ export function CommentsPanel({
     <Sheet modal={false} open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className={cn("w-full gap-0", PANEL_WIDTH)}
+        className={cn("gap-0", PANEL_WIDTH)}
         onInteractOutside={(event) => event.preventDefault()}
       >
         <SheetHeader className="border-b">

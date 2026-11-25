@@ -176,6 +176,11 @@ describe("CommentsPanel beside the table", () => {
       </>,
     );
     expect(document.querySelector('[data-slot="sheet-overlay"]')).toBeNull();
+    // Wider than the Sheet's own default (its width classes are replaced, not just added to)
+    const panel = screen.getByRole("dialog");
+    expect(panel).toHaveClass("data-[side=right]:sm:max-w-lg", "data-[side=right]:w-full");
+    expect(panel).not.toHaveClass("data-[side=right]:sm:max-w-sm");
+    expect(panel).not.toHaveClass("data-[side=right]:w-3/4");
     await userEvent.click(screen.getByRole("button", { name: "A cell" }));
     expect(onOpenChange).not.toHaveBeenCalled();
   });
