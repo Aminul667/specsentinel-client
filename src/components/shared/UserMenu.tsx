@@ -4,6 +4,7 @@ import { LayoutDashboard, LogOut, Settings } from "lucide-react";
 import Link from "next/link";
 
 import type { CurrentUser } from "@/api/generated/models";
+import { UserAvatar } from "@/components/shared/UserAvatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -15,23 +16,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useLogout } from "@/features/auth/hooks/useLogout";
 import { DEFAULT_AFTER_AUTH_PATH } from "@/lib/auth/redirect";
-
-export function initialsOf(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  const letters = parts.length > 1 ? [parts[0], parts[parts.length - 1]] : parts.slice(0, 1);
-  return letters.map((part) => part?.[0]?.toUpperCase() ?? "").join("") || "?";
-}
-
-export function UserAvatar({ user }: { user: Pick<CurrentUser, "name"> }) {
-  return (
-    <span
-      aria-hidden
-      className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground"
-    >
-      {initialsOf(user.name)}
-    </span>
-  );
-}
 
 /** Signed-in user's menu in the navbar. */
 export function UserMenu({ user }: { user: CurrentUser }) {

@@ -13,6 +13,7 @@ export interface MemberRead {
   userId: string;
   name: string;
   email: string;
+  imageUrl?: string | null;
   role: MemberRole;
   addedAt: string;
 }

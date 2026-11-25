@@ -4,6 +4,7 @@ import { useId, useRef, useState } from "react";
 import { useController, useFormContext } from "react-hook-form";
 
 import type { PersonRead } from "@/api/generated/models";
+import { UserAvatar } from "@/components/shared/UserAvatar";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
@@ -141,10 +142,16 @@ export function MentionTextareaField({
                   pick(person);
                 }}
                 onMouseEnter={() => setActive(index)}
-                className={cn("grid cursor-pointer rounded-sm px-2 py-1.5 text-sm", index === active && "bg-accent")}
+                className={cn(
+                  "flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm",
+                  index === active && "bg-accent",
+                )}
               >
-                <span className="font-medium">{person.name}</span>
-                <span className="text-xs text-muted-foreground">{person.email}</span>
+                <UserAvatar user={person} size="sm" />
+                <span className="grid min-w-0">
+                  <span className="truncate font-medium">{person.name}</span>
+                  <span className="truncate text-xs text-muted-foreground">{person.email}</span>
+                </span>
               </li>
             ))}
           </ul>

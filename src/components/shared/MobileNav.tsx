@@ -19,7 +19,7 @@ import { DEFAULT_AFTER_AUTH_PATH } from "@/lib/auth/redirect";
 import { Logo } from "./Logo";
 import { PUBLIC_NAV_LINKS, SIGN_IN_PATH, SIGN_UP_PATH } from "./navigation";
 import { ThemeToggle } from "./ThemeToggle";
-import { UserAvatar } from "./UserMenu";
+import { UserAvatar } from "./UserAvatar";
 
 /** The navbar's menu on small screens: links and account actions in a side panel. */
 export function MobileNav() {

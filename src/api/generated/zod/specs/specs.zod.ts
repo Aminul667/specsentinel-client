@@ -377,21 +377,24 @@ export const SpecsCreateVersionResponse = zod.object({
   "submittedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "submittedAt": zod.iso.datetime({"offset":true}),
   "changeNote": zod.union([zod.string(),zod.null()]),
   "reviewers": zod.array(zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 })),
   "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
   "comment": zod.union([zod.string(),zod.null()])
@@ -506,21 +509,24 @@ export const SpecsStartNextVersionResponse = zod.object({
   "submittedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "submittedAt": zod.iso.datetime({"offset":true}),
   "changeNote": zod.union([zod.string(),zod.null()]),
   "reviewers": zod.array(zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 })),
   "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
   "comment": zod.union([zod.string(),zod.null()])
@@ -653,21 +659,24 @@ export const SpecsGetVersionResponse = zod.object({
   "submittedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "submittedAt": zod.iso.datetime({"offset":true}),
   "changeNote": zod.union([zod.string(),zod.null()]),
   "reviewers": zod.array(zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 })),
   "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
   "comment": zod.union([zod.string(),zod.null()])
@@ -809,21 +818,24 @@ export const SpecsUpdateOutputResponse = zod.object({
   "submittedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "submittedAt": zod.iso.datetime({"offset":true}),
   "changeNote": zod.union([zod.string(),zod.null()]),
   "reviewers": zod.array(zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 })),
   "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
   "comment": zod.union([zod.string(),zod.null()])
@@ -961,21 +973,24 @@ export const SpecsUpdateSourcesResponse = zod.object({
   "submittedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "submittedAt": zod.iso.datetime({"offset":true}),
   "changeNote": zod.union([zod.string(),zod.null()]),
   "reviewers": zod.array(zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 })),
   "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
   "comment": zod.union([zod.string(),zod.null()])
@@ -1122,21 +1137,24 @@ export const SpecsUpdateColumnsResponse = zod.object({
   "submittedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "submittedAt": zod.iso.datetime({"offset":true}),
   "changeNote": zod.union([zod.string(),zod.null()]),
   "reviewers": zod.array(zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 })),
   "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
   "comment": zod.union([zod.string(),zod.null()])
@@ -1268,21 +1286,24 @@ export const SpecsAddRowResponse = zod.object({
   "submittedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "submittedAt": zod.iso.datetime({"offset":true}),
   "changeNote": zod.union([zod.string(),zod.null()]),
   "reviewers": zod.array(zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 })),
   "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
   "comment": zod.union([zod.string(),zod.null()])
@@ -1420,21 +1441,24 @@ export const SpecsUpdateRowsResponse = zod.object({
   "submittedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "submittedAt": zod.iso.datetime({"offset":true}),
   "changeNote": zod.union([zod.string(),zod.null()]),
   "reviewers": zod.array(zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 })),
   "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
   "comment": zod.union([zod.string(),zod.null()])
@@ -1591,21 +1615,24 @@ export const SpecsDeleteRowResponse = zod.object({
   "submittedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "submittedAt": zod.iso.datetime({"offset":true}),
   "changeNote": zod.union([zod.string(),zod.null()]),
   "reviewers": zod.array(zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 })),
   "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
   "comment": zod.union([zod.string(),zod.null()])
@@ -1734,21 +1761,24 @@ export const SpecsMoveRowResponse = zod.object({
   "submittedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "submittedAt": zod.iso.datetime({"offset":true}),
   "changeNote": zod.union([zod.string(),zod.null()]),
   "reviewers": zod.array(zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 })),
   "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
   "comment": zod.union([zod.string(),zod.null()])
@@ -1878,21 +1908,24 @@ export const SpecsUpdateTextsResponse = zod.object({
   "submittedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "submittedAt": zod.iso.datetime({"offset":true}),
   "changeNote": zod.union([zod.string(),zod.null()]),
   "reviewers": zod.array(zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 })),
   "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
   "comment": zod.union([zod.string(),zod.null()])

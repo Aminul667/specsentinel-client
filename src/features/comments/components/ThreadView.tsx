@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import type { CommentBody, CommentRead, PersonRead, ThreadRead } from "@/api/generated/models";
+import { UserAvatar } from "@/components/shared/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { useMe } from "@/features/auth/hooks/useMe";
 import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
@@ -140,11 +141,15 @@ function CommentItem({ comment, canEdit, people, onEdit }: CommentItemProps) {
       />
     );
   }
+  const author = comment.author ?? { name: "Deleted account" };
   return (
-    <div className="grid gap-1">
-      <div className="flex items-baseline justify-between gap-2">
-        <p className="text-sm">
-          <span className="font-medium">{comment.author?.name ?? "Deleted account"}</span>{" "}
+    <div className="grid grid-cols-[auto_1fr] gap-x-2.5 gap-y-1">
+      <UserAvatar user={author} className="mt-0.5" />
+      <div className="flex min-w-0 items-baseline justify-between gap-2">
+        <p className="min-w-0 text-sm">
+          <span className="font-medium" title={comment.author?.email}>
+            {author.name}
+          </span>{" "}
           <span className="text-xs text-muted-foreground tabular-nums">
             {formatDateTime(comment.createdAt)}
             {comment.editedAt && <span title={`Edited ${formatDateTime(comment.editedAt)}`}> · edited</span>}
@@ -162,7 +167,7 @@ function CommentItem({ comment, canEdit, people, onEdit }: CommentItemProps) {
           </Button>
         )}
       </div>
-      <p className="text-sm whitespace-pre-line text-pretty">
+      <p className="col-start-2 text-sm whitespace-pre-line text-pretty">
         {splitMentions(comment.body, comment.mentions ?? []).map((part, index) =>
           part.mention ? (
             <span key={index} className="font-medium text-primary" title={part.mention.email}>

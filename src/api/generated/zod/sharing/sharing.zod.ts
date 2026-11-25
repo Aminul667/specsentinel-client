@@ -21,6 +21,7 @@ export const SharingListMembersResponse = zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
   "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional(),
   "role": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "addedAt": zod.iso.datetime({"offset":true})
 }).describe('Someone given access to this project, study or specification itself.')),
@@ -79,6 +80,7 @@ export const SharingChangeRoleResponse = zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
   "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional(),
   "role": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "addedAt": zod.iso.datetime({"offset":true})
 }).describe('Someone given access to this project, study or specification itself.')),

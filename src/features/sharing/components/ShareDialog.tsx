@@ -26,7 +26,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { UserAvatar } from "@/components/shared/UserMenu";
+import { UserAvatar } from "@/components/shared/UserAvatar";
 import { useMe } from "@/features/auth/hooks/useMe";
 import { useRefreshProjectData } from "@/features/projects/hooks/useRefreshProjectData";
 import { MEMBER_ROLE_DESCRIPTIONS, MEMBER_ROLES } from "@/features/specs/labels";

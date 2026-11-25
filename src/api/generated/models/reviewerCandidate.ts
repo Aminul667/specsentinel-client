@@ -10,5 +10,6 @@ export interface ReviewerCandidate {
   userId: string;
   name: string;
   email: string;
+  imageUrl?: string | null;
   role: MemberRole;
 }

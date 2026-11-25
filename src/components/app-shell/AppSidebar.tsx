@@ -7,7 +7,7 @@ import { Suspense } from "react";
 
 import type { CurrentUser } from "@/api/generated/models";
 import { Logo } from "@/components/shared/Logo";
-import { UserAvatar } from "@/components/shared/UserMenu";
+import { UserAvatar } from "@/components/shared/UserAvatar";
 import {
   DropdownMenu,
   DropdownMenuContent,

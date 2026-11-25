@@ -18,7 +18,8 @@ export const CommentsListMentionablePeopleParams = zod.object({
 export const CommentsListMentionablePeopleResponseItem = zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 })
 export const CommentsListMentionablePeopleResponse = zod.array(CommentsListMentionablePeopleResponseItem)
 
@@ -43,14 +44,16 @@ export const CommentsListThreadsResponseItem = zod.object({
   "resolvedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "comments": zod.array(zod.object({
   "id": zod.uuid(),
   "author": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "body": zod.string(),
   "createdAt": zod.iso.datetime({"offset":true}),
@@ -58,7 +61,8 @@ export const CommentsListThreadsResponseItem = zod.object({
   "mentions": zod.array(zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 })).optional()
 }))
 })
@@ -102,14 +106,16 @@ export const CommentsStartThreadResponse = zod.object({
   "resolvedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "comments": zod.array(zod.object({
   "id": zod.uuid(),
   "author": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "body": zod.string(),
   "createdAt": zod.iso.datetime({"offset":true}),
@@ -117,7 +123,8 @@ export const CommentsStartThreadResponse = zod.object({
   "mentions": zod.array(zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 })).optional()
 }))
 })
@@ -155,14 +162,16 @@ export const CommentsReplyToThreadResponse = zod.object({
   "resolvedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "comments": zod.array(zod.object({
   "id": zod.uuid(),
   "author": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "body": zod.string(),
   "createdAt": zod.iso.datetime({"offset":true}),
@@ -170,7 +179,8 @@ export const CommentsReplyToThreadResponse = zod.object({
   "mentions": zod.array(zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 })).optional()
 }))
 })
@@ -210,14 +220,16 @@ export const CommentsEditCommentResponse = zod.object({
   "resolvedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "comments": zod.array(zod.object({
   "id": zod.uuid(),
   "author": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "body": zod.string(),
   "createdAt": zod.iso.datetime({"offset":true}),
@@ -225,7 +237,8 @@ export const CommentsEditCommentResponse = zod.object({
   "mentions": zod.array(zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 })).optional()
 }))
 })
@@ -252,14 +265,16 @@ export const CommentsResolveThreadResponse = zod.object({
   "resolvedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "comments": zod.array(zod.object({
   "id": zod.uuid(),
   "author": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "body": zod.string(),
   "createdAt": zod.iso.datetime({"offset":true}),
@@ -267,7 +282,8 @@ export const CommentsResolveThreadResponse = zod.object({
   "mentions": zod.array(zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 })).optional()
 }))
 })
@@ -294,14 +310,16 @@ export const CommentsReopenThreadResponse = zod.object({
   "resolvedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "comments": zod.array(zod.object({
   "id": zod.uuid(),
   "author": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "body": zod.string(),
   "createdAt": zod.iso.datetime({"offset":true}),
@@ -309,7 +327,8 @@ export const CommentsReopenThreadResponse = zod.object({
   "mentions": zod.array(zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 })).optional()
 }))
 })

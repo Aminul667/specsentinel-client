@@ -40,7 +40,8 @@ export const ReviewsListWaitingReviewsResponseItem = zod.object({
   "submittedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "submittedAt": zod.iso.datetime({"offset":true}),
   "changeNote": zod.union([zod.string(),zod.null()]),
@@ -60,6 +61,7 @@ export const ReviewsListReviewersResponseItem = zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
   "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional(),
   "role": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).')
 })
 export const ReviewsListReviewersResponse = zod.array(ReviewsListReviewersResponseItem)
@@ -193,21 +195,24 @@ export const ReviewsSubmitForReviewResponse = zod.object({
   "submittedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "submittedAt": zod.iso.datetime({"offset":true}),
   "changeNote": zod.union([zod.string(),zod.null()]),
   "reviewers": zod.array(zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 })),
   "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
   "comment": zod.union([zod.string(),zod.null()])
@@ -326,21 +331,24 @@ export const ReviewsWithdrawReviewResponse = zod.object({
   "submittedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "submittedAt": zod.iso.datetime({"offset":true}),
   "changeNote": zod.union([zod.string(),zod.null()]),
   "reviewers": zod.array(zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 })),
   "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
   "comment": zod.union([zod.string(),zod.null()])
@@ -468,21 +476,24 @@ export const ReviewsDecideReviewResponse = zod.object({
   "submittedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "submittedAt": zod.iso.datetime({"offset":true}),
   "changeNote": zod.union([zod.string(),zod.null()]),
   "reviewers": zod.array(zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 })),
   "invited": zod.array(zod.string()).optional(),
   "outcome": zod.union([zod.enum(['approved', 'changes_requested', 'withdrawn']).describe('How a review ended (an open review has none).'),zod.null()]),
   "decidedBy": zod.union([zod.object({
   "userId": zod.uuid(),
   "name": zod.string(),
-  "email": zod.string()
+  "email": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]).optional()
 }),zod.null()]),
   "decidedAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
   "comment": zod.union([zod.string(),zod.null()])

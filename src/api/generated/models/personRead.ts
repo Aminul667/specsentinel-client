@@ -9,4 +9,5 @@ export interface PersonRead {
   userId: string;
   name: string;
   email: string;
+  imageUrl?: string | null;
 }
