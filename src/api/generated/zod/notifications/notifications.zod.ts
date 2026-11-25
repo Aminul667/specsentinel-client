@@ -17,6 +17,8 @@ export const NotificationsListNotificationsQueryParams = zod.object({
   "show": zod.enum(['all', 'unread', 'read']).default(notificationsListNotificationsQueryShowDefault)
 })
 
+export const notificationsListNotificationsResponseTotalCountDefault = 0;
+
 export const NotificationsListNotificationsResponse = zod.object({
   "items": zod.array(zod.object({
   "id": zod.uuid(),
@@ -28,7 +30,8 @@ export const NotificationsListNotificationsResponse = zod.object({
   "createdAt": zod.iso.datetime({"offset":true}),
   "readAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()])
 })),
-  "unreadCount": zod.int()
+  "unreadCount": zod.int(),
+  "totalCount": zod.int().default(notificationsListNotificationsResponseTotalCountDefault)
 })
 
 /**

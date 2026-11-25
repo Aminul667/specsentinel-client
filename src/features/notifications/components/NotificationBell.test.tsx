@@ -18,7 +18,7 @@ vi.mock("@/api/generated/endpoints/notifications/notifications", () => ({
   useNotificationsCountUnreadNotifications: () => ({ data: { count: unread } }),
   useNotificationsListNotifications: (params: { show: string }) => {
     listedWith.push(params.show);
-    return { isPending: false, isError: false, data: { items, unreadCount: unread } };
+    return { isPending: false, isError: false, data: { items, unreadCount: unread, totalCount: 5 } };
   },
   useNotificationsMarkNotificationRead: () => ({ mutateAsync: markRead }),
   useNotificationsMarkAllNotificationsRead: () => ({ mutateAsync: markAll, isPending: false }),
@@ -74,8 +74,12 @@ describe("NotificationBell", () => {
     unread = 2;
     render(<NotificationBell />);
     await userEvent.click(screen.getByRole("button", { name: /Notifications/ }));
-    const read = screen.getByRole("checkbox", { name: "Read" });
+    const read = screen.getByRole("checkbox", { name: /^Read/ });
     const unreadBox = screen.getByRole("checkbox", { name: /Unread/ });
+    // Counts: read, unread and all of them
+    expect(read).toHaveAccessibleName("Read (3)");
+    expect(unreadBox).toHaveAccessibleName("Unread (2)");
+    expect(screen.getByText(/^Notifications/)).toHaveTextContent("Notifications (5)");
     // Both unticked: everything
     expect(read).not.toBeChecked();
     expect(unreadBox).not.toBeChecked();

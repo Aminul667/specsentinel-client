@@ -75,12 +75,13 @@ function NotificationList({ onClose }: { onClose: () => void }) {
   };
 
   const unread = list.data?.unreadCount ?? 0;
+  const total = list.data?.totalCount ?? 0;
   return (
     <div className="grid">
       <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
         {/* Both unticked: everything. Ticking one disables the other */}
         <div role="group" aria-label="Show only" className="flex items-center gap-4">
-          <ShowOnly value="read" label="Read" show={show} onChange={setShow} />
+          <ShowOnly value="read" label="Read" count={total - unread} show={show} onChange={setShow} />
           <ShowOnly value="unread" label="Unread" count={unread} show={show} onChange={setShow} />
         </div>
         <Button
@@ -159,7 +160,9 @@ function NotificationList({ onClose }: { onClose: () => void }) {
             Mention emails
           </Link>
         </Button>
-        <p className="text-sm font-medium text-muted-foreground">Notifications</p>
+        <p className="text-sm font-medium text-muted-foreground">
+          Notifications <Count value={total} />
+        </p>
       </div>
     </div>
   );
@@ -168,7 +171,7 @@ function NotificationList({ onClose }: { onClose: () => void }) {
 type ShowOnlyProps = {
   value: "read" | "unread";
   label: string;
-  count?: number;
+  count: number;
   show: NotificationsListNotificationsShow;
   onChange: (show: NotificationsListNotificationsShow) => void;
 };
@@ -186,7 +189,12 @@ function ShowOnly({ value, label, count, show, onChange }: ShowOnlyProps) {
         onCheckedChange={(checked) => onChange(checked === true ? value : "all")}
       />
       {label}
-      {count ? <span className="text-muted-foreground tabular-nums">{count}</span> : null}
+      <Count value={count} />
     </label>
   );
+}
+
+/** "(3)" after a label. */
+function Count({ value }: { value: number }) {
+  return <span className="text-muted-foreground tabular-nums">({value})</span>;
 }

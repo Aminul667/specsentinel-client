@@ -9,4 +9,5 @@ import type { NotificationRead } from './notificationRead';
 export interface NotificationList {
   items: NotificationRead[];
   unreadCount: number;
+  totalCount?: number;
 }
