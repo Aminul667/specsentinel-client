@@ -133,7 +133,9 @@ describe("CommentMarker", () => {
     const { rerender, container } = render(
       <CommentMarker counts={{ open: 2, total: 3 }} canComment={false} label="Row 1" onOpen={vi.fn()} />,
     );
-    expect(screen.getByRole("button", { name: "2 open comments on Row 1" })).toHaveTextContent("2");
+    expect(screen.getByRole("button", { name: "2 open comments on Row 1" })).toHaveClass("bg-status-changes");
+    rerender(<CommentMarker counts={{ open: 0, total: 2 }} canComment label="Row 1" onOpen={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "All comments resolved on Row 1" })).toHaveClass("bg-info");
     rerender(<CommentMarker counts={undefined} canComment label="Row 1" onOpen={vi.fn()} />);
     expect(screen.getByRole("button", { name: "Comment on Row 1" })).toBeInTheDocument();
     rerender(<CommentMarker counts={undefined} canComment={false} label="Row 1" onOpen={vi.fn()} />);

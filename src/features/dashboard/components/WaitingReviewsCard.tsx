@@ -7,7 +7,9 @@ import { useReviewsListWaitingReviews } from "@/api/generated/endpoints/reviews/
 import type { WaitingReview } from "@/api/generated/models";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { OPEN_BADGE } from "@/features/comments/styles";
 import { formatDateTime } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 /**
  * The versions waiting for your review, oldest first. Shown only when there are any (and
@@ -63,7 +65,9 @@ function WaitingRow({ item }: { item: WaitingReview }) {
       </div>
       <div className="flex shrink-0 items-center gap-3">
         {item.openThreads > 0 && (
-          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
+          <span
+            className={cn("inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs tabular-nums", OPEN_BADGE)}
+          >
             <MessageSquare className="size-3.5" aria-hidden />
             {item.openThreads} open
           </span>

@@ -12,6 +12,7 @@ import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { splitMentions } from "../mentions";
+import { OPEN_THREAD } from "../styles";
 import { isOpen } from "../threads";
 import type { useThreadActions } from "../useThreadActions";
 import { CommentForm } from "./CommentForm";
@@ -50,7 +51,11 @@ export function ThreadView({ thread, actions, canComment, heading, highlighted }
   return (
     <article
       ref={ref}
-      className={cn("grid gap-3 rounded-lg border p-3", !open && "bg-muted/50", highlighted && "ring-2 ring-primary")}
+      className={cn(
+        "grid gap-3 rounded-lg border p-3",
+        open ? OPEN_THREAD : "bg-muted/50",
+        highlighted && "ring-2 ring-primary",
+      )}
     >
       {(heading || !open) && (
         <div className="flex flex-wrap items-center justify-between gap-2">
