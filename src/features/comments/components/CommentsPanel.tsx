@@ -36,7 +36,8 @@ const FILTERS: { value: ThreadFilter; label: string }[] = [
 // or theirs (more specific) win
 const PANEL_WIDTH = "data-[side=right]:w-full data-[side=right]:sm:max-w-lg data-[side=right]:xl:max-w-xl";
 /** For a page's main column while the panel is open: on wide screens, it ends where the panel starts. */
-export const ROOM_FOR_PANEL = "lg:mr-[32rem] xl:mr-[36rem]";
+// (w-auto: a full-width column plus the margin would run under the panel instead of shrinking)
+export const ROOM_FOR_PANEL = "lg:w-auto lg:mr-[32rem] xl:mr-[36rem]";
 
 /** The side panel with a cell's (or row's) threads and a new comment, or all threads filtered. */
 export function CommentsPanel({

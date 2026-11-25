@@ -1,41 +1,12 @@
-import { type APIRequestContext, type APIResponse, type BrowserContext, expect, type Locator, type Page, test } from "@playwright/test";
+import { type BrowserContext, expect, type Locator, type Page, test } from "@playwright/test";
+
+import { API, buildSpec, headers, signUp } from "./helpers";
 
 /**
  * The specification table step in a real browser: things a simulated DOM can't show,
  * like which element is actually under the mouse. Needs the dev servers running.
  * One throwaway account per run; each test builds (and deletes) its own project.
  */
-
-const API = process.env.E2E_API_URL ?? "http://localhost:8000/v1";
-const FRONTEND = process.env.E2E_BASE_URL ?? "http://localhost:3000";
-// Mailpit, where the dev API sends its emails (docker compose)
-const MAILPIT = process.env.E2E_MAILPIT_URL ?? "http://localhost:8026/api/v1";
-// The API only accepts changes coming from the frontend's origin
-const headers = { Origin: FRONTEND };
-
-async function ok(response: APIResponse) {
-  expect(response.ok(), `${response.url()} → ${response.status()} ${await response.text()}`).toBeTruthy();
-  return response.json();
-}
-
-/** A project with a specification whose table has 2 columns and 2 rows (ID, TIME). */
-async function buildSpec(request: APIRequestContext) {
-  const project = await ok(await request.post(`${API}/projects`, { headers, data: { code: `E2E-${Date.now() % 1_000_000}` } }));
-  const study = await ok(await request.post(`${API}/projects/${project.id}/studies`, { headers, data: { number: "1001" } }));
-  const spec = await ok(await request.post(`${API}/studies/${study.id}/specs`, { headers, data: { datasetType: "PPK" } }));
-  const version = `${API}/specs/${spec.id}/versions/1`;
-  await ok(await request.post(`${API}/specs/${spec.id}/versions`, { headers, data: { datasetName: "e2e_ppk" } }));
-  await ok(await request.put(`${version}/sources`, { headers, data: { sources: [{ name: "PC" }], revision: 0 } }));
-  const withColumns = await ok(
-    await request.put(`${version}/columns`, {
-      headers,
-      data: { columns: [{ name: "Variable" }, { name: "Label" }], columnsRevision: 0 },
-    }),
-  );
-  const variable: string = withColumns.columns[0].id;
-  await ok(await request.patch(`${version}/rows`, { headers, data: { newRows: [{ [variable]: "ID" }, { [variable]: "TIME" }] } }));
-  return { projectId: project.id as string, specId: spec.id as string };
-}
 
 /** True when the element under the middle of `locator` is the locator's element (or inside it). */
 async function isOnTop(page: Page, locator: Locator) {
@@ -51,21 +22,6 @@ async function isOnTop(page: Page, locator: Locator) {
   );
 }
 
-/** The email-verification token sent to `email`, read from Mailpit (waiting for it to arrive). */
-async function verificationToken(request: APIRequestContext, email: string) {
-  for (let attempt = 0; attempt < 20; attempt += 1) {
-    const search = await ok(await request.get(`${MAILPIT}/search`, { params: { query: `to:"${email}"` } }));
-    const id: string | undefined = search.messages?.[0]?.ID;
-    if (id) {
-      const message = await ok(await request.get(`${MAILPIT}/message/${id}`));
-      const token = /verify-email\?token=([A-Za-z0-9_.-]+)/.exec(`${message.Text} ${message.HTML}`)?.[1];
-      if (token) return token;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 500));
-  }
-  throw new Error(`No verification email for ${email} in Mailpit`);
-}
-
 test.describe.configure({ mode: "serial" });
 
 let context: BrowserContext;
@@ -73,15 +29,7 @@ let page: Page;
 let projectId: string;
 
 test.beforeAll(async ({ browser }) => {
-  context = await browser.newContext();
-  page = await context.newPage();
-  const email = `e2e-${Date.now()}@example.com`;
-  const password = "e2e-Password-123";
-  await ok(await context.request.post(`${API}/auth/signup`, { headers, data: { name: "E2E Tester", email, password } }));
-  // Verify the email as a person would (the dev API may require it), then sign in
-  const token = await verificationToken(context.request, email);
-  await ok(await context.request.post(`${API}/auth/verify-email`, { headers, data: { token } }));
-  await ok(await context.request.post(`${API}/auth/login`, { headers, data: { email, password } }));
+  ({ context, page } = await signUp(browser, "E2E Tester"));
 });
 
 test.afterAll(async () => {

@@ -11,11 +11,15 @@ describe("mentions", () => {
     expect(mentionQuery("Hi @An", 6)).toEqual({ start: 3, query: "An" });
     expect(mentionQuery("@", 1)).toEqual({ start: 0, query: "" });
     expect(mentionQuery("mail me@x", 9)).toBeNull(); // not after a space
-    expect(mentionQuery("Hi @Ann and", 11)).toBeNull();
+    expect(mentionQuery("Hi @Ann L", 9)).toEqual({ start: 3, query: "Ann L" }); // a full name
+    expect(mentionQuery("Hi @Ann\nand", 11)).toBeNull();
   });
 
   it("matches the start of any word of a name or email", () => {
     expect(matchPeople([ann, annLee, ben], "le").map((p) => p.userId)).toEqual(["al"]);
+    expect(matchPeople([ann, annLee, ben], "ann l").map((p) => p.userId)).toEqual(["al"]);
+    expect(matchPeople([ann, annLee, ben], "ann lee and more")).toEqual([]); // typed past it: closes
+    expect(matchPeople([ann, annLee, ben], "ben@").map((p) => p.userId)).toEqual(["b"]);
     expect(matchPeople([ann, annLee, ben], "").map((p) => p.userId)).toEqual(["a", "al", "b"]);
   });
 

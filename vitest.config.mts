@@ -12,6 +12,8 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
+    // Tests that type with userEvent take a few seconds when every file runs in parallel
+    testTimeout: 15_000,
     // Tests never call the API; src/env.ts just needs a valid address to load
     env: { NEXT_PUBLIC_API_URL: "http://localhost:8000" },
   },

@@ -22,7 +22,7 @@ Guidance for Claude Code when working in this repository.
 | Dev server | `pnpm dev` → http://localhost:3000 |
 | Lint / type-check | `pnpm lint` / `pnpm typecheck` |
 | Tests (Vitest + Testing Library, jsdom) | `pnpm test` (`pnpm test:watch` while working) |
-| Real-browser tests (Playwright; dev servers and Mailpit running) | `pnpm test:e2e` (signs up a throwaway `e2e-…@example.com` account, verifying it through Mailpit; each test deletes the project it creates) |
+| Real-browser tests (Playwright; dev servers and Mailpit running) | `pnpm test:e2e` (signs up throwaway `e2e-…@example.com` accounts, verified through Mailpit; shared helpers in `e2e/helpers.ts`; each file deletes the project it creates). `e2e/reviewFlow.spec.ts` runs a whole review as two people. Set `E2E_SHOTS=<folder>` to save a screenshot of each step. Sign-up is limited to 5 an hour per IP, so several runs in a row hit it |
 | Regenerate the API layer (backend running) | `pnpm gen:api` |
 | Production build | `pnpm build` |
 | Add a shadcn component | `pnpm dlx shadcn@latest add <name>` |

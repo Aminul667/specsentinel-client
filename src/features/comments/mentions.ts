@@ -1,21 +1,26 @@
 import type { PersonRead } from "@/api/generated/models";
 
-/** What's being typed after an "@" just before the caret (null when not mentioning). */
+/**
+ * What's being typed after an "@" just before the caret (null when not mentioning). It may
+ * hold spaces, so a full name can be typed ("@Ann L"); the list closes when nobody matches.
+ */
 export function mentionQuery(text: string, caret: number): { start: number; query: string } | null {
-  const match = /(^|\s)@([^\s@]{0,30})$/.exec(text.slice(0, caret));
+  const match = /(^|\s)@([^@\n]{0,30})$/.exec(text.slice(0, caret));
   if (!match) return null;
   return { start: caret - match[2]!.length - 1, query: match[2]! };
 }
 
-/** People whose name or email starts a word with the query, best first. */
+/** People whose name (from any word on) or email starts with the query. */
 export function matchPeople(people: PersonRead[], query: string, limit = 6): PersonRead[] {
   const q = query.toLowerCase();
-  const startsWord = (value: string) =>
-    value
-      .toLowerCase()
-      .split(/[\s.@_-]+/)
-      .some((word) => word.startsWith(q));
-  return people.filter((person) => !q || startsWord(person.name) || startsWord(person.email)).slice(0, limit);
+  // "ann l" matches "Ann Lee", "lee" matches it too
+  const fromAnyWord = (value: string) => {
+    const words = value.toLowerCase().split(/[\s.@_-]+/);
+    return words.some((_, index) => words.slice(index).join(" ").startsWith(q));
+  };
+  return people
+    .filter((person) => !q || fromAnyWord(person.name) || person.email.toLowerCase().startsWith(q))
+    .slice(0, limit);
 }
 
 /** The people still mentioned in the text (their "@Name" is in it). */
