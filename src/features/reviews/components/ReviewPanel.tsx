@@ -12,6 +12,7 @@ import { useMe } from "@/features/auth/hooks/useMe";
 import { isOpen } from "@/features/comments/threads";
 import { useRefreshProjectData } from "@/features/projects/hooks/useRefreshProjectData";
 import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
+import { CompareLink } from "@/features/specs/components/CompareLink";
 import { formatDateTime } from "@/lib/format";
 import { DecisionDialog } from "./DecisionDialog";
 import { SubmitReviewDialog } from "./SubmitReviewDialog";
@@ -112,6 +113,11 @@ export function ReviewPanel({ specId, version, ready }: ReviewPanelProps) {
           </p>
         )}
         {latest.changeNote && <p className="whitespace-pre-line text-foreground">{latest.changeNote}</p>}
+        {picked && (
+          <CompareLink variant="link" className="h-auto justify-self-start p-0" specId={specId} number={version.number}>
+            See what changed since v{version.number - 1}
+          </CompareLink>
+        )}
       </Notice>
     );
   }

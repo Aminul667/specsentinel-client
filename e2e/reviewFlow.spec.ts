@@ -1,6 +1,6 @@
 import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 
-import { API, buildSpec, e2eEmail, headers, signUp } from "./helpers";
+import { API, buildSpec, e2eEmail, headers, ok, signUp } from "./helpers";
 
 /**
  * One review from start to finish in a real browser, as two people: the owner invites a
@@ -147,4 +147,25 @@ test("the reviewer approves, and the owner downloads the PDF", async () => {
   const download = ownerPage.waitForEvent("download");
   await ownerPage.getByRole("menuitem", { name: /PDF/ }).click();
   expect((await download).suggestedFilename()).toBe("SPEC-1001-PPK-v1.pdf");
+});
+
+test("the owner starts v2, changes it, and compares it with v1", async () => {
+  const { page, context } = owner;
+  const specId = versionPath.split("/")[2];
+  const v2 = await ok(await context.request.post(`${API}/specs/${specId}/versions/next`, { headers, data: {} }));
+  const [variable, label] = v2.columns.map((column: { id: string }) => column.id);
+  const [idRow, timeRow] = v2.rows.map((row: { id: string }) => row.id);
+  const rows = `${API}/specs/${specId}/versions/2/rows`;
+  await ok(await context.request.patch(`${rows}/${idRow}`, { headers, data: { values: { [label]: "Subject" } } }));
+  await ok(await context.request.delete(`${rows}/${timeRow}`, { headers }));
+  await ok(await context.request.post(rows, { headers, data: { values: { [variable]: "DV" } } }));
+
+  await page.goto(`/specs/${specId}/versions/2`);
+  await page.getByRole("link", { name: "Compare with v1" }).click();
+  const summary = page.getByRole("list", { name: "Summary of the changes" });
+  await expect(summary).toContainText("1 row added", { timeout: 90_000 });
+  await expect(summary).toContainText("1 row removed");
+  await expect(summary).toContainText("1 row changed");
+  await expect(page.getByRole("table").getByText("Subject")).toBeVisible();
+  await shot(page, "10-compare");
 });

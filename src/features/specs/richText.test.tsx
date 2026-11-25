@@ -34,7 +34,10 @@ describe("RichTextView", () => {
           { type: "text", text: "2", marks: [{ type: "superscript" }] },
         ],
       },
-      { type: "bulletList", content: [{ type: "listItem", content: [{ type: "paragraph", content: [{ type: "text", text: "BLQ = 0" }] }] }] },
+      {
+        type: "bulletList",
+        content: [{ type: "listItem", content: [{ type: "paragraph", content: [{ type: "text", text: "BLQ = 0" }] }] }],
+      },
     ]);
     const { container } = render(<RichTextView value={value} />);
     expect(container.querySelector("code strong")).toHaveTextContent("DV");

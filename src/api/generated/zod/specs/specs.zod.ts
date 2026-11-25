@@ -684,6 +684,115 @@ export const SpecsGetVersionResponse = zod.object({
 })
 
 /**
+ * What changed between two versions: output, sources, columns, rows and cells, texts.
+ * @summary Compare Versions
+ */
+
+
+
+export const SpecsCompareVersionsParams = zod.object({
+  "spec_id": zod.uuid(),
+  "number": zod.int().min(1)
+})
+
+
+
+
+export const SpecsCompareVersionsQueryParams = zod.object({
+  "base": zod.int().min(1).describe('The version to compare with, e.g. the one before')
+})
+
+export const specsCompareVersionsResponseSourcesItemBeforeOneNameRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0-9._-]*$');
+export const specsCompareVersionsResponseSourcesItemBeforeOneModelOneMax = 50;
+
+export const specsCompareVersionsResponseSourcesItemBeforeOneDescriptionOneMax = 5000;
+
+export const specsCompareVersionsResponseSourcesItemAfterOneNameRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0-9._-]*$');
+export const specsCompareVersionsResponseSourcesItemAfterOneModelOneMax = 50;
+
+export const specsCompareVersionsResponseSourcesItemAfterOneDescriptionOneMax = 5000;
+
+export const specsCompareVersionsResponseColumnsItemColumnIdRegExp = new RegExp('^[a-z0-9]{1,32}$');
+export const specsCompareVersionsResponseColumnsItemColumnNameMax = 60;
+
+export const specsCompareVersionsResponseColumnsItemColumnTypeDefault = `text`;
+export const specsCompareVersionsResponseColumnsItemColumnOptionsItemMax = 40;
+
+export const specsCompareVersionsResponseColumnsItemColumnOptionsMax = 30;
+
+export const specsCompareVersionsResponseColumnsItemColumnLockedDefault = false;
+export const specsCompareVersionsResponseColumnsItemColumnWidthOneMin = 80;
+export const specsCompareVersionsResponseColumnsItemColumnWidthOneMax = 800;
+
+
+
+export const SpecsCompareVersionsResponse = zod.object({
+  "baseNumber": zod.int(),
+  "baseLabel": zod.string(),
+  "number": zod.int(),
+  "label": zod.string(),
+  "summary": zod.object({
+  "rowsAdded": zod.int(),
+  "rowsRemoved": zod.int(),
+  "rowsChanged": zod.int(),
+  "rowsMoved": zod.int(),
+  "columnsAdded": zod.int(),
+  "columnsRemoved": zod.int(),
+  "columnsChanged": zod.int(),
+  "otherChanges": zod.int()
+}),
+  "output": zod.array(zod.object({
+  "field": zod.string(),
+  "before": zod.union([zod.string(),zod.null()]),
+  "after": zod.union([zod.string(),zod.null()])
+}).describe('A single value that changed, e.g. the dataset label or the text before the table.')),
+  "sources": zod.array(zod.object({
+  "name": zod.string(),
+  "kind": zod.enum(['added', 'removed', 'changed', 'unchanged']),
+  "before": zod.union([zod.object({
+  "name": zod.string().regex(specsCompareVersionsResponseSourcesItemBeforeOneNameRegExp),
+  "model": zod.union([zod.string().max(specsCompareVersionsResponseSourcesItemBeforeOneModelOneMax),zod.null()]),
+  "description": zod.union([zod.string().max(specsCompareVersionsResponseSourcesItemBeforeOneDescriptionOneMax),zod.null()])
+}).describe('A dataset the output is built from. Only its name: the data never comes here.'),zod.null()]),
+  "after": zod.union([zod.object({
+  "name": zod.string().regex(specsCompareVersionsResponseSourcesItemAfterOneNameRegExp),
+  "model": zod.union([zod.string().max(specsCompareVersionsResponseSourcesItemAfterOneModelOneMax),zod.null()]),
+  "description": zod.union([zod.string().max(specsCompareVersionsResponseSourcesItemAfterOneDescriptionOneMax),zod.null()])
+}).describe('A dataset the output is built from. Only its name: the data never comes here.'),zod.null()])
+})),
+  "columns": zod.array(zod.object({
+  "column": zod.object({
+  "id": zod.string().regex(specsCompareVersionsResponseColumnsItemColumnIdRegExp),
+  "name": zod.string().min(1).max(specsCompareVersionsResponseColumnsItemColumnNameMax),
+  "type": zod.enum(['text', 'status', 'rich_text']).default(specsCompareVersionsResponseColumnsItemColumnTypeDefault).describe('What a column holds. New columns are text.'),
+  "options": zod.array(zod.string().min(1).max(specsCompareVersionsResponseColumnsItemColumnOptionsItemMax)).max(specsCompareVersionsResponseColumnsItemColumnOptionsMax),
+  "locked": zod.boolean().default(specsCompareVersionsResponseColumnsItemColumnLockedDefault),
+  "width": zod.union([zod.int().min(specsCompareVersionsResponseColumnsItemColumnWidthOneMin).max(specsCompareVersionsResponseColumnsItemColumnWidthOneMax),zod.null()])
+}).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.'),
+  "kind": zod.enum(['added', 'removed', 'changed', 'unchanged']),
+  "beforeName": zod.union([zod.string(),zod.null()])
+}).describe('Every column of either version: the newer one\'s, then those it removed.')),
+  "rows": zod.array(zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['added', 'removed', 'changed', 'unchanged']),
+  "numberBefore": zod.union([zod.int(),zod.null()]),
+  "numberAfter": zod.union([zod.int(),zod.null()]),
+  "moved": zod.boolean(),
+  "values": zod.record(zod.string(), zod.string()),
+  "changes": zod.array(zod.object({
+  "columnId": zod.string(),
+  "before": zod.string(),
+  "after": zod.string()
+})).optional()
+}).describe('Every row of either version, in the newer order; removed rows where they used to be.')),
+  "texts": zod.array(zod.object({
+  "field": zod.string(),
+  "before": zod.union([zod.string(),zod.null()]),
+  "after": zod.union([zod.string(),zod.null()])
+}).describe('A single value that changed, e.g. the dataset label or the text before the table.'))
+})
+
+/**
  * Replace a draft version's output dataset. Send the revision you loaded; 409 if changed.
  * @summary Update Output
  */

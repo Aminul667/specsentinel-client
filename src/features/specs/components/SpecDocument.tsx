@@ -59,11 +59,11 @@ export function SpecDocument({ version, comments }: { version: SpecVersionRead; 
           </colgroup>
           <thead>
             <tr>
-              <th scope="col" className={cn(CELL, "bg-muted text-left font-semibold text-muted-foreground")}>
+              <th scope="col" className={cn(DOCUMENT_CELL, "bg-muted text-left font-semibold text-muted-foreground")}>
                 {ROW_NUMBER_COLUMN}
               </th>
               {columns.map((column) => (
-                <th key={column.id} scope="col" className={cn(CELL, "bg-muted text-left font-semibold")}>
+                <th key={column.id} scope="col" className={cn(DOCUMENT_CELL, "bg-muted text-left font-semibold")}>
                   {column.name}
                 </th>
               ))}
@@ -72,7 +72,7 @@ export function SpecDocument({ version, comments }: { version: SpecVersionRead; 
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={columns.length + 1} className={cn(CELL, "text-muted-foreground")}>
+                <td colSpan={columns.length + 1} className={cn(DOCUMENT_CELL, "text-muted-foreground")}>
                   No rows yet.
                 </td>
               </tr>
@@ -81,7 +81,7 @@ export function SpecDocument({ version, comments }: { version: SpecVersionRead; 
                 <tr key={row.id}>
                   <td
                     className={cn(
-                      CELL,
+                      DOCUMENT_CELL,
                       "text-muted-foreground tabular-nums",
                       commentCell({ rowId: row.id, columnId: null }),
                     )}
@@ -90,7 +90,10 @@ export function SpecDocument({ version, comments }: { version: SpecVersionRead; 
                     {marker({ rowId: row.id, columnId: null })}
                   </td>
                   {columns.map((column) => (
-                    <td key={column.id} className={cn(CELL, commentCell({ rowId: row.id, columnId: column.id }))}>
+                    <td
+                      key={column.id}
+                      className={cn(DOCUMENT_CELL, commentCell({ rowId: row.id, columnId: column.id }))}
+                    >
                       <DocumentValue column={column} value={row.values[column.id] ?? ""} />
                       {marker({ rowId: row.id, columnId: column.id })}
                     </td>
@@ -107,10 +110,11 @@ export function SpecDocument({ version, comments }: { version: SpecVersionRead; 
   );
 }
 
-const CELL = "border border-border px-2 py-1.5 align-top break-words";
+/** A cell of the document's table (also used by the comparison of versions). */
+export const DOCUMENT_CELL = "border border-border px-2 py-1.5 align-top break-words";
 
 /** A cell's full value, as in a document: text with its line breaks, rich text formatted, a status as text. */
-function DocumentValue({ column, value }: { column: SpecColumn; value: string }) {
+export function DocumentValue({ column, value }: { column: SpecColumn; value: string }) {
   if (!value) return null;
   if (column.type === "rich_text") return <RichTextView value={value} />;
   return <span className="whitespace-pre-wrap">{value}</span>;

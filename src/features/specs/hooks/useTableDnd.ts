@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  type DragOverEvent,
-  type DragStartEvent,
-  PointerSensor,
-  useSensor,
-  useSensors,
-} from "@dnd-kit/core";
+import { type DragOverEvent, type DragStartEvent, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
 import { useState } from "react";
 
 import { type DragItem, dropSide } from "../components/tableDnd";

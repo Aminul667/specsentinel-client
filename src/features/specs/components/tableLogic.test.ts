@@ -38,7 +38,11 @@ describe("tableLayout", () => {
   });
 
   it("gives a free column its set width", () => {
-    expect(tableLayout([column("a", { width: 240 })]).cellStyle(0)).toEqual({ width: 240, minWidth: 240, maxWidth: 240 });
+    expect(tableLayout([column("a", { width: 240 })]).cellStyle(0)).toEqual({
+      width: 240,
+      minWidth: 240,
+      maxWidth: 240,
+    });
   });
 });
 

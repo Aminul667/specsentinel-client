@@ -13,7 +13,7 @@ import {
   useSpecsUpdateOutput,
   useSpecsUpdateSources,
 } from "@/api/generated/endpoints/specs/specs";
-import type { SpecSummary, SpecVersionRead } from "@/api/generated/models";
+import type { SpecVersionRead } from "@/api/generated/models";
 import { AppBreadcrumbs } from "@/components/shared/AppBreadcrumbs";
 import { CollapsibleCard } from "@/components/shared/CollapsibleCard";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -32,12 +32,14 @@ import { formatDateTime } from "@/lib/format";
 import { useStoredState } from "@/hooks/useStoredState";
 import { cn } from "@/lib/utils";
 import { outputToForm, sourcesToForm } from "../content";
+import { specCrumbs } from "../crumbs";
 import { DATASET_TYPES } from "../labels";
 import { SpecStatusBadge } from "./Badges";
 import { ReviewHistory } from "@/features/reviews/components/ReviewHistory";
 import { ReviewPanel } from "@/features/reviews/components/ReviewPanel";
 import { CommentsButton } from "@/features/comments/components/CommentsButton";
 import { useVersionComments } from "@/features/comments/useVersionComments";
+import { CompareLink } from "./CompareLink";
 import { ExportButton } from "./ExportMenu";
 import { TableStep } from "./TableStep";
 import { SpecDocument } from "./SpecDocument";
@@ -46,16 +48,6 @@ import { OutputStepForm, SourcesStepForm } from "./StepForms";
 // --- Shared ---------------------------------------------------------------------------------
 
 /** Breadcrumbs from Projects down to a specification (and optionally further). */
-function specCrumbs(spec: SpecSummary, ...rest: { label: string; href?: string }[]) {
-  return [
-    { label: "Projects", href: "/projects" },
-    { label: spec.project.code, href: `/projects/${spec.project.id}` },
-    { label: spec.study.number, href: `/studies/${spec.study.id}` },
-    { label: spec.identifier, href: `/specs/${spec.id}` },
-    ...rest,
-  ];
-}
-
 const STEP_IDS = ["output", "sources", "table"] as const;
 type StepId = (typeof STEP_IDS)[number];
 
@@ -263,6 +255,7 @@ function VersionDetails({ version }: { version: SpecVersionRead }) {
         }
         actions={
           <>
+            <CompareLink variant="outline" specId={spec.id} number={version.number} />
             {version.permissions.includes("export") && <ExportButton specId={spec.id} version={version} />}
             {canEdit && !incomplete && (
               <Button variant="outline" asChild>

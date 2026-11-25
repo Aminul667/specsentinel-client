@@ -39,8 +39,10 @@ import type {
   SpecUpdate,
   SpecVersionCreate,
   SpecVersionRead,
+  SpecsCompareVersionsParams,
   SpecsRecentSpecsParams,
-  TextsUpdate
+  TextsUpdate,
+  VersionComparison
 } from '../../models';
 
 import { apiFetch } from '../../../../lib/api/fetcher';
@@ -997,6 +999,142 @@ export function useSpecsGetVersion<TData = Awaited<ReturnType<typeof specsGetVer
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getSpecsGetVersionQueryOptions(specId,number,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSpecsCompareVersionsUrl = (specId: string,
+    number: number,
+    params: SpecsCompareVersionsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/specs/${specId}/versions/${number}/compare?${stringifiedParams}` : `/v1/specs/${specId}/versions/${number}/compare`
+}
+
+/**
+ * What changed between two versions: output, sources, columns, rows and cells, texts.
+ * @summary Compare Versions
+ */
+export const specsCompareVersions = async (specId: string,
+    number: number,
+    params: SpecsCompareVersionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<VersionComparison> => {
+
+  return apiFetch<VersionComparison>(getSpecsCompareVersionsUrl(specId,number,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSpecsCompareVersionsQueryKey = (specId: string,
+    number: number,
+    params?: SpecsCompareVersionsParams,) => {
+    return [
+    `/v1/specs/${specId}/versions/${number}/compare`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSpecsCompareVersionsQueryOptions = <TData = Awaited<ReturnType<typeof specsCompareVersions>>, TError = ErrorType<ErrorResponse>>(specId: string,
+    number: number,
+    params: SpecsCompareVersionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof specsCompareVersions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSpecsCompareVersionsQueryKey(specId,number,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof specsCompareVersions>>> = ({ signal }) => specsCompareVersions(specId,number,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: specId !== null && specId !== undefined && number !== null && number !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof specsCompareVersions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SpecsCompareVersionsQueryResult = NonNullable<Awaited<ReturnType<typeof specsCompareVersions>>>
+export type SpecsCompareVersionsQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * What changed between two versions: output, sources, columns, rows and cells, texts.
+ * @summary Compare Versions
+ */
+export function useSpecsCompareVersions<TData = Awaited<ReturnType<typeof specsCompareVersions>>, TError = ErrorType<ErrorResponse>>(
+ specId: string,
+    number: number,
+    params: SpecsCompareVersionsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof specsCompareVersions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof specsCompareVersions>>,
+          TError,
+          Awaited<ReturnType<typeof specsCompareVersions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * What changed between two versions: output, sources, columns, rows and cells, texts.
+ * @summary Compare Versions
+ */
+export function useSpecsCompareVersions<TData = Awaited<ReturnType<typeof specsCompareVersions>>, TError = ErrorType<ErrorResponse>>(
+ specId: string,
+    number: number,
+    params: SpecsCompareVersionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof specsCompareVersions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof specsCompareVersions>>,
+          TError,
+          Awaited<ReturnType<typeof specsCompareVersions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * What changed between two versions: output, sources, columns, rows and cells, texts.
+ * @summary Compare Versions
+ */
+export function useSpecsCompareVersions<TData = Awaited<ReturnType<typeof specsCompareVersions>>, TError = ErrorType<ErrorResponse>>(
+ specId: string,
+    number: number,
+    params: SpecsCompareVersionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof specsCompareVersions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * What changed between two versions: output, sources, columns, rows and cells, texts.
+ * @summary Compare Versions
+ */
+export function useSpecsCompareVersions<TData = Awaited<ReturnType<typeof specsCompareVersions>>, TError = ErrorType<ErrorResponse>>(
+ specId: string,
+    number: number,
+    params: SpecsCompareVersionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof specsCompareVersions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSpecsCompareVersionsQueryOptions(specId,number,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

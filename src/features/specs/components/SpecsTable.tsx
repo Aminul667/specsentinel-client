@@ -135,9 +135,7 @@ export function SpecsTable({ study }: { study: StudyRead }) {
         </DataTableFrame>
       )}
 
-      {renaming && (
-        <RenameSpecDialog spec={renaming} open onOpenChange={(open) => !open && setRenaming(null)} />
-      )}
+      {renaming && <RenameSpecDialog spec={renaming} open onOpenChange={(open) => !open && setRenaming(null)} />}
       {deleting && (
         <ConfirmDeleteDialog
           thing={deleting.identifier}
