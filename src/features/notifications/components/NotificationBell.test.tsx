@@ -70,16 +70,27 @@ describe("NotificationBell", () => {
     expect(screen.getByRole("button", { name: "Mark all read" })).toBeDisabled();
   });
 
-  it("lists only unread or read ones on request", async () => {
+  it("shows only read or unread ones while that box is ticked", async () => {
     unread = 2;
     render(<NotificationBell />);
     await userEvent.click(screen.getByRole("button", { name: /Notifications/ }));
-    const tabs = screen.getByRole("group", { name: "Show notifications" });
-    expect(tabs).toHaveTextContent("Unread2");
-    await userEvent.click(screen.getByRole("button", { name: /Unread/ }));
+    const read = screen.getByRole("checkbox", { name: "Read" });
+    const unreadBox = screen.getByRole("checkbox", { name: /Unread/ });
+    // Both unticked: everything
+    expect(read).not.toBeChecked();
+    expect(unreadBox).not.toBeChecked();
+    expect(listedWith.at(-1)).toBe("all");
+
+    await userEvent.click(unreadBox);
     expect(listedWith.at(-1)).toBe("unread");
+    expect(read).toBeDisabled();
     expect(screen.getByText("You've read everything.")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Read" }));
+
+    await userEvent.click(unreadBox);
+    expect(listedWith.at(-1)).toBe("all");
+    expect(read).toBeEnabled();
+    await userEvent.click(read);
     expect(listedWith.at(-1)).toBe("read");
+    expect(unreadBox).toBeDisabled();
   });
 });

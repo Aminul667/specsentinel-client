@@ -13,8 +13,8 @@ import {
   useNotificationsMarkNotificationRead,
 } from "@/api/generated/endpoints/notifications/notifications";
 import type { NotificationRead, NotificationsListNotificationsShow } from "@/api/generated/models";
-import { FilterTabs } from "@/components/shared/FilterTabs";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
@@ -47,7 +47,7 @@ export function NotificationBell() {
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-[min(24rem,calc(100vw-2rem))] p-0">
+      <PopoverContent align="end" aria-label="Notifications" className="w-[min(24rem,calc(100vw-2rem))] p-0">
         {open && <NotificationList onClose={() => setOpen(false)} />}
       </PopoverContent>
     </Popover>
@@ -78,7 +78,11 @@ function NotificationList({ onClose }: { onClose: () => void }) {
   return (
     <div className="grid">
       <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
-        <p className="text-sm font-medium">Notifications</p>
+        {/* Both unticked: everything. Ticking one disables the other */}
+        <div role="group" aria-label="Show only" className="flex items-center gap-4">
+          <ShowOnly value="read" label="Read" show={show} onChange={setShow} />
+          <ShowOnly value="unread" label="Unread" count={unread} show={show} onChange={setShow} />
+        </div>
         <Button
           variant="ghost"
           size="sm"
@@ -92,17 +96,6 @@ function NotificationList({ onClose }: { onClose: () => void }) {
           Mark all read
         </Button>
       </div>
-      <FilterTabs
-        label="Show notifications"
-        className="m-2 mb-1"
-        tabs={[
-          { value: "all", label: "All" },
-          { value: "unread", label: "Unread", count: unread },
-          { value: "read", label: "Read" },
-        ]}
-        value={show}
-        onChange={setShow}
-      />
 
       {list.isPending ? (
         <div className="grid gap-2 p-3" aria-busy="true" aria-label="Loading notifications">
@@ -159,14 +152,41 @@ function NotificationList({ onClose }: { onClose: () => void }) {
         </ul>
       )}
 
-      <div className="border-t px-3 py-2">
-        <Button asChild variant="ghost" size="sm" className="w-full justify-start" onClick={onClose}>
+      <div className="flex items-center justify-between gap-2 border-t px-3 py-2">
+        <Button asChild variant="ghost" size="sm" onClick={onClose}>
           <Link href="/settings#notifications">
             <Settings aria-hidden />
             Mention emails
           </Link>
         </Button>
+        <p className="text-sm font-medium text-muted-foreground">Notifications</p>
       </div>
     </div>
+  );
+}
+
+type ShowOnlyProps = {
+  value: "read" | "unread";
+  label: string;
+  count?: number;
+  show: NotificationsListNotificationsShow;
+  onChange: (show: NotificationsListNotificationsShow) => void;
+};
+
+/** "Show only read" or "only unread": unticking it shows everything again. */
+function ShowOnly({ value, label, count, show, onChange }: ShowOnlyProps) {
+  const id = `notifications-only-${value}`;
+  const disabled = show !== "all" && show !== value;
+  return (
+    <label htmlFor={id} className={cn("flex items-center gap-2 text-sm", disabled && "opacity-50")}>
+      <Checkbox
+        id={id}
+        checked={show === value}
+        disabled={disabled}
+        onCheckedChange={(checked) => onChange(checked === true ? value : "all")}
+      />
+      {label}
+      {count ? <span className="text-muted-foreground tabular-nums">{count}</span> : null}
+    </label>
   );
 }
