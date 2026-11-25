@@ -4,6 +4,7 @@ import { ArrowLeft, MessageSquare } from "lucide-react";
 import { useState } from "react";
 
 import type { SpecVersionRead, ThreadRead } from "@/api/generated/models";
+import { FilterTabs } from "@/components/shared/FilterTabs";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
@@ -156,21 +157,11 @@ function AllThreads({
   const shown = filterThreads(threads, filter);
   return (
     <>
-      <div role="group" aria-label="Show" className="flex gap-1 rounded-lg bg-muted p-1">
-        {FILTERS.map((item) => (
-          <Button
-            key={item.value}
-            variant="ghost"
-            size="sm"
-            aria-pressed={filter === item.value}
-            className={cn("flex-1", filter === item.value && "bg-background shadow-sm hover:bg-background")}
-            onClick={() => setFilter(item.value)}
-          >
-            {item.label}
-            <span className="text-muted-foreground tabular-nums">{filterThreads(threads, item.value).length}</span>
-          </Button>
-        ))}
-      </div>
+      <FilterTabs
+        tabs={FILTERS.map((item) => ({ ...item, count: filterThreads(threads, item.value).length }))}
+        value={filter}
+        onChange={setFilter}
+      />
       {shown.length === 0 ? (
         <div className="grid justify-items-center gap-2 py-8 text-center">
           <span className="grid size-10 place-items-center rounded-full bg-accent text-accent-foreground">

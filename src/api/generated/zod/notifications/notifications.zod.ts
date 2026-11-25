@@ -8,9 +8,15 @@ import * as zod from 'zod';
 
 
 /**
- * Your latest notifications (newest first), with how many are unread.
+ * Your latest notifications (newest first; all, unread or read), with how many are unread.
  * @summary List Notifications
  */
+export const notificationsListNotificationsQueryShowDefault = `all`;
+
+export const NotificationsListNotificationsQueryParams = zod.object({
+  "show": zod.enum(['all', 'unread', 'read']).default(notificationsListNotificationsQueryShowDefault)
+})
+
 export const NotificationsListNotificationsResponse = zod.object({
   "items": zod.array(zod.object({
   "id": zod.uuid(),

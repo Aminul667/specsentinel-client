@@ -10,16 +10,16 @@ const markRead = vi.fn();
 const markAll = vi.fn();
 let unread = 0;
 let items: NotificationRead[] = [];
+const listedWith: string[] = [];
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("../hooks/useRefreshNotifications", () => ({ useRefreshNotifications: () => vi.fn() }));
 vi.mock("@/api/generated/endpoints/notifications/notifications", () => ({
   useNotificationsCountUnreadNotifications: () => ({ data: { count: unread } }),
-  useNotificationsListNotifications: () => ({
-    isPending: false,
-    isError: false,
-    data: { items, unreadCount: unread },
-  }),
+  useNotificationsListNotifications: (params: { show: string }) => {
+    listedWith.push(params.show);
+    return { isPending: false, isError: false, data: { items, unreadCount: unread } };
+  },
   useNotificationsMarkNotificationRead: () => ({ mutateAsync: markRead }),
   useNotificationsMarkAllNotificationsRead: () => ({ mutateAsync: markAll, isPending: false }),
 }));
@@ -68,5 +68,18 @@ describe("NotificationBell", () => {
     await userEvent.click(screen.getByRole("button", { name: "Notifications" }));
     expect(screen.getByText("Nothing yet")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Mark all read" })).toBeDisabled();
+  });
+
+  it("lists only unread or read ones on request", async () => {
+    unread = 2;
+    render(<NotificationBell />);
+    await userEvent.click(screen.getByRole("button", { name: /Notifications/ }));
+    const tabs = screen.getByRole("group", { name: "Show notifications" });
+    expect(tabs).toHaveTextContent("Unread2");
+    await userEvent.click(screen.getByRole("button", { name: /Unread/ }));
+    expect(listedWith.at(-1)).toBe("unread");
+    expect(screen.getByText("You've read everything.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Read" }));
+    expect(listedWith.at(-1)).toBe("read");
   });
 });

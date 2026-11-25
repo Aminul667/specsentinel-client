@@ -12,7 +12,8 @@ import {
   useNotificationsMarkAllNotificationsRead,
   useNotificationsMarkNotificationRead,
 } from "@/api/generated/endpoints/notifications/notifications";
-import type { NotificationRead } from "@/api/generated/models";
+import type { NotificationRead, NotificationsListNotificationsShow } from "@/api/generated/models";
+import { FilterTabs } from "@/components/shared/FilterTabs";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -55,7 +56,8 @@ export function NotificationBell() {
 
 function NotificationList({ onClose }: { onClose: () => void }) {
   const router = useRouter();
-  const list = useNotificationsListNotifications();
+  const [show, setShow] = useState<NotificationsListNotificationsShow>("all");
+  const list = useNotificationsListNotifications({ show });
   const markRead = useNotificationsMarkNotificationRead();
   const markAll = useNotificationsMarkAllNotificationsRead();
   const refresh = useRefreshNotifications();
@@ -90,6 +92,17 @@ function NotificationList({ onClose }: { onClose: () => void }) {
           Mark all read
         </Button>
       </div>
+      <FilterTabs
+        label="Show notifications"
+        className="m-2 mb-1"
+        tabs={[
+          { value: "all", label: "All" },
+          { value: "unread", label: "Unread", count: unread },
+          { value: "read", label: "Read" },
+        ]}
+        value={show}
+        onChange={setShow}
+      />
 
       {list.isPending ? (
         <div className="grid gap-2 p-3" aria-busy="true" aria-label="Loading notifications">
@@ -99,6 +112,10 @@ function NotificationList({ onClose }: { onClose: () => void }) {
       ) : list.isError ? (
         <p role="alert" className="p-3 text-sm text-destructive">
           {getApiErrorMessage(list.error, "Couldn't load your notifications.")}
+        </p>
+      ) : list.data.items.length === 0 && show !== "all" ? (
+        <p className="px-3 py-8 text-center text-sm text-muted-foreground">
+          {show === "unread" ? "You've read everything." : "Nothing read yet."}
         </p>
       ) : list.data.items.length === 0 ? (
         <div className="grid justify-items-center gap-2 px-3 py-8 text-center">

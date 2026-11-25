@@ -28,6 +28,7 @@ import type {
   NotificationList,
   NotificationSettingsRead,
   NotificationSettingsUpdate,
+  NotificationsListNotificationsParams,
   UnreadCount
 } from '../../models';
 
@@ -74,21 +75,28 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getNotificationsListNotificationsUrl = () => {
+export const getNotificationsListNotificationsUrl = (params?: NotificationsListNotificationsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/v1/notifications`
+  return stringifiedParams.length > 0 ? `/v1/notifications?${stringifiedParams}` : `/v1/notifications`
 }
 
 /**
- * Your latest notifications (newest first), with how many are unread.
+ * Your latest notifications (newest first; all, unread or read), with how many are unread.
  * @summary List Notifications
  */
-export const notificationsListNotifications = async ( options?: Parameters<typeof apiFetch>[1]): Promise<NotificationList> => {
+export const notificationsListNotifications = async (params?: NotificationsListNotificationsParams, options?: Parameters<typeof apiFetch>[1]): Promise<NotificationList> => {
 
-  return apiFetch<NotificationList>(getNotificationsListNotificationsUrl(),
+  return apiFetch<NotificationList>(getNotificationsListNotificationsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -101,23 +109,23 @@ export const notificationsListNotifications = async ( options?: Parameters<typeo
 
 
 
-export const getNotificationsListNotificationsQueryKey = () => {
+export const getNotificationsListNotificationsQueryKey = (params?: NotificationsListNotificationsParams,) => {
     return [
-    `/v1/notifications`
+    `/v1/notifications`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getNotificationsListNotificationsQueryOptions = <TData = Awaited<ReturnType<typeof notificationsListNotifications>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationsListNotifications>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getNotificationsListNotificationsQueryOptions = <TData = Awaited<ReturnType<typeof notificationsListNotifications>>, TError = ErrorType<ErrorResponse>>(params?: NotificationsListNotificationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationsListNotifications>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getNotificationsListNotificationsQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getNotificationsListNotificationsQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof notificationsListNotifications>>> = ({ signal }) => notificationsListNotifications({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof notificationsListNotifications>>> = ({ signal }) => notificationsListNotifications(params, { signal, ...requestOptions });
 
 
 
@@ -131,11 +139,11 @@ export type NotificationsListNotificationsQueryError = ErrorType<ErrorResponse>
 
 
 /**
- * Your latest notifications (newest first), with how many are unread.
+ * Your latest notifications (newest first; all, unread or read), with how many are unread.
  * @summary List Notifications
  */
 export function useNotificationsListNotifications<TData = Awaited<ReturnType<typeof notificationsListNotifications>>, TError = ErrorType<ErrorResponse>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationsListNotifications>>, TError, TData>> & Pick<
+ params: undefined |  NotificationsListNotificationsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationsListNotifications>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof notificationsListNotifications>>,
           TError,
@@ -145,11 +153,11 @@ export function useNotificationsListNotifications<TData = Awaited<ReturnType<typ
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Your latest notifications (newest first), with how many are unread.
+ * Your latest notifications (newest first; all, unread or read), with how many are unread.
  * @summary List Notifications
  */
 export function useNotificationsListNotifications<TData = Awaited<ReturnType<typeof notificationsListNotifications>>, TError = ErrorType<ErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationsListNotifications>>, TError, TData>> & Pick<
+ params?: NotificationsListNotificationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationsListNotifications>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof notificationsListNotifications>>,
           TError,
@@ -159,23 +167,23 @@ export function useNotificationsListNotifications<TData = Awaited<ReturnType<typ
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Your latest notifications (newest first), with how many are unread.
+ * Your latest notifications (newest first; all, unread or read), with how many are unread.
  * @summary List Notifications
  */
 export function useNotificationsListNotifications<TData = Awaited<ReturnType<typeof notificationsListNotifications>>, TError = ErrorType<ErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationsListNotifications>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ params?: NotificationsListNotificationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationsListNotifications>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Your latest notifications (newest first), with how many are unread.
+ * Your latest notifications (newest first; all, unread or read), with how many are unread.
  * @summary List Notifications
  */
 export function useNotificationsListNotifications<TData = Awaited<ReturnType<typeof notificationsListNotifications>>, TError = ErrorType<ErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationsListNotifications>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ params?: NotificationsListNotificationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationsListNotifications>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getNotificationsListNotificationsQueryOptions(options)
+  const queryOptions = getNotificationsListNotificationsQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

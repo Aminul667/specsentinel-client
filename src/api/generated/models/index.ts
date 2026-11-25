@@ -46,6 +46,8 @@ export * from './notificationSettingsRead';
 export * from './notificationSettingsReadDigestHours';
 export * from './notificationSettingsUpdate';
 export * from './notificationSettingsUpdateDigestHours';
+export * from './notificationsListNotificationsParams';
+export * from './notificationsListNotificationsShow';
 export * from './outputDatasetInput';
 export * from './outputDatasetOutput';
 export * from './outputUpdate';
