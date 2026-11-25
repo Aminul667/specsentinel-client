@@ -16,6 +16,9 @@ import { isOpen } from "../threads";
 import type { useThreadActions } from "../useThreadActions";
 import { CommentForm } from "./CommentForm";
 
+// Lines up with a comment's text: the avatar's width (size-8) plus the gap after it (gap-2.5)
+const UNDER_TEXT = "pl-[2.625rem]";
+
 type ThreadViewProps = {
   thread: ThreadRead;
   actions: ReturnType<typeof useThreadActions>;
@@ -61,8 +64,9 @@ export function ThreadView({ thread, actions, canComment, heading, highlighted }
         </div>
       )}
       <ol className="grid gap-3">
-        {thread.comments.map((comment) => (
-          <li key={comment.id}>
+        {thread.comments.map((comment, index) => (
+          // Replies sit under the first comment's text
+          <li key={comment.id} className={cn(index > 0 && UNDER_TEXT)}>
             <CommentItem
               comment={comment}
               canEdit={canComment && open}
@@ -72,42 +76,45 @@ export function ThreadView({ thread, actions, canComment, heading, highlighted }
           </li>
         ))}
       </ol>
-      {canComment &&
-        (open ? (
-          replying ? (
-            <CommentForm
-              label="Reply"
-              submitLabel="Reply"
-              people={actions.people}
-              onSubmit={async (reply) => {
-                await actions.reply(thread.id, reply);
-                setReplying(false);
-              }}
-              onCancel={() => setReplying(false)}
-            />
+      {canComment && (
+        <div className={cn("grid", UNDER_TEXT)}>
+          {open ? (
+            replying ? (
+              <CommentForm
+                label="Reply"
+                submitLabel="Reply"
+                people={actions.people}
+                onSubmit={async (reply) => {
+                  await actions.reply(thread.id, reply);
+                  setReplying(false);
+                }}
+                onCancel={() => setReplying(false)}
+              />
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" onClick={() => setReplying(true)}>
+                  Reply
+                </Button>
+                <Button variant="ghost" size="sm" disabled={actions.settling} onClick={() => void settle(true)}>
+                  <CircleCheck aria-hidden />
+                  Resolve
+                </Button>
+              </div>
+            )
           ) : (
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" size="sm" onClick={() => setReplying(true)}>
-                Reply
-              </Button>
-              <Button variant="ghost" size="sm" disabled={actions.settling} onClick={() => void settle(true)}>
-                <CircleCheck aria-hidden />
-                Resolve
-              </Button>
-            </div>
-          )
-        ) : (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="justify-self-start"
-            disabled={actions.settling}
-            onClick={() => void settle(false)}
-          >
-            <RotateCcw aria-hidden />
-            Reopen
-          </Button>
-        ))}
+            <Button
+              variant="ghost"
+              size="sm"
+              className="justify-self-start"
+              disabled={actions.settling}
+              onClick={() => void settle(false)}
+            >
+              <RotateCcw aria-hidden />
+              Reopen
+            </Button>
+          )}
+        </div>
+      )}
     </article>
   );
 }
