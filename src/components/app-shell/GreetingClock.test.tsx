@@ -28,7 +28,9 @@ describe("GreetingClock", () => {
 
   it("shows the first name and a clock that ticks every second", () => {
     render(<GreetingClock />);
-    expect(screen.getByText("Good morning, Ann")).toBeInTheDocument();
+    const greeting = screen.getByText("Good morning");
+    expect(greeting).toHaveClass("text-primary");
+    expect(greeting.parentElement).toHaveTextContent("Good morning, Ann");
     const clock = screen.getByRole("time");
     expect(clock).toHaveTextContent(/09:30:05/);
     act(() => vi.advanceTimersByTime(2000));

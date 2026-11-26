@@ -31,7 +31,7 @@ export function GreetingClock() {
   return (
     <div className="hidden min-w-44 text-right leading-tight md:grid" aria-live="off">
       <span className="truncate text-sm font-medium">
-        {now ? greetingFor(now.getHours()) : "\u00a0"}
+        <span className="text-primary">{now ? greetingFor(now.getHours()) : "\u00a0"}</span>
         {now && me ? `, ${firstNameOf(me.name)}` : ""}
       </span>
       <time
