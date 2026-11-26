@@ -13,6 +13,7 @@ import type { MarksUpdate, MyWorkspaceRead, RowMarkRead, RowStatus, SpecVersionR
 import { FilterTabs } from "@/components/shared/FilterTabs";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -168,26 +169,20 @@ export function WorkspaceTable({ version, workspace }: { version: SpecVersionRea
                   onCheckedChange={() => setSelected(allShown ? new Set() : new Set(order))}
                 />
               </th>
-              <th scope="col" className={cn(DOCUMENT_CELL, "w-12 bg-muted text-left text-muted-foreground")}>
+              <th scope="col" className={cn(DOCUMENT_CELL, "w-16 bg-muted text-left text-muted-foreground")}>
                 #
-              </th>
-              <th scope="col" className={cn(DOCUMENT_CELL, "w-28 bg-muted text-left font-semibold")}>
-                Status
               </th>
               {version.columns.map((column) => (
                 <th key={column.id} scope="col" className={cn(DOCUMENT_CELL, "bg-muted text-left font-semibold")}>
                   {column.name}
                 </th>
               ))}
-              <th scope="col" className={cn(DOCUMENT_CELL, "w-56 bg-muted text-left font-semibold")}>
-                Note
-              </th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={version.columns.length + 4} className={cn(DOCUMENT_CELL, "text-muted-foreground")}>
+                <td colSpan={version.columns.length + 2} className={cn(DOCUMENT_CELL, "text-muted-foreground")}>
                   No rows {filter === "all" ? "" : `marked ${STATUSES[filter].label}`}.
                 </td>
               </tr>
@@ -219,23 +214,17 @@ export function WorkspaceTable({ version, workspace }: { version: SpecVersionRea
                         }}
                       />
                     </td>
-                    <td className={cn(DOCUMENT_CELL, "text-muted-foreground tabular-nums")}>{number}</td>
-                    <td className={DOCUMENT_CELL}>
-                      <StatusBadge status={mark.status} />
+                    <td className={cn(DOCUMENT_CELL, "text-muted-foreground tabular-nums")}>
+                      <span className="flex items-center gap-1.5">
+                        {number}
+                        <RowInfo number={number} status={mark.status} note={mark.note} />
+                      </span>
                     </td>
                     {version.columns.map((column) => (
                       <td key={column.id} className={DOCUMENT_CELL}>
                         <DocumentValue column={column} value={row.values[column.id] ?? ""} />
                       </td>
                     ))}
-                    <td className={cn(DOCUMENT_CELL, "max-w-56")}>
-                      {mark.note && (
-                        <span className="flex items-start gap-1.5 text-xs" title={mark.note}>
-                          <StickyNote className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-                          <span className="line-clamp-3 whitespace-pre-line">{mark.note}</span>
-                        </span>
-                      )}
-                    </td>
                   </tr>
                 );
               })
@@ -244,5 +233,43 @@ export function WorkspaceTable({ version, workspace }: { version: SpecVersionRea
         </table>
       </div>
     </div>
+  );
+}
+
+type RowInfoProps = { number: number; status: RowStatus; note: string | null };
+
+/**
+ * Beside a row's number: a dot in its status's colour and a note icon, opening its status and
+ * note. Nothing for a row that's To do without a note. Clicking it doesn't select the row.
+ */
+function RowInfo({ number, status, note }: RowInfoProps) {
+  if (status === "todo" && !note) return null;
+  const label = `Row ${number}: ${STATUSES[status].label}${note ? ", with a note" : ""}`;
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label={label}
+          title={label}
+          onClick={(event) => event.stopPropagation()}
+          className="flex items-center gap-1 rounded-sm p-0.5 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {status !== "todo" && <span className={cn("size-2.5 rounded-full", STATUSES[status].bar)} aria-hidden />}
+          {note && <StickyNote className="size-3.5 text-muted-foreground" aria-hidden />}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="grid w-72 gap-2" onClick={(event) => event.stopPropagation()}>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-sm font-medium">Row {number}</span>
+          <StatusBadge status={status} />
+        </div>
+        {note ? (
+          <p className="text-sm whitespace-pre-line text-pretty">{note}</p>
+        ) : (
+          <p className="text-sm text-muted-foreground">No note.</p>
+        )}
+      </PopoverContent>
+    </Popover>
   );
 }

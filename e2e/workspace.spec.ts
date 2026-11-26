@@ -94,8 +94,11 @@ test("the programmer marks rows in their own workspace", async () => {
   await page.getByRole("button", { name: "Note" }).click();
   await page.getByRole("dialog").getByLabel("Note").fill("Check the units");
   await page.getByRole("dialog").getByRole("button", { name: "Save note" }).click();
-  await expect(page.getByText("Check the units").first()).toBeVisible();
+  // The indicator by the row's number shows its status and note
+  await page.getByRole("button", { name: "Row 1: Done, with a note" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Check the units");
   await shot(page, "ws-02-workspace");
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Clear selection" }).click();
   // Its colour (a tint) and its status (a coloured edge)
   const row = page.getByRole("row", { name: /ID/ });

@@ -51,16 +51,24 @@ const renderView = () =>
   );
 
 describe("WorkspaceView", () => {
-  it("shows your marks on an approved version's table", () => {
+  it("shows your marks on an approved version's table", async () => {
     status = "approved";
     renderView();
     expect(screen.getByText("1 of 3", { exact: false })).toBeInTheDocument();
     expect(screen.getByText(/Carried over from your workspace on v1/)).toBeInTheDocument();
     const first = screen.getByRole("row", { name: /ID/ });
     expect(first).toHaveClass("bg-mark-sky/20");
-    expect(within(first).getByText("Done")).toBeInTheDocument();
-    expect(within(first).getByText("Checked")).toBeInTheDocument();
-    expect(within(screen.getByRole("row", { name: /TIME/ })).getByText("To do")).toBeInTheDocument();
+    // No status or note columns: an indicator by the row's number opens them
+    expect(screen.queryByRole("columnheader", { name: "Status" })).not.toBeInTheDocument();
+    const indicator = within(first).getByRole("button", { name: "Row 1: Done, with a note" });
+    // To do without a note: just the number
+    expect(within(screen.getByRole("row", { name: /TIME/ })).queryByRole("button")).not.toBeInTheDocument();
+    await userEvent.click(indicator);
+    const popover = await screen.findByRole("dialog");
+    expect(popover).toHaveTextContent("Done");
+    expect(popover).toHaveTextContent("Checked");
+    // Opening it doesn't select the row
+    expect(screen.queryByText("1 row selected")).not.toBeInTheDocument();
   });
 
   it("selects rows: one by click, a range with Shift", async () => {
@@ -74,7 +82,7 @@ describe("WorkspaceView", () => {
     await user.keyboard("{/Shift}");
     expect(screen.getByText("3 rows selected")).toBeInTheDocument();
     // Only the rows marked Done
-    await userEvent.click(screen.getByRole("button", { name: /Done/ }));
+    await userEvent.click(screen.getByRole("button", { name: /^Done/ }));
     expect(screen.getAllByRole("row")).toHaveLength(2); // the header and ID
   });
 
