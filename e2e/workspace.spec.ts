@@ -4,7 +4,7 @@ import { API, buildSpec, e2eEmail, emailLink, headers, ok, signUp } from "./help
 
 /**
  * An approved version's programmers and private workspaces, in a real browser: the owner
- * assigns a programmer, whose marks show in their own workspace; the owner sees their counts.
+ * assigns a programmer, who marks rows in their own workspace; the owner sees their counts.
  * Needs the dev servers and Mailpit. Set E2E_SHOTS to a folder to save screenshots.
  */
 
@@ -72,39 +72,43 @@ test("the owner assigns a programmer among the people with access", async () => 
   await expect(main).toContainText("0 of 2 done");
 });
 
-test("the programmer's own marks show in their workspace", async () => {
-  const { page, context } = programmer;
+test("the programmer marks rows in their own workspace", async () => {
+  const { page } = programmer;
   // The assignment's notification leads to the workspace
   await page.goto("/dashboard");
   await page.getByRole("button", { name: /Notifications, \d+ unread/ }).click({ timeout: 90_000 });
   await page.getByRole("button", { name: /assigned you as main programmer/ }).click();
   await expect(page).toHaveURL((url) => url.pathname === `${versionPath}/workspace`);
-  await expect(page.getByRole("row", { name: /ID/ })).toBeVisible({ timeout: 90_000 });
+  const first = page.getByRole("row", { name: /ID/ });
+  await expect(first).toBeVisible({ timeout: 90_000 });
 
-  // Marks are set through the API for now (the workspace has no controls for them yet)
-  const version = await ok(await context.request.get(`${API}${versionPath}`));
-  const rowIds = version.rows.map((row: { id: string }) => row.id);
-  await ok(
-    await context.request.patch(`${API}${versionPath}/workspace/marks`, {
-      headers,
-      data: { rowIds, status: "done", color: "sky", note: "Check the units" },
-    }),
-  );
-  await page.reload();
+  // Select both rows (click, then Shift-click), right-click them: the menu acts on both
+  await first.click();
+  await page.getByRole("row", { name: /TIME/ }).click({ modifiers: ["Shift"] });
+  await page.getByRole("row", { name: /TIME/ }).click({ button: "right" });
+  const menu = page.getByRole("menu");
+  await expect(menu).toContainText("2 rows selected");
+  await shot(page, "ws-02-menu");
+  await menu.getByRole("menuitem", { name: "Status" }).click();
+  await page.getByRole("menuitemradio", { name: "Done" }).click();
+  await expect(first.locator("td").first()).toHaveClass(/border-l-status-approved-foreground/, { timeout: 90_000 });
 
-  // Its colour (a tint), its status (a coloured edge) and an indicator opening status and note
-  const row = page.getByRole("row", { name: /ID/ });
-  await expect(row).toHaveClass(/bg-mark-sky\/20/, { timeout: 90_000 });
-  await expect(row.locator("td").first()).toHaveClass(/border-l-status-approved-foreground/);
+  await first.click({ button: "right" });
+  await page.getByRole("menu").getByRole("menuitem", { name: "Colour" }).click();
+  await page.getByRole("menuitem", { name: "sky" }).click();
+  await expect(first).toHaveClass(/bg-mark-sky\/20/);
+
+  await first.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Add note…" }).click();
+  const dialog = page.getByRole("dialog", { name: "Note on 2 rows" });
+  await dialog.getByLabel("Note").fill("Check the units");
+  await dialog.getByRole("button", { name: "Save note" }).click();
+  await expect(dialog).toBeHidden();
+
+  // The indicator by the row's number opens its status and note
   await page.getByRole("button", { name: "Row 1: Done, with a note" }).click();
   await expect(page.getByRole("dialog")).toContainText("Check the units");
-  await page.keyboard.press("Escape");
-
-  // Click the first row, Shift-click the second: both selected
-  await row.click();
-  await page.getByRole("row", { name: /TIME/ }).click({ modifiers: ["Shift"] });
-  await expect(page.getByRole("checkbox", { name: "Select row 2" })).toBeChecked();
-  await shot(page, "ws-02-workspace");
+  await shot(page, "ws-03-workspace");
 });
 
 test("the owner sees the programmer's counts, not their marks", async () => {
@@ -112,7 +116,7 @@ test("the owner sees the programmer's counts, not their marks", async () => {
   await page.goto(versionPath);
   const main = page.getByRole("region", { name: "Main programmers" });
   await expect(main.getByText("2 of 2 done")).toBeVisible({ timeout: 90_000 });
-  await shot(page, "ws-03-owner");
+  await shot(page, "ws-04-owner");
 
   // The owner's own workspace is untouched
   await page.goto(`${versionPath}/workspace`);
