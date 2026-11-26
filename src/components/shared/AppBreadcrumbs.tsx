@@ -1,40 +1,22 @@
-import Link from "next/link";
-import { Fragment } from "react";
+"use client";
 
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+import { useEffect } from "react";
 
-export type Crumb = { label: string; href?: string };
+import { type Crumb, useSetCrumbs } from "@/components/app-shell/TopbarBreadcrumbs";
 
-/** "Projects / BX-100 / 1001 / SPEC-1001-PPK". The last item is the current page. */
+export type { Crumb };
+
+/**
+ * The page's place: "Projects / BX-100 / 1001 / SPEC-1001-PPK" (the last item is the page).
+ * Shown in the top bar, not where it's rendered: it renders nothing itself.
+ */
 export function AppBreadcrumbs({ items }: { items: Crumb[] }) {
-  return (
-    <Breadcrumb>
-      <BreadcrumbList>
-        {items.map((item, index) => {
-          const last = index === items.length - 1;
-          return (
-            <Fragment key={`${item.label}-${index}`}>
-              <BreadcrumbItem>
-                {last || !item.href ? (
-                  <BreadcrumbPage>{item.label}</BreadcrumbPage>
-                ) : (
-                  <BreadcrumbLink asChild>
-                    <Link href={item.href}>{item.label}</Link>
-                  </BreadcrumbLink>
-                )}
-              </BreadcrumbItem>
-              {!last && <BreadcrumbSeparator />}
-            </Fragment>
-          );
-        })}
-      </BreadcrumbList>
-    </Breadcrumb>
-  );
+  const setCrumbs = useSetCrumbs();
+  // By value: pages build a new list on every render
+  const key = JSON.stringify(items);
+  useEffect(() => {
+    setCrumbs(JSON.parse(key) as Crumb[]);
+    return () => setCrumbs(null);
+  }, [key, setCrumbs]);
+  return null;
 }
