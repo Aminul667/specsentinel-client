@@ -1,8 +1,8 @@
 # API coverage
 
-Which SpecSentinel API endpoints the frontend uses. Generated on 2026-11-25 by `pnpm api:coverage`; don't edit by hand.
+Which SpecSentinel API endpoints the frontend uses. Generated on 2026-11-26 by `pnpm api:coverage`; don't edit by hand.
 
-**73 of 74** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
+**77 of 78** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
 
 For each endpoint's inputs and outputs, see the backend's interactive docs (`/docs`).
 
@@ -77,7 +77,7 @@ For each endpoint's inputs and outputs, see the backend's interactive docs (`/do
 | `POST /v1/specs/{spec_id}/versions` | Create a specification's v1 as a draft, from its output dataset (setup step 1). | ✅ Used | `features/specs/components/VersionPages.tsx`<br>`features/specs/content.ts` |
 | `POST /v1/specs/{spec_id}/versions/next` | Start the next version as a draft copy of the latest one, once that is approved. | ✅ Used | `features/specs/components/SpecView.tsx` |
 | `DELETE /v1/specs/{spec_id}/versions/{number}` | Delete the latest version while it's a draft or has changes requested (owners only). | ✅ Used | `features/specs/components/SpecView.tsx` |
-| `GET /v1/specs/{spec_id}/versions/{number}` | One version of a specification with its content. | ✅ Used | `features/specs/components/TableStep.tsx`<br>`features/specs/components/VersionPages.tsx` |
+| `GET /v1/specs/{spec_id}/versions/{number}` | One version of a specification with its content. | ✅ Used | `features/specs/components/TableStep.tsx`<br>`features/specs/components/VersionPages.tsx`<br>`features/specs/components/WorkspaceView.test.tsx`<br>`features/specs/components/WorkspaceView.tsx` |
 | `GET /v1/specs/{spec_id}/versions/{number}/compare` | What changed between two versions: output, sources, columns, rows and cells, texts. | ✅ Used | `features/specs/components/CompareView.test.tsx`<br>`features/specs/components/CompareView.tsx` |
 | `PUT /v1/specs/{spec_id}/versions/{number}/output` | Replace a draft version's output dataset. | ✅ Used | `features/specs/components/VersionPages.tsx` |
 | `PUT /v1/specs/{spec_id}/versions/{number}/sources` | Replace a draft version's source datasets (at least one). | ✅ Used | `features/specs/components/VersionPages.tsx`<br>`features/specs/content.ts` |
@@ -123,7 +123,7 @@ For each endpoint's inputs and outputs, see the backend's interactive docs (`/do
 
 | Endpoint | What it does | Status | Used in |
 | --- | --- | --- | --- |
-| `GET /v1/specs/{spec_id}/mentionable` | Who you can @mention in comments on this specification (everyone who can see it). | ✅ Used | `features/comments/useThreadActions.ts` |
+| `GET /v1/specs/{spec_id}/mentionable` | Who you can @mention in comments on this specification (everyone who can see it). | ✅ Used | `features/comments/useThreadActions.ts`<br>`features/programming/components/ProgrammersCard.tsx` |
 | `GET /v1/specs/{spec_id}/versions/{number}/threads` | The version's comment threads, open and resolved, oldest first. | ✅ Used | `features/comments/useThreadActions.ts`<br>`features/comments/useVersionComments.tsx`<br>`features/reviews/components/ReviewPanel.test.tsx`<br>`features/reviews/components/ReviewPanel.tsx` |
 | `POST /v1/specs/{spec_id}/versions/{number}/threads` | Comment on a cell or a row of the table, starting a thread (not on approved versions). | ✅ Used | `features/comments/useThreadActions.ts` |
 | `POST /v1/specs/{spec_id}/versions/{number}/threads/{thread_id}/comments` | Reply in an open thread (people mentioned are emailed). | ✅ Used | `features/comments/components/CommentForm.tsx`<br>`features/comments/useThreadActions.ts` |
@@ -135,9 +135,18 @@ For each endpoint's inputs and outputs, see the backend's interactive docs (`/do
 
 | Endpoint | What it does | Status | Used in |
 | --- | --- | --- | --- |
-| `GET /v1/notifications` | Your latest notifications (newest first), with how many are unread. | ✅ Used | `features/notifications/components/NotificationBell.test.tsx`<br>`features/notifications/components/NotificationBell.tsx` |
+| `GET /v1/notifications` | Your latest notifications (newest first; all, unread or read), with how many are unread. | ✅ Used | `features/notifications/components/NotificationBell.test.tsx`<br>`features/notifications/components/NotificationBell.tsx` |
 | `GET /v1/notifications/unread-count` | How many of your notifications are unread (cheap to poll for the bell). | ✅ Used | `features/notifications/components/NotificationBell.test.tsx`<br>`features/notifications/components/NotificationBell.tsx` |
 | `POST /v1/notifications/{notification_id}/read` | Mark one of your notifications read (it then stays out of your digest). | ✅ Used | `features/notifications/components/NotificationBell.test.tsx`<br>`features/notifications/components/NotificationBell.tsx` |
 | `POST /v1/notifications/read-all` | Mark all your notifications read. | ✅ Used | `features/notifications/components/NotificationBell.test.tsx`<br>`features/notifications/components/NotificationBell.tsx` |
 | `GET /v1/notifications/settings` | How you get mention emails (everything else is emailed straight away). | ✅ Used | `features/settings/components/NotificationsSection.test.tsx`<br>`features/settings/components/NotificationsSection.tsx` |
 | `PUT /v1/notifications/settings` | Choose mention emails immediately, in a digest or never, and how often digests come. | ✅ Used | `features/settings/components/NotificationsSection.test.tsx`<br>`features/settings/components/NotificationsSection.tsx` |
+
+## programming
+
+| Endpoint | What it does | Status | Used in |
+| --- | --- | --- | --- |
+| `GET /v1/specs/{spec_id}/versions/{number}/workspace` | Your own private marks on an approved version: each variable's status, colour and note. | ✅ Used | `features/programming/components/WorkspaceTable.tsx`<br>`features/specs/components/WorkspaceView.test.tsx`<br>`features/specs/components/WorkspaceView.tsx` |
+| `PATCH /v1/specs/{spec_id}/versions/{number}/workspace/marks` | Set the status, colour or note of rows in your own workspace (fields left out are kept). | ✅ Used | `features/programming/components/WorkspaceTable.tsx`<br>`features/specs/components/WorkspaceView.test.tsx` |
+| `GET /v1/specs/{spec_id}/versions/{number}/assignments` | Who is assigned to an approved version as main and QC programmer (owners also see each one's progress counts). | ✅ Used | `features/programming/components/ProgrammersCard.tsx` |
+| `PUT /v1/specs/{spec_id}/versions/{number}/assignments` | Choose the main and QC programmers (owners only), among people who already have access. | ✅ Used | `features/programming/components/ProgrammersCard.tsx` |

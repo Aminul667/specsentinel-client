@@ -5,6 +5,9 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './assignmentRead';
+export * from './assignmentRole';
+export * from './assignmentsUpdate';
 export * from './authGoogleLoginParams';
 export * from './authProvider';
 export * from './cellChange';
@@ -35,10 +38,12 @@ export * from './invitationPreview';
 export * from './invitationPreviewStatus';
 export * from './invitationRead';
 export * from './loginRequest';
+export * from './marksUpdate';
 export * from './memberRead';
 export * from './memberRole';
 export * from './messageResponse';
 export * from './myInvitation';
+export * from './myWorkspaceRead';
 export * from './notificationKind';
 export * from './notificationList';
 export * from './notificationRead';
@@ -76,8 +81,10 @@ export * from './rowChange';
 export * from './rowChangeValues';
 export * from './rowCreate';
 export * from './rowCreateValues';
+export * from './rowMarkRead';
 export * from './rowMove';
 export * from './rowSaved';
+export * from './rowStatus';
 export * from './rowsUpdate';
 export * from './rowsUpdateNewRowsItem';
 export * from './rowValuesUpdate';
@@ -105,6 +112,7 @@ export * from './specVersionCreate';
 export * from './specVersionRead';
 export * from './specVersionStatus';
 export * from './specVersionSummary';
+export * from './statusCounts';
 export * from './studyCreate';
 export * from './studyRead';
 export * from './studyRef';

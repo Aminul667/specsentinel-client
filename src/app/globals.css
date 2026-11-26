@@ -68,6 +68,16 @@
   --color-greeting-morning: var(--greeting-morning);
   --color-greeting-afternoon: var(--greeting-afternoon);
   --color-greeting-evening: var(--greeting-evening);
+  --color-mark-sky: var(--mark-sky);
+  --color-mark-blue: var(--mark-blue);
+  --color-mark-indigo: var(--mark-indigo);
+  --color-mark-violet: var(--mark-violet);
+  --color-mark-purple: var(--mark-purple);
+  --color-mark-fuchsia: var(--mark-fuchsia);
+  --color-mark-pink: var(--mark-pink);
+  --color-mark-cyan: var(--mark-cyan);
+  --color-mark-teal: var(--mark-teal);
+  --color-mark-plum: var(--mark-plum);
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -147,6 +157,17 @@
   --greeting-morning: oklch(0.55 0.13 60);
   --greeting-afternoon: oklch(0.52 0.1 200);
   --greeting-evening: oklch(0.5 0.15 275);
+  /* Row colours people pick in their workspace (status colours are reserved for statuses) */
+  --mark-sky: oklch(0.7 0.12 230);
+  --mark-blue: oklch(0.6 0.16 260);
+  --mark-indigo: oklch(0.53 0.17 275);
+  --mark-violet: oklch(0.57 0.19 295);
+  --mark-purple: oklch(0.55 0.2 312);
+  --mark-fuchsia: oklch(0.62 0.22 330);
+  --mark-pink: oklch(0.7 0.15 350);
+  --mark-cyan: oklch(0.72 0.12 205);
+  --mark-teal: oklch(0.62 0.1 185);
+  --mark-plum: oklch(0.45 0.12 330);
 
   /* Sidebar (signed-in area) */
   --sidebar: oklch(0.975 0.006 200);
@@ -202,6 +223,16 @@
   --greeting-morning: oklch(0.82 0.13 80);
   --greeting-afternoon: oklch(0.7 0.11 195);
   --greeting-evening: oklch(0.76 0.12 275);
+  --mark-sky: oklch(0.75 0.11 230);
+  --mark-blue: oklch(0.7 0.14 260);
+  --mark-indigo: oklch(0.67 0.14 275);
+  --mark-violet: oklch(0.7 0.16 295);
+  --mark-purple: oklch(0.7 0.16 312);
+  --mark-fuchsia: oklch(0.74 0.17 330);
+  --mark-pink: oklch(0.78 0.12 350);
+  --mark-cyan: oklch(0.78 0.11 205);
+  --mark-teal: oklch(0.72 0.1 185);
+  --mark-plum: oklch(0.65 0.11 330);
 
   --sidebar: oklch(0.19 0.016 220);
   --sidebar-foreground: oklch(0.95 0.008 200);

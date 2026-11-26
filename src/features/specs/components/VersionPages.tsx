@@ -36,6 +36,7 @@ import { specCrumbs } from "../crumbs";
 import { DATASET_TYPES } from "../labels";
 import { SpecStatusBadge } from "./Badges";
 import { ReviewHistory } from "@/features/reviews/components/ReviewHistory";
+import { ProgrammersCard } from "@/features/programming/components/ProgrammersCard";
 import { ReviewPanel } from "@/features/reviews/components/ReviewPanel";
 import { CommentsButton } from "@/features/comments/components/CommentsButton";
 import { useVersionComments } from "@/features/comments/useVersionComments";
@@ -298,6 +299,7 @@ function VersionDetails({ version }: { version: SpecVersionRead }) {
         </Notice>
       )}
       <ReviewPanel specId={spec.id} version={version} ready={!incomplete} />
+      {version.status === "approved" && <ProgrammersCard version={version} />}
 
       <CollapsibleCard
         title="Output dataset"

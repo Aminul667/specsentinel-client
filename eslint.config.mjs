@@ -31,6 +31,11 @@ const eslintConfig = defineConfig([
       "no-restricted-syntax": ["error", ...noLiteralColours],
     },
   },
+  // Tests may use literal colours as data (e.g. checking which custom colours are refused)
+  {
+    files: ["src/**/*.test.{ts,tsx}"],
+    rules: { "no-restricted-syntax": "off" },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
