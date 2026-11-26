@@ -24,7 +24,7 @@ const COUNT_OF: Record<RowStatus, keyof StatusCounts> = {
   blocked: "blocked",
 };
 
-export const countOf = (counts: StatusCounts, status: RowStatus) => counts[COUNT_OF[status]];
+const countOf = (counts: StatusCounts, status: RowStatus) => counts[COUNT_OF[status]];
 
 /** "18 of 42 done", and a bar split by status (To do is the empty part). */
 export function ProgressBar({ counts, className }: { counts: StatusCounts; className?: string }) {

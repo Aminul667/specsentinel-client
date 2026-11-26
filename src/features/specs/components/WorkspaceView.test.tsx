@@ -1,4 +1,3 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -7,7 +6,6 @@ import type { MyWorkspaceRead, SpecVersionRead } from "@/api/generated/models";
 import { WorkspaceView } from "./WorkspaceView";
 
 let status: SpecVersionRead["status"] = "approved";
-const update = vi.fn();
 vi.mock("next/navigation", () => ({ useParams: () => ({ specId: "s1", version: "2" }) }));
 vi.mock("@/api/generated/endpoints/specs/specs", () => ({
   useSpecsGetVersion: () => ({
@@ -38,24 +36,15 @@ const workspace: MyWorkspaceRead = {
   copiedFrom: 1,
 };
 vi.mock("@/api/generated/endpoints/programming/programming", () => ({
-  getProgrammingGetMyWorkspaceQueryKey: () => ["workspace"],
   useProgrammingGetMyWorkspace: () => ({ isPending: false, isError: false, data: workspace }),
-  useProgrammingUpdateMyMarks: () => ({ mutateAsync: update, isPending: false }),
 }));
 
-const renderView = () =>
-  render(
-    <QueryClientProvider client={new QueryClient()}>
-      <WorkspaceView />
-    </QueryClientProvider>,
-  );
+const renderView = () => render(<WorkspaceView />);
 
 describe("WorkspaceView", () => {
   it("shows your marks on an approved version's table", async () => {
     status = "approved";
     renderView();
-    expect(screen.getByText("1 of 3", { exact: false })).toBeInTheDocument();
-    expect(screen.getByText(/Carried over from your workspace on v1/)).toBeInTheDocument();
     const first = screen.getByRole("row", { name: /ID/ });
     expect(first).toHaveClass("bg-mark-sky/20");
     // No status or note columns: an indicator by the row's number opens them
@@ -68,22 +57,21 @@ describe("WorkspaceView", () => {
     expect(popover).toHaveTextContent("Done");
     expect(popover).toHaveTextContent("Checked");
     // Opening it doesn't select the row
-    expect(screen.queryByText("1 row selected")).not.toBeInTheDocument();
+    expect(within(first).getByRole("checkbox")).not.toBeChecked();
   });
 
   it("selects rows: one by click, a range with Shift", async () => {
     status = "approved";
     renderView();
+    const checked = () =>
+      screen.getAllByRole("checkbox", { name: /Select row/ }).filter((box) => box.dataset.state === "checked");
     await userEvent.click(screen.getByRole("row", { name: /ID/ }));
-    expect(screen.getByText("1 row selected")).toBeInTheDocument();
+    expect(checked()).toHaveLength(1);
     const user = userEvent.setup();
     await user.keyboard("{Shift>}");
     await user.click(screen.getByRole("row", { name: /DV/ }));
     await user.keyboard("{/Shift}");
-    expect(screen.getByText("3 rows selected")).toBeInTheDocument();
-    // Only the rows marked Done
-    await userEvent.click(screen.getByRole("button", { name: /^Done/ }));
-    expect(screen.getAllByRole("row")).toHaveLength(2); // the header and ID
+    expect(checked()).toHaveLength(3);
   });
 
   it("explains that only approved versions have one", () => {
