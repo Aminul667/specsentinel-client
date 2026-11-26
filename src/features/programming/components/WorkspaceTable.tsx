@@ -34,12 +34,14 @@ export function WorkspaceTable({ version, workspace }: { version: SpecVersionRea
 
   return (
     <div className="grid gap-4">
-      <div className="overflow-x-auto">
+      {/* Scrolls both ways inside the screen so the header row stays in view */}
+      <div className="max-h-[calc(100svh-6rem)] overflow-auto md:max-h-[calc(100svh-8rem)]">
         <table className="w-full min-w-max border-collapse text-sm">
           <caption className="sr-only">
             {version.label}: {version.rows.length} variables. Select rows to mark their status, colour or note.
           </caption>
-          <thead>
+          {/* Sticky cells lose collapsed borders, so the shadow draws the line under the header */}
+          <thead className="sticky top-0 z-10 shadow-[0_1px_0_var(--color-border)]">
             <tr>
               <th scope="col" className={cn(DOCUMENT_CELL, "w-10 bg-muted")}>
                 <Checkbox
