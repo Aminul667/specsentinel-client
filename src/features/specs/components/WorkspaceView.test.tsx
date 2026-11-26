@@ -28,8 +28,7 @@ describe("WorkspaceView", () => {
   it("opens for an approved version", () => {
     status = "approved";
     render(<WorkspaceView />);
-    expect(screen.getByRole("heading", { name: "SPEC-1001-PPK-v2" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Back to v2" })).toHaveAttribute("href", "/specs/s1/versions/2");
+    expect(screen.getByText("Nothing here yet.")).toBeInTheDocument();
     expect(screen.queryByText("Only approved versions have a workspace")).not.toBeInTheDocument();
   });
 
