@@ -2,7 +2,7 @@
 
 Which SpecSentinel API endpoints the frontend uses. Generated on 2026-11-26 by `pnpm api:coverage`; don't edit by hand.
 
-**77 of 78** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
+**80 of 81** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
 
 For each endpoint's inputs and outputs, see the backend's interactive docs (`/docs`).
 
@@ -147,6 +147,9 @@ For each endpoint's inputs and outputs, see the backend's interactive docs (`/do
 | Endpoint | What it does | Status | Used in |
 | --- | --- | --- | --- |
 | `GET /v1/specs/{spec_id}/versions/{number}/workspace` | Your own private marks on an approved version: each variable's status, colour and note. | ✅ Used | `features/programming/components/WorkspaceTable.tsx`<br>`features/specs/components/WorkspaceView.test.tsx`<br>`features/specs/components/WorkspaceView.tsx` |
-| `PATCH /v1/specs/{spec_id}/versions/{number}/workspace/marks` | Set the status, colour or note of rows in your own workspace (fields left out are kept). | ✅ Used | `features/programming/components/WorkspaceTable.tsx`<br>`features/specs/components/WorkspaceView.test.tsx` |
+| `PATCH /v1/specs/{spec_id}/versions/{number}/workspace/marks` | Set the status, colour, note or group of rows in your own workspace (fields left out are kept). | ✅ Used | `features/programming/components/WorkspaceTable.tsx`<br>`features/specs/components/WorkspaceView.test.tsx` |
+| `POST /v1/specs/{spec_id}/versions/{number}/workspace/groups` | Create a group in your own workspace (a name and a colour), optionally with rows in it. | ✅ Used | `features/programming/components/GroupDialog.tsx`<br>`features/programming/components/WorkspaceTable.tsx`<br>`features/specs/components/WorkspaceView.test.tsx` |
+| `PATCH /v1/specs/{spec_id}/versions/{number}/workspace/groups/{group_id}` | Rename or recolour one of your groups. | ✅ Used | `features/programming/components/WorkspaceTable.tsx`<br>`features/specs/components/WorkspaceView.test.tsx` |
+| `DELETE /v1/specs/{spec_id}/versions/{number}/workspace/groups/{group_id}` | Delete one of your groups: its rows stay in your workspace, no longer grouped. | ✅ Used | `features/programming/components/WorkspaceTable.tsx`<br>`features/specs/components/WorkspaceView.test.tsx` |
 | `GET /v1/specs/{spec_id}/versions/{number}/assignments` | Who is assigned to an approved version as main and QC programmer (owners also see each one's progress counts). | ✅ Used | `features/programming/components/ProgrammersCard.tsx` |
 | `PUT /v1/specs/{spec_id}/versions/{number}/assignments` | Choose the main and QC programmers (owners only), among people who already have access. | ✅ Used | `features/programming/components/ProgrammersCard.tsx` |

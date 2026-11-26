@@ -28,7 +28,14 @@ export const ProgrammingGetMyWorkspaceResponse = zod.object({
   "status": zod.enum(['todo', 'in_progress', 'done', 'blocked']).describe('Where a variable stands in someone\'s own workspace (each status has a fixed colour).'),
   "color": zod.union([zod.string(),zod.null()]),
   "note": zod.union([zod.string(),zod.null()]),
+  "groupId": zod.union([zod.uuid(),zod.null()]),
   "updatedAt": zod.iso.datetime({"offset":true})
+})),
+  "groups": zod.array(zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "color": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true})
 })),
   "counts": zod.object({
   "todo": zod.int(),
@@ -41,7 +48,8 @@ export const ProgrammingGetMyWorkspaceResponse = zod.object({
 }).describe('Your own marks on an approved version (rows without one are To do, no colour, no note).')
 
 /**
- * Set the status, colour or note of rows in your own workspace (fields left out are kept).
+ * Set the status, colour, note or group of rows in your own workspace (fields left out
+ * are kept).
  * @summary Update My Marks
  */
 
@@ -64,8 +72,9 @@ export const ProgrammingUpdateMyMarksBody = zod.object({
   "rowIds": zod.array(zod.string().regex(programmingUpdateMyMarksBodyRowIdsItemRegExp)).min(1).max(programmingUpdateMyMarksBodyRowIdsMax),
   "status": zod.union([zod.enum(['todo', 'in_progress', 'done', 'blocked']).describe('Where a variable stands in someone\'s own workspace (each status has a fixed colour).'),zod.null()]).optional(),
   "color": zod.union([zod.string().regex(programmingUpdateMyMarksBodyColorOneRegExp),zod.null()]).optional(),
-  "note": zod.union([zod.string().max(programmingUpdateMyMarksBodyNoteOneMax),zod.null()]).optional()
-}).describe('Set the status, colour or note of the rows picked; leave a field out to keep it.')
+  "note": zod.union([zod.string().max(programmingUpdateMyMarksBodyNoteOneMax),zod.null()]).optional(),
+  "groupId": zod.union([zod.uuid(),zod.null()]).optional()
+}).describe('Set the status, colour, note or group of the rows picked; leave a field out to keep it.')
 
 export const ProgrammingUpdateMyMarksResponse = zod.object({
   "marks": zod.array(zod.object({
@@ -73,7 +82,153 @@ export const ProgrammingUpdateMyMarksResponse = zod.object({
   "status": zod.enum(['todo', 'in_progress', 'done', 'blocked']).describe('Where a variable stands in someone\'s own workspace (each status has a fixed colour).'),
   "color": zod.union([zod.string(),zod.null()]),
   "note": zod.union([zod.string(),zod.null()]),
+  "groupId": zod.union([zod.uuid(),zod.null()]),
   "updatedAt": zod.iso.datetime({"offset":true})
+})),
+  "groups": zod.array(zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "color": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true})
+})),
+  "counts": zod.object({
+  "todo": zod.int(),
+  "inProgress": zod.int(),
+  "done": zod.int(),
+  "blocked": zod.int(),
+  "total": zod.int()
+}),
+  "copiedFrom": zod.union([zod.int(),zod.null()])
+}).describe('Your own marks on an approved version (rows without one are To do, no colour, no note).')
+
+/**
+ * Create a group in your own workspace (a name and a colour), optionally with rows in it.
+ *
+ * Rows already in another group move to this one.
+ * @summary Create My Group
+ */
+
+
+
+export const ProgrammingCreateMyGroupParams = zod.object({
+  "spec_id": zod.uuid(),
+  "number": zod.int().min(1)
+})
+
+export const programmingCreateMyGroupBodyNameMax = 60;
+
+export const programmingCreateMyGroupBodyColorRegExp = new RegExp('^(#[0-9a-fA-F]{6}|sky|blue|indigo|violet|purple|fuchsia|pink|cyan|teal|plum)$');
+export const programmingCreateMyGroupBodyRowIdsItemRegExp = new RegExp('^[a-z0-9]{1,32}$');
+export const programmingCreateMyGroupBodyRowIdsMax = 500;
+
+
+
+export const ProgrammingCreateMyGroupBody = zod.object({
+  "name": zod.string().min(1).max(programmingCreateMyGroupBodyNameMax),
+  "color": zod.string().regex(programmingCreateMyGroupBodyColorRegExp),
+  "rowIds": zod.array(zod.string().regex(programmingCreateMyGroupBodyRowIdsItemRegExp)).max(programmingCreateMyGroupBodyRowIdsMax).optional()
+}).describe('A new group in your workspace, and the rows to put in it (moved from their group).')
+
+export const ProgrammingCreateMyGroupResponse = zod.object({
+  "marks": zod.array(zod.object({
+  "rowId": zod.string(),
+  "status": zod.enum(['todo', 'in_progress', 'done', 'blocked']).describe('Where a variable stands in someone\'s own workspace (each status has a fixed colour).'),
+  "color": zod.union([zod.string(),zod.null()]),
+  "note": zod.union([zod.string(),zod.null()]),
+  "groupId": zod.union([zod.uuid(),zod.null()]),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})),
+  "groups": zod.array(zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "color": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true})
+})),
+  "counts": zod.object({
+  "todo": zod.int(),
+  "inProgress": zod.int(),
+  "done": zod.int(),
+  "blocked": zod.int(),
+  "total": zod.int()
+}),
+  "copiedFrom": zod.union([zod.int(),zod.null()])
+}).describe('Your own marks on an approved version (rows without one are To do, no colour, no note).')
+
+/**
+ * Rename or recolour one of your groups.
+ * @summary Update My Group
+ */
+
+
+
+export const ProgrammingUpdateMyGroupParams = zod.object({
+  "spec_id": zod.uuid(),
+  "number": zod.int().min(1),
+  "group_id": zod.uuid()
+})
+
+export const programmingUpdateMyGroupBodyNameOneMax = 60;
+
+export const programmingUpdateMyGroupBodyColorOneRegExp = new RegExp('^(#[0-9a-fA-F]{6}|sky|blue|indigo|violet|purple|fuchsia|pink|cyan|teal|plum)$');
+
+
+export const ProgrammingUpdateMyGroupBody = zod.object({
+  "name": zod.union([zod.string().min(1).max(programmingUpdateMyGroupBodyNameOneMax),zod.null()]).optional(),
+  "color": zod.union([zod.string().regex(programmingUpdateMyGroupBodyColorOneRegExp),zod.null()]).optional()
+}).describe('Rename or recolour a group; leave a field out to keep it.')
+
+export const ProgrammingUpdateMyGroupResponse = zod.object({
+  "marks": zod.array(zod.object({
+  "rowId": zod.string(),
+  "status": zod.enum(['todo', 'in_progress', 'done', 'blocked']).describe('Where a variable stands in someone\'s own workspace (each status has a fixed colour).'),
+  "color": zod.union([zod.string(),zod.null()]),
+  "note": zod.union([zod.string(),zod.null()]),
+  "groupId": zod.union([zod.uuid(),zod.null()]),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})),
+  "groups": zod.array(zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "color": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true})
+})),
+  "counts": zod.object({
+  "todo": zod.int(),
+  "inProgress": zod.int(),
+  "done": zod.int(),
+  "blocked": zod.int(),
+  "total": zod.int()
+}),
+  "copiedFrom": zod.union([zod.int(),zod.null()])
+}).describe('Your own marks on an approved version (rows without one are To do, no colour, no note).')
+
+/**
+ * Delete one of your groups: its rows stay in your workspace, no longer grouped.
+ * @summary Delete My Group
+ */
+
+
+
+export const ProgrammingDeleteMyGroupParams = zod.object({
+  "spec_id": zod.uuid(),
+  "number": zod.int().min(1),
+  "group_id": zod.uuid()
+})
+
+export const ProgrammingDeleteMyGroupResponse = zod.object({
+  "marks": zod.array(zod.object({
+  "rowId": zod.string(),
+  "status": zod.enum(['todo', 'in_progress', 'done', 'blocked']).describe('Where a variable stands in someone\'s own workspace (each status has a fixed colour).'),
+  "color": zod.union([zod.string(),zod.null()]),
+  "note": zod.union([zod.string(),zod.null()]),
+  "groupId": zod.union([zod.uuid(),zod.null()]),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})),
+  "groups": zod.array(zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "color": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true})
 })),
   "counts": zod.object({
   "todo": zod.int(),

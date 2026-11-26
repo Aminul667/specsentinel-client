@@ -28,7 +28,9 @@ import type {
   AssignmentsUpdate,
   ErrorResponse,
   MarksUpdate,
-  MyWorkspaceRead
+  MyWorkspaceRead,
+  RowGroupCreate,
+  RowGroupUpdate
 } from '../../models';
 
 import { apiFetch } from '../../../../lib/api/fetcher';
@@ -220,7 +222,8 @@ export const getProgrammingUpdateMyMarksUrl = (specId: string,
 }
 
 /**
- * Set the status, colour or note of rows in your own workspace (fields left out are kept).
+ * Set the status, colour, note or group of rows in your own workspace (fields left out
+ * are kept).
  * @summary Update My Marks
  */
 export const programmingUpdateMyMarks = async (specId: string,
@@ -275,7 +278,8 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ProgrammingUpdateMyMarksMutationVariables = {specId: string;number: number;data: MarksUpdate}
 
     /**
- * Set the status, colour or note of rows in your own workspace (fields left out are kept).
+ * Set the status, colour, note or group of rows in your own workspace (fields left out
+ * are kept).
  * @summary Update My Marks
  */
 export const useProgrammingUpdateMyMarks = <TError = ErrorType<ErrorResponse>,
@@ -287,6 +291,247 @@ export const useProgrammingUpdateMyMarks = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getProgrammingUpdateMyMarksMutationOptions(options), queryClient);
+    }
+    export const getProgrammingCreateMyGroupUrl = (specId: string,
+    number: number,) => {
+
+
+
+
+  return `/v1/specs/${specId}/versions/${number}/workspace/groups`
+}
+
+/**
+ * Create a group in your own workspace (a name and a colour), optionally with rows in it.
+ *
+ * Rows already in another group move to this one.
+ * @summary Create My Group
+ */
+export const programmingCreateMyGroup = async (specId: string,
+    number: number,
+    rowGroupCreate: RowGroupCreate, options?: Parameters<typeof apiFetch>[1]): Promise<MyWorkspaceRead> => {
+
+  return apiFetch<MyWorkspaceRead>(getProgrammingCreateMyGroupUrl(specId,number),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(rowGroupCreate)
+  }
+);}
+
+
+
+
+
+export const getProgrammingCreateMyGroupMutationKey = () => ['programmingCreateMyGroup'] as const;
+
+export const getProgrammingCreateMyGroupMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof programmingCreateMyGroup>>, TError,ProgrammingCreateMyGroupMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof programmingCreateMyGroup>>, TError,ProgrammingCreateMyGroupMutationVariables, TContext> => {
+
+const mutationKey = getProgrammingCreateMyGroupMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof programmingCreateMyGroup>>, ProgrammingCreateMyGroupMutationVariables> = (props) => {
+          const {specId,number,data} = props ?? {};
+
+          return  programmingCreateMyGroup(specId,number,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProgrammingCreateMyGroupMutationResult = NonNullable<Awaited<ReturnType<typeof programmingCreateMyGroup>>>
+    export type ProgrammingCreateMyGroupMutationBody = RowGroupCreate
+    export type ProgrammingCreateMyGroupMutationError = ErrorType<ErrorResponse>
+    export type ProgrammingCreateMyGroupMutationVariables = {specId: string;number: number;data: RowGroupCreate}
+
+    /**
+ * Create a group in your own workspace (a name and a colour), optionally with rows in it.
+ *
+ * Rows already in another group move to this one.
+ * @summary Create My Group
+ */
+export const useProgrammingCreateMyGroup = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof programmingCreateMyGroup>>, TError,ProgrammingCreateMyGroupMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof programmingCreateMyGroup>>,
+        TError,
+        ProgrammingCreateMyGroupMutationVariables,
+        TContext
+      > => {
+      return useMutation(getProgrammingCreateMyGroupMutationOptions(options), queryClient);
+    }
+    export const getProgrammingUpdateMyGroupUrl = (specId: string,
+    number: number,
+    groupId: string,) => {
+
+
+
+
+  return `/v1/specs/${specId}/versions/${number}/workspace/groups/${groupId}`
+}
+
+/**
+ * Rename or recolour one of your groups.
+ * @summary Update My Group
+ */
+export const programmingUpdateMyGroup = async (specId: string,
+    number: number,
+    groupId: string,
+    rowGroupUpdate: RowGroupUpdate, options?: Parameters<typeof apiFetch>[1]): Promise<MyWorkspaceRead> => {
+
+  return apiFetch<MyWorkspaceRead>(getProgrammingUpdateMyGroupUrl(specId,number,groupId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(rowGroupUpdate)
+  }
+);}
+
+
+
+
+
+export const getProgrammingUpdateMyGroupMutationKey = () => ['programmingUpdateMyGroup'] as const;
+
+export const getProgrammingUpdateMyGroupMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof programmingUpdateMyGroup>>, TError,ProgrammingUpdateMyGroupMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof programmingUpdateMyGroup>>, TError,ProgrammingUpdateMyGroupMutationVariables, TContext> => {
+
+const mutationKey = getProgrammingUpdateMyGroupMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof programmingUpdateMyGroup>>, ProgrammingUpdateMyGroupMutationVariables> = (props) => {
+          const {specId,number,groupId,data} = props ?? {};
+
+          return  programmingUpdateMyGroup(specId,number,groupId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProgrammingUpdateMyGroupMutationResult = NonNullable<Awaited<ReturnType<typeof programmingUpdateMyGroup>>>
+    export type ProgrammingUpdateMyGroupMutationBody = RowGroupUpdate
+    export type ProgrammingUpdateMyGroupMutationError = ErrorType<ErrorResponse>
+    export type ProgrammingUpdateMyGroupMutationVariables = {specId: string;number: number;groupId: string;data: RowGroupUpdate}
+
+    /**
+ * Rename or recolour one of your groups.
+ * @summary Update My Group
+ */
+export const useProgrammingUpdateMyGroup = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof programmingUpdateMyGroup>>, TError,ProgrammingUpdateMyGroupMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof programmingUpdateMyGroup>>,
+        TError,
+        ProgrammingUpdateMyGroupMutationVariables,
+        TContext
+      > => {
+      return useMutation(getProgrammingUpdateMyGroupMutationOptions(options), queryClient);
+    }
+    export const getProgrammingDeleteMyGroupUrl = (specId: string,
+    number: number,
+    groupId: string,) => {
+
+
+
+
+  return `/v1/specs/${specId}/versions/${number}/workspace/groups/${groupId}`
+}
+
+/**
+ * Delete one of your groups: its rows stay in your workspace, no longer grouped.
+ * @summary Delete My Group
+ */
+export const programmingDeleteMyGroup = async (specId: string,
+    number: number,
+    groupId: string, options?: Parameters<typeof apiFetch>[1]): Promise<MyWorkspaceRead> => {
+
+  return apiFetch<MyWorkspaceRead>(getProgrammingDeleteMyGroupUrl(specId,number,groupId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getProgrammingDeleteMyGroupMutationKey = () => ['programmingDeleteMyGroup'] as const;
+
+export const getProgrammingDeleteMyGroupMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof programmingDeleteMyGroup>>, TError,ProgrammingDeleteMyGroupMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof programmingDeleteMyGroup>>, TError,ProgrammingDeleteMyGroupMutationVariables, TContext> => {
+
+const mutationKey = getProgrammingDeleteMyGroupMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof programmingDeleteMyGroup>>, ProgrammingDeleteMyGroupMutationVariables> = (props) => {
+          const {specId,number,groupId} = props ?? {};
+
+          return  programmingDeleteMyGroup(specId,number,groupId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProgrammingDeleteMyGroupMutationResult = NonNullable<Awaited<ReturnType<typeof programmingDeleteMyGroup>>>
+
+    export type ProgrammingDeleteMyGroupMutationError = ErrorType<ErrorResponse>
+    export type ProgrammingDeleteMyGroupMutationVariables = {specId: string;number: number;groupId: string}
+
+    /**
+ * Delete one of your groups: its rows stay in your workspace, no longer grouped.
+ * @summary Delete My Group
+ */
+export const useProgrammingDeleteMyGroup = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof programmingDeleteMyGroup>>, TError,ProgrammingDeleteMyGroupMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof programmingDeleteMyGroup>>,
+        TError,
+        ProgrammingDeleteMyGroupMutationVariables,
+        TContext
+      > => {
+      return useMutation(getProgrammingDeleteMyGroupMutationOptions(options), queryClient);
     }
     export const getProgrammingListAssignmentsUrl = (specId: string,
     number: number,) => {

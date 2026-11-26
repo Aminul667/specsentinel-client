@@ -7,7 +7,7 @@
 import type { RowStatus } from './rowStatus';
 
 /**
- * Set the status, colour or note of the rows picked; leave a field out to keep it.
+ * Set the status, colour, note or group of the rows picked; leave a field out to keep it.
  */
 export interface MarksUpdate {
   /**
@@ -19,4 +19,5 @@ export interface MarksUpdate {
   status?: RowStatus | null;
   color?: string | null;
   note?: string | null;
+  groupId?: string | null;
 }

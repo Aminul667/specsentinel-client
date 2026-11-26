@@ -4,6 +4,7 @@
  * SpecSentinel API
  * OpenAPI spec version: 0.1.0
  */
+import type { RowGroupRead } from './rowGroupRead';
 import type { RowMarkRead } from './rowMarkRead';
 import type { StatusCounts } from './statusCounts';
 
@@ -12,6 +13,7 @@ import type { StatusCounts } from './statusCounts';
  */
 export interface MyWorkspaceRead {
   marks: RowMarkRead[];
+  groups: RowGroupRead[];
   counts: StatusCounts;
   copiedFrom: number | null;
 }

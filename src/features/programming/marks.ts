@@ -55,6 +55,11 @@ export function rowTint(color: string | null | undefined): { className?: string;
   return { style: { backgroundColor: `color-mix(in oklab, ${color} 20%, transparent)` } };
 }
 
+/** A colour shown in full (a swatch, a group's dot): a preset through its class, a custom one by style. */
+export function colorSwatch(color: string): { className?: string; style?: React.CSSProperties } {
+  return isPreset(color) ? { className: PRESETS[color].swatch } : { style: { backgroundColor: color } };
+}
+
 /** Hue (0-360), saturation and lightness (0-1) of "#rrggbb". */
 function hsl(hex: string): { h: number; s: number; l: number } {
   const [r, g, b] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255) as [number, number, number];

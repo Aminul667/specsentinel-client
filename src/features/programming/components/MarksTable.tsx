@@ -1,0 +1,179 @@
+"use client";
+
+import { StickyNote } from "lucide-react";
+
+import type { RowGroupRead, RowMarkRead, RowStatus, SpecColumn, SpecRow } from "@/api/generated/models";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { DOCUMENT_CELL, DocumentValue } from "@/features/specs/components/SpecDocument";
+import { cn } from "@/lib/utils";
+import { rowTint, STATUSES } from "../marks";
+import { ColorDot } from "./ColorDot";
+import { StatusBadge } from "./StatusParts";
+
+export type Mark = Pick<RowMarkRead, "status" | "color" | "note" | "groupId">;
+
+type MarksTableProps = {
+  /** For screen readers: what this table is. */
+  caption: string;
+  columns: SpecColumn[];
+  /** The rows to show, each with its number in the specification. */
+  rows: { row: SpecRow; number: number }[];
+  markOf: (rowId: string) => Mark;
+  selected: Set<string>;
+  /** Select (or, when all of them are, unselect) these rows. */
+  onToggleAll: (rowIds: string[]) => void;
+  /** A click on a row; `order` is this table's row order, for Shift ranges. */
+  onRowClick: (rowId: string, shift: boolean, order: string[]) => void;
+  onRowContextMenu: (rowId: string) => void;
+  /** Shows each grouped row's group by its number (the full table). */
+  groupOf?: (groupId: string) => RowGroupRead | undefined;
+};
+
+/**
+ * A workspace table: the specification's columns for some of its rows (all of them, or a
+ * group's), each row showing its colour, its status as a coloured edge, and an indicator by
+ * its number opening status and note. Scrolls inside the screen so the header stays in view.
+ */
+export function MarksTable({
+  caption,
+  columns,
+  rows,
+  markOf,
+  selected,
+  onToggleAll,
+  onRowClick,
+  onRowContextMenu,
+  groupOf,
+}: MarksTableProps) {
+  const order = rows.map(({ row }) => row.id);
+  const allSelected = order.length > 0 && order.every((id) => selected.has(id));
+  const someSelected = order.some((id) => selected.has(id));
+
+  return (
+    <div className="max-h-[calc(100svh-6rem)] overflow-auto md:max-h-[calc(100svh-8rem)]">
+      <table className="w-full min-w-max border-collapse text-sm">
+        <caption className="sr-only">{caption}</caption>
+        {/* Sticky cells lose collapsed borders, so the shadow draws the line under the header */}
+        <thead className="sticky top-0 z-10 shadow-[0_1px_0_var(--color-border)]">
+          <tr>
+            <th scope="col" className={cn(DOCUMENT_CELL, "w-10 bg-muted")}>
+              <Checkbox
+                aria-label={allSelected ? "Unselect these rows" : "Select every row here"}
+                checked={allSelected ? true : someSelected ? "indeterminate" : false}
+                onCheckedChange={() => onToggleAll(order)}
+              />
+            </th>
+            <th scope="col" className={cn(DOCUMENT_CELL, "w-16 bg-muted text-left text-muted-foreground")}>
+              #
+            </th>
+            {columns.map((column) => (
+              <th key={column.id} scope="col" className={cn(DOCUMENT_CELL, "bg-muted text-left font-semibold")}>
+                {column.name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.length === 0 ? (
+            <tr>
+              <td colSpan={columns.length + 2} className={cn(DOCUMENT_CELL, "text-muted-foreground")}>
+                No rows.
+              </td>
+            </tr>
+          ) : (
+            rows.map(({ row, number }) => {
+              const mark = markOf(row.id);
+              const isSelected = selected.has(row.id);
+              const tint = rowTint(mark.color);
+              const group = mark.groupId ? groupOf?.(mark.groupId) : undefined;
+              return (
+                <tr
+                  key={row.id}
+                  style={tint.style}
+                  aria-selected={isSelected}
+                  onClick={(event) => onRowClick(row.id, event.shiftKey, order)}
+                  onContextMenu={() => onRowContextMenu(row.id)}
+                  className={cn(
+                    "cursor-pointer",
+                    tint.className,
+                    isSelected && "outline-2 -outline-offset-2 outline-primary",
+                  )}
+                >
+                  <td className={cn(DOCUMENT_CELL, "border-l-4", STATUSES[mark.status].edge)}>
+                    <Checkbox
+                      aria-label={`Select row ${number}`}
+                      checked={isSelected}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onRowClick(row.id, event.shiftKey, order);
+                      }}
+                    />
+                  </td>
+                  <td className={cn(DOCUMENT_CELL, "text-muted-foreground tabular-nums")}>
+                    <span className="flex flex-wrap items-center gap-1.5">
+                      {number}
+                      <RowInfo number={number} status={mark.status} note={mark.note} />
+                      {group && (
+                        <span
+                          title={`In group ${group.name}`}
+                          className="inline-flex max-w-28 items-center gap-1 rounded-full border bg-background px-1.5 text-xs text-foreground"
+                        >
+                          <ColorDot color={group.color} className="size-2" />
+                          <span className="truncate">{group.name}</span>
+                        </span>
+                      )}
+                    </span>
+                  </td>
+                  {columns.map((column) => (
+                    <td key={column.id} className={DOCUMENT_CELL}>
+                      <DocumentValue column={column} value={row.values[column.id] ?? ""} />
+                    </td>
+                  ))}
+                </tr>
+              );
+            })
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+type RowInfoProps = { number: number; status: RowStatus; note: string | null };
+
+/**
+ * Beside a row's number: a dot in its status's colour and a note icon, opening its status and
+ * note. Nothing for a row that's To do without a note. Clicking it doesn't select the row.
+ */
+function RowInfo({ number, status, note }: RowInfoProps) {
+  if (status === "todo" && !note) return null;
+  const label = `Row ${number}: ${STATUSES[status].label}${note ? ", with a note" : ""}`;
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label={label}
+          title={label}
+          onClick={(event) => event.stopPropagation()}
+          className="flex items-center gap-1 rounded-sm p-0.5 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {status !== "todo" && <span className={cn("size-2.5 rounded-full", STATUSES[status].bar)} aria-hidden />}
+          {note && <StickyNote className="size-3.5 text-muted-foreground" aria-hidden />}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="grid w-72 gap-2" onClick={(event) => event.stopPropagation()}>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-sm font-medium">Row {number}</span>
+          <StatusBadge status={status} />
+        </div>
+        {note ? (
+          <p className="text-sm whitespace-pre-line text-pretty">{note}</p>
+        ) : (
+          <p className="text-sm text-muted-foreground">No note.</p>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}

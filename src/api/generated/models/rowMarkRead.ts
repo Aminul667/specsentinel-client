@@ -11,5 +11,6 @@ export interface RowMarkRead {
   status: RowStatus;
   color: string | null;
   note: string | null;
+  groupId: string | null;
   updatedAt: string;
 }

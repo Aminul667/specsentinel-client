@@ -32,15 +32,23 @@ vi.mock("@/api/generated/endpoints/specs/specs", () => ({
     },
   }),
 }));
-const workspace: MyWorkspaceRead = {
-  marks: [{ rowId: "r1", status: "done", color: "sky", note: "Checked", updatedAt: "2026-11-26T10:00:00Z" }],
+const plain: MyWorkspaceRead = {
+  marks: [
+    { rowId: "r1", status: "done", color: "sky", note: "Checked", groupId: null, updatedAt: "2026-11-26T10:00:00Z" },
+  ],
+  groups: [],
   counts: { todo: 2, inProgress: 0, done: 1, blocked: 0, total: 3 },
   copiedFrom: 1,
 };
+let workspace = plain;
+const createGroup = vi.fn();
 vi.mock("@/api/generated/endpoints/programming/programming", () => ({
   useProgrammingGetMyWorkspace: () => ({ isPending: false, isError: false, data: workspace }),
   getProgrammingGetMyWorkspaceQueryKey: () => ["workspace"],
   useProgrammingUpdateMyMarks: () => ({ mutateAsync: update, isPending: false }),
+  useProgrammingCreateMyGroup: () => ({ mutateAsync: createGroup, isPending: false }),
+  useProgrammingUpdateMyGroup: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useProgrammingDeleteMyGroup: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
 const renderView = () =>
@@ -51,6 +59,10 @@ const renderView = () =>
   );
 
 describe("WorkspaceView", () => {
+  beforeEach(() => {
+    workspace = plain;
+  });
+
   it("shows your marks on an approved version's table", async () => {
     status = "approved";
     renderView();
@@ -139,6 +151,60 @@ describe("WorkspaceView", () => {
       await userEvent.click(within(dialog).getByRole("button", { name: "Use this colour" }));
       expect(await within(dialog).findByText(/Too close to Done/)).toBeInTheDocument();
       expect(update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("groups", () => {
+    beforeEach(() => {
+      update.mockReset().mockResolvedValue(plain);
+      createGroup.mockReset().mockResolvedValue(plain);
+    });
+
+    it("shows each group as its own table below, its rows staying in the full table", async () => {
+      status = "approved";
+      workspace = {
+        ...plain,
+        marks: [
+          { rowId: "r2", status: "todo", color: null, note: null, groupId: "g1", updatedAt: "2026-11-26T10:00:00Z" },
+        ],
+        groups: [{ id: "g1", name: "Covariates", color: "teal", createdAt: "2026-11-26T10:00:00Z" }],
+      };
+      renderView();
+      const group = screen.getByRole("region", { name: "Covariates" });
+      expect(within(group).getAllByRole("row")).toHaveLength(2); // header + TIME
+      expect(within(group).getByRole("row", { name: /TIME/ })).toBeInTheDocument();
+      // In the full table too, with its group by its number
+      expect(screen.getAllByRole("row", { name: /TIME/ })).toHaveLength(2);
+      expect(screen.getByTitle("In group Covariates")).toBeInTheDocument();
+      // Collapsible
+      await userEvent.click(screen.getByRole("button", { name: "Covariates" }));
+      expect(screen.queryByRole("region", { name: "Covariates" })).not.toBeInTheDocument();
+      expect(screen.getAllByRole("row", { name: /TIME/ })).toHaveLength(1);
+
+      // Send another row to it
+      fireEvent.contextMenu(screen.getByRole("row", { name: /DV/ }));
+      await userEvent.click(await screen.findByRole("menuitem", { name: "Group" }));
+      await userEvent.click(await screen.findByRole("menuitem", { name: "Covariates" }));
+      expect(update).toHaveBeenCalledWith({ specId: "s1", number: 2, data: { rowIds: ["r3"], groupId: "g1" } });
+    });
+
+    it("makes a new group with the selected rows", async () => {
+      status = "approved";
+      renderView();
+      await userEvent.click(screen.getByRole("row", { name: /ID/ }));
+      await userEvent.click(screen.getByRole("row", { name: /DV/ }));
+      fireEvent.contextMenu(screen.getByRole("row", { name: /DV/ }));
+      await userEvent.click(await screen.findByRole("menuitem", { name: "Group" }));
+      await userEvent.click(await screen.findByRole("menuitem", { name: "New group…" }));
+      const dialog = await screen.findByRole("dialog", { name: "New group" });
+      await userEvent.type(within(dialog).getByLabelText("Name"), "Dosing");
+      await userEvent.click(within(dialog).getByRole("radio", { name: "plum" }));
+      await userEvent.click(within(dialog).getByRole("button", { name: "Create group" }));
+      expect(createGroup).toHaveBeenCalledWith({
+        specId: "s1",
+        number: 2,
+        data: { name: "Dosing", color: "plum", rowIds: ["r1", "r3"] },
+      });
     });
   });
 

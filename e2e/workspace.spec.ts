@@ -108,6 +108,22 @@ test("the programmer marks rows in their own workspace", async () => {
   // The indicator by the row's number opens its status and note
   await page.getByRole("button", { name: "Row 1: Done, with a note" }).click();
   await expect(page.getByRole("dialog")).toContainText("Check the units");
+  await page.keyboard.press("Escape");
+
+  // A new group with the first row: its own table below, the row staying in the full table
+  await first.click({ button: "right" });
+  await page.getByRole("menu").getByRole("menuitem", { name: "Clear selection" }).click();
+  await first.click({ button: "right" });
+  await page.getByRole("menu").getByRole("menuitem", { name: "Group" }).click();
+  await page.getByRole("menuitem", { name: "New group…" }).click();
+  const newGroup = page.getByRole("dialog", { name: "New group" });
+  await newGroup.getByLabel("Name").fill("Dosing");
+  await newGroup.getByRole("radio", { name: "plum" }).click();
+  await newGroup.getByRole("button", { name: "Create group" }).click();
+  const group = page.getByRole("region", { name: "Dosing" });
+  await expect(group.getByRole("row", { name: /ID/ })).toBeVisible({ timeout: 90_000 });
+  await expect(group.getByRole("row", { name: /TIME/ })).toHaveCount(0);
+  await expect(page.getByTitle("In group Dosing")).toBeVisible();
   await shot(page, "ws-03-workspace");
 });
 
