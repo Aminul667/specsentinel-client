@@ -6,9 +6,9 @@ import { type APIRequestContext, type APIResponse, type Browser, expect, type Pa
  */
 
 export const API = process.env.E2E_API_URL ?? "http://localhost:8000/v1";
-export const FRONTEND = process.env.E2E_BASE_URL ?? "http://localhost:3000";
+const FRONTEND = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 // Mailpit, where the dev API sends its emails (docker compose)
-export const MAILPIT = process.env.E2E_MAILPIT_URL ?? "http://localhost:8026/api/v1";
+const MAILPIT = process.env.E2E_MAILPIT_URL ?? "http://localhost:8026/api/v1";
 // The API only accepts changes coming from the frontend's origin
 export const headers = { Origin: FRONTEND };
 

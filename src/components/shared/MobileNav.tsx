@@ -17,7 +17,8 @@ import { useLogout } from "@/features/auth/hooks/useLogout";
 import { useMe } from "@/features/auth/hooks/useMe";
 import { DEFAULT_AFTER_AUTH_PATH } from "@/lib/auth/redirect";
 import { Logo } from "./Logo";
-import { PUBLIC_NAV_LINKS, SIGN_IN_PATH, SIGN_UP_PATH } from "./navigation";
+import { SIGN_IN_PATH } from "@/lib/auth/routes";
+import { PUBLIC_NAV_LINKS, SIGN_UP_PATH } from "./navigation";
 import { ThemeToggle } from "./ThemeToggle";
 import { UserAvatar } from "./UserAvatar";
 

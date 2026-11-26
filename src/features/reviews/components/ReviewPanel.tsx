@@ -27,7 +27,7 @@ type ReviewPanelProps = {
 const names = (people: { name: string }[]) => people.map((person) => person.name).join(", ");
 
 /** Who was asked: reviewers, and anyone invited by email who hasn't accepted yet. */
-export function reviewersText(review: ReviewRead) {
+function reviewersText(review: ReviewRead) {
   const invited = review.invited ?? [];
   const parts = [
     review.reviewers.length > 0 && `Reviewers: ${names(review.reviewers)}`,

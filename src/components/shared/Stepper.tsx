@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { cn } from "@/lib/utils";
 
-export type StepState = "done" | "current" | "todo" | "soon";
+type StepState = "done" | "current" | "todo" | "soon";
 
 export type Step = {
   id: string;
@@ -80,10 +80,7 @@ export function Stepper({ steps, className }: { steps: Step[]; className?: strin
               {!last && (
                 <span
                   aria-hidden
-                  className={cn(
-                    "mx-3 mt-4 h-px min-w-6 flex-1",
-                    step.state === "done" ? "bg-primary" : "bg-border",
-                  )}
+                  className={cn("mx-3 mt-4 h-px min-w-6 flex-1", step.state === "done" ? "bg-primary" : "bg-border")}
                 />
               )}
             </li>
@@ -92,7 +89,8 @@ export function Stepper({ steps, className }: { steps: Step[]; className?: strin
       </ol>
       {current && (
         <p className="text-sm text-muted-foreground sm:hidden">
-          Step {currentIndex + 1} of {steps.length} · <span className="font-medium text-foreground">{current.label}</span>
+          Step {currentIndex + 1} of {steps.length} ·{" "}
+          <span className="font-medium text-foreground">{current.label}</span>
         </p>
       )}
     </nav>

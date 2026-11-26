@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { choiceCardClass } from "./choiceCard";
 
-export type CheckboxCardOption = { value: string; label: string; description?: string };
+type CheckboxCardOption = { value: string; label: string; description?: string };
 
 type AppCheckboxCardsFieldProps = {
   name: string;

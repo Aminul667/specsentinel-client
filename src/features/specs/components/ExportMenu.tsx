@@ -17,7 +17,7 @@ import {
 import { apiDownload } from "@/lib/api/fetcher";
 import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
 
-export const EXPORT_FORMATS: { format: ExportFormat; label: string; hint: string; icon: LucideIcon }[] = [
+const EXPORT_FORMATS: { format: ExportFormat; label: string; hint: string; icon: LucideIcon }[] = [
   { format: "xlsx", label: "Excel", hint: "The table to work from", icon: FileSpreadsheet },
   { format: "docx", label: "Word", hint: "The document to read and edit", icon: FileText },
   { format: "pdf", label: "PDF", hint: "To read, print or file as it is", icon: FileDown },

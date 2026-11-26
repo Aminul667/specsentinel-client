@@ -6,8 +6,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useStoredState } from "@/hooks/useStoredState";
 
-export const MIN_ZOOM = 0.5;
-export const MAX_ZOOM = 1;
+const MIN_ZOOM = 0.5;
+const MAX_ZOOM = 1;
 const STEP = 0.1;
 
 const clamp = (zoom: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(zoom * 100) / 100));
@@ -88,7 +88,13 @@ export function TableZoomControls({ zoom, setZoom, onFit, stillWider, label }: T
           <ZoomIn aria-hidden />
         </Button>
         <span aria-hidden className="mx-0.5 h-4 w-px bg-border" />
-        <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={onFit} title="Fit the table to the width">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-7 px-2 text-xs"
+          onClick={onFit}
+          title="Fit the table to the width"
+        >
           <Shrink aria-hidden />
           Fit
         </Button>

@@ -33,7 +33,7 @@ export function filterThreads(threads: ThreadRead[], filter: ThreadFilter): Thre
 type TableParts = Pick<SpecVersionRead, "rows" | "columns">;
 
 /** e.g. "Row 3 (EVID)": its number, and its first column's value to recognise it. */
-export function rowLabel(version: TableParts, rowId: string): string {
+function rowLabel(version: TableParts, rowId: string): string {
   const index = version.rows.findIndex((row) => row.id === rowId);
   if (index === -1) return "Deleted row";
   const first = version.columns[0];

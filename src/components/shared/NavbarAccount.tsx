@@ -5,7 +5,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useMe } from "@/features/auth/hooks/useMe";
 import { DEFAULT_AFTER_AUTH_PATH } from "@/lib/auth/redirect";
-import { SIGN_IN_PATH, SIGN_UP_PATH } from "./navigation";
+import { SIGN_IN_PATH } from "@/lib/auth/routes";
+import { SIGN_UP_PATH } from "./navigation";
 import { UserMenu } from "./UserMenu";
 
 /** Desktop navbar's right side: Sign in / Sign up, or the signed-in user's menu. */

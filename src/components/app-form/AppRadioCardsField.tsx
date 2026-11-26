@@ -8,7 +8,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "@/lib/utils";
 import { choiceCardClass } from "./choiceCard";
 
-export type RadioCardOption = {
+type RadioCardOption = {
   value: string;
   label: string;
   description?: string;

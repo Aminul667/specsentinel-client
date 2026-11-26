@@ -58,7 +58,7 @@ type ShareDialogProps = {
  * Who has access to a project, study or specification: owners invite people by email
  * with a role, change roles, remove people and manage open invitations; anyone can leave.
  */
-export function ShareDialog({
+function ShareDialog({
   place,
   placeId,
   placeLabel,
