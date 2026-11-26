@@ -65,6 +65,9 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-greeting-morning: var(--greeting-morning);
+  --color-greeting-afternoon: var(--greeting-afternoon);
+  --color-greeting-evening: var(--greeting-evening);
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -140,6 +143,10 @@
   --chart-3: oklch(0.55 0.14 260);
   --chart-4: oklch(0.62 0.15 15);
   --chart-5: oklch(0.55 0.03 220);
+  /* The top bar's greeting: warm amber in the morning, teal in the afternoon, indigo in the evening */
+  --greeting-morning: oklch(0.55 0.13 60);
+  --greeting-afternoon: oklch(0.52 0.1 200);
+  --greeting-evening: oklch(0.5 0.15 275);
 
   /* Sidebar (signed-in area) */
   --sidebar: oklch(0.975 0.006 200);
@@ -192,6 +199,9 @@
   --chart-3: oklch(0.68 0.13 260);
   --chart-4: oklch(0.72 0.13 15);
   --chart-5: oklch(0.7 0.03 220);
+  --greeting-morning: oklch(0.82 0.13 80);
+  --greeting-afternoon: oklch(0.7 0.11 195);
+  --greeting-evening: oklch(0.76 0.12 275);
 
   --sidebar: oklch(0.19 0.016 220);
   --sidebar-foreground: oklch(0.95 0.008 200);

@@ -5,11 +5,18 @@ import { useEffect, useState } from "react";
 import { useMe } from "@/features/auth/hooks/useMe";
 import { firstNameOf } from "@/lib/format";
 
-/** "Good morning" before noon, "Good afternoon" until 5 pm, then "Good evening". */
-export function greetingFor(hour: number): string {
-  if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
-  return "Good evening";
+// Each part of the day has its colour (tokens in globals.css): amber, teal, indigo
+const GREETINGS = {
+  morning: { text: "Good morning", className: "text-greeting-morning" },
+  afternoon: { text: "Good afternoon", className: "text-greeting-afternoon" },
+  evening: { text: "Good evening", className: "text-greeting-evening" },
+};
+
+/** Morning before noon, afternoon until 5 pm, then evening: the greeting and its colour. */
+export function greetingFor(hour: number): { text: string; className: string } {
+  if (hour < 12) return GREETINGS.morning;
+  if (hour < 17) return GREETINGS.afternoon;
+  return GREETINGS.evening;
 }
 
 // In the browser's own time zone and language; seconds shown, so it visibly ticks
@@ -28,18 +35,19 @@ export function GreetingClock() {
     return () => window.clearInterval(timer);
   }, []);
 
+  const greeting = now ? greetingFor(now.getHours()) : null;
   return (
     <div className="hidden min-w-44 text-right leading-tight md:grid" aria-live="off">
       <span className="truncate text-sm font-medium">
-        <span className="text-primary">{now ? greetingFor(now.getHours()) : "\u00a0"}</span>
-        {now && me ? `, ${firstNameOf(me.name)}` : ""}
+        {greeting ? <span className={greeting.className}>{greeting.text}</span> : " "}
+        {greeting && me ? `, ${firstNameOf(me.name)}` : ""}
       </span>
       <time
         className="text-xs text-muted-foreground tabular-nums"
         dateTime={now?.toISOString()}
         suppressHydrationWarning
       >
-        {now ? `${DATE.format(now)} · ${TIME.format(now)}` : "\u00a0"}
+        {now ? `${DATE.format(now)} · ${TIME.format(now)}` : " "}
       </time>
     </div>
   );

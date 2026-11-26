@@ -14,7 +14,7 @@ describe("GreetingClock", () => {
   afterEach(() => vi.useRealTimers());
 
   it("greets by the time of day", () => {
-    expect([greetingFor(9), greetingFor(12), greetingFor(16), greetingFor(17), greetingFor(23)]).toEqual([
+    expect([9, 12, 16, 17, 23].map((hour) => greetingFor(hour).text)).toEqual([
       "Good morning",
       "Good afternoon",
       "Good afternoon",
@@ -29,7 +29,12 @@ describe("GreetingClock", () => {
   it("shows the first name and a clock that ticks every second", () => {
     render(<GreetingClock />);
     const greeting = screen.getByText("Good morning");
-    expect(greeting).toHaveClass("text-primary");
+    // Each part of the day in its own colour
+    expect(greeting).toHaveClass("text-greeting-morning");
+    expect([greetingFor(14).className, greetingFor(20).className]).toEqual([
+      "text-greeting-afternoon",
+      "text-greeting-evening",
+    ]);
     expect(greeting.parentElement).toHaveTextContent("Good morning, Ann");
     const clock = screen.getByRole("time");
     expect(clock).toHaveTextContent(/09:30:05/);
