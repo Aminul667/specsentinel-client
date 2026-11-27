@@ -60,6 +60,18 @@ export function colorSwatch(color: string): { className?: string; style?: React.
   return isPreset(color) ? { className: PRESETS[color].swatch } : { style: { backgroundColor: color } };
 }
 
+/**
+ * A group's heading colours: the line in the colour itself, the name in a shade of it mixed with
+ * the text colour, so it stays readable on the page in both themes (and still clearly matches).
+ */
+export function headingColors(color: string): { line: React.CSSProperties; text: React.CSSProperties } {
+  const value = isPreset(color) ? `var(--mark-${color})` : color;
+  return {
+    line: { borderColor: value },
+    text: { color: `color-mix(in oklab, ${value} 65%, var(--foreground))` },
+  };
+}
+
 /** Hue (0-360), saturation and lightness (0-1) of "#rrggbb". */
 function hsl(hex: string): { h: number; s: number; l: number } {
   const [r, g, b] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255) as [number, number, number];

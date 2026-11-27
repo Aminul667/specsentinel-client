@@ -177,7 +177,7 @@ describe("WorkspaceView", () => {
       expect(screen.getAllByRole("row", { name: /TIME/ })).toHaveLength(2);
       expect(screen.getByTitle("In group Covariates")).toBeInTheDocument();
       // Collapsible
-      await userEvent.click(screen.getByRole("button", { name: "Covariates" }));
+      await userEvent.click(screen.getByRole("button", { name: "Covariates (Rows 1)" }));
       expect(screen.queryByRole("region", { name: "Covariates" })).not.toBeInTheDocument();
       expect(screen.getAllByRole("row", { name: /TIME/ })).toHaveLength(1);
 

@@ -12,9 +12,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ColorDot } from "./ColorDot";
 import { GroupDialog } from "./GroupDialog";
-import { TableCard } from "./TableCard";
+import { TableSection } from "./TableSection";
 
 type GroupSectionProps = {
   group: RowGroupRead;
@@ -30,9 +29,9 @@ export function GroupSection({ group, rowCount, children, onEdit, onDelete }: Gr
   const [dialog, setDialog] = useState<"edit" | "delete" | null>(null);
   return (
     <>
-      <TableCard
+      <TableSection
         title={group.name}
-        marker={<ColorDot color={group.color} className="size-3.5" />}
+        color={group.color}
         rowCount={rowCount}
         actions={
           <DropdownMenu modal={false}>
@@ -55,7 +54,7 @@ export function GroupSection({ group, rowCount, children, onEdit, onDelete }: Gr
         }
       >
         {children}
-      </TableCard>
+      </TableSection>
 
       <GroupDialog
         title="Edit group"
