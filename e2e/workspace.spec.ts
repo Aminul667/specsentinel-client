@@ -128,6 +128,15 @@ test("the programmer marks rows in their own workspace", async () => {
   await expect(group.getByRole("row", { name: /TIME/ })).toHaveCount(0);
   await expect(page.getByTitle("In group Dosing")).toBeVisible();
   await shot(page, "ws-03-workspace");
+
+  // The page scrolls (no scroll box inside), and the header row stays under the top bar (64px)
+  await page.setViewportSize({ width: 1280, height: 320 });
+  await page.mouse.wheel(0, 120);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(50);
+  const header = page.getByRole("region", { name: "All variables" }).locator("thead");
+  await expect.poll(async () => Math.round((await header.boundingBox())?.y ?? 0)).toBe(64);
+  await shot(page, "ws-03b-sticky");
+  await page.setViewportSize({ width: 1440, height: 900 });
 });
 
 test("the owner sees the programmer's counts, not their marks", async () => {

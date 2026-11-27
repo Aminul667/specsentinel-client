@@ -33,7 +33,8 @@ type MarksTableProps = {
 /**
  * A workspace table: the specification's columns for some of its rows (all of them, or a
  * group's), each row showing its colour, its status as a coloured edge, and an indicator by
- * its number opening status and note. Scrolls inside the screen so the header stays in view.
+ * its number opening status and note. Fits the page width (long text wraps); the header row
+ * sticks under the top bar while the page scrolls.
  */
 export function MarksTable({
   caption,
@@ -51,92 +52,90 @@ export function MarksTable({
   const someSelected = order.some((id) => selected.has(id));
 
   return (
-    <div className="max-h-[calc(100svh-6rem)] overflow-auto md:max-h-[calc(100svh-8rem)]">
-      <table className="w-full min-w-max border-collapse text-sm">
-        <caption className="sr-only">{caption}</caption>
-        {/* Sticky cells lose collapsed borders, so the shadow draws the line under the header */}
-        <thead className="sticky top-0 z-10 shadow-[0_1px_0_var(--color-border)]">
+    <table className="w-full border-collapse text-sm">
+      <caption className="sr-only">{caption}</caption>
+      {/* Sticky cells lose collapsed borders, so the shadow draws the line under the header */}
+      <thead className="sticky top-16 z-10 shadow-[0_1px_0_var(--color-border)]">
+        <tr>
+          <th scope="col" className={cn(DOCUMENT_CELL, "w-10 bg-muted")}>
+            <Checkbox
+              aria-label={allSelected ? "Unselect these rows" : "Select every row here"}
+              checked={allSelected ? true : someSelected ? "indeterminate" : false}
+              onCheckedChange={() => onToggleAll(order)}
+            />
+          </th>
+          <th scope="col" className={cn(DOCUMENT_CELL, "w-16 bg-muted text-left text-muted-foreground")}>
+            #
+          </th>
+          {columns.map((column) => (
+            <th key={column.id} scope="col" className={cn(DOCUMENT_CELL, "bg-muted text-left font-semibold")}>
+              {column.name}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.length === 0 ? (
           <tr>
-            <th scope="col" className={cn(DOCUMENT_CELL, "w-10 bg-muted")}>
-              <Checkbox
-                aria-label={allSelected ? "Unselect these rows" : "Select every row here"}
-                checked={allSelected ? true : someSelected ? "indeterminate" : false}
-                onCheckedChange={() => onToggleAll(order)}
-              />
-            </th>
-            <th scope="col" className={cn(DOCUMENT_CELL, "w-16 bg-muted text-left text-muted-foreground")}>
-              #
-            </th>
-            {columns.map((column) => (
-              <th key={column.id} scope="col" className={cn(DOCUMENT_CELL, "bg-muted text-left font-semibold")}>
-                {column.name}
-              </th>
-            ))}
+            <td colSpan={columns.length + 2} className={cn(DOCUMENT_CELL, "text-muted-foreground")}>
+              No rows.
+            </td>
           </tr>
-        </thead>
-        <tbody>
-          {rows.length === 0 ? (
-            <tr>
-              <td colSpan={columns.length + 2} className={cn(DOCUMENT_CELL, "text-muted-foreground")}>
-                No rows.
-              </td>
-            </tr>
-          ) : (
-            rows.map(({ row, number }) => {
-              const mark = markOf(row.id);
-              const isSelected = selected.has(row.id);
-              const tint = rowTint(mark.color);
-              const group = mark.groupId ? groupOf?.(mark.groupId) : undefined;
-              return (
-                <tr
-                  key={row.id}
-                  style={tint.style}
-                  aria-selected={isSelected}
-                  onClick={(event) => onRowClick(row.id, event.shiftKey, order)}
-                  onContextMenu={() => onRowContextMenu(row.id)}
-                  className={cn(
-                    "cursor-pointer",
-                    tint.className,
-                    isSelected && "outline-2 -outline-offset-2 outline-primary",
-                  )}
-                >
-                  <td className={cn(DOCUMENT_CELL, "border-l-4", STATUSES[mark.status].edge)}>
-                    <Checkbox
-                      aria-label={`Select row ${number}`}
-                      checked={isSelected}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        onRowClick(row.id, event.shiftKey, order);
-                      }}
-                    />
+        ) : (
+          rows.map(({ row, number }) => {
+            const mark = markOf(row.id);
+            const isSelected = selected.has(row.id);
+            const tint = rowTint(mark.color);
+            const group = mark.groupId ? groupOf?.(mark.groupId) : undefined;
+            return (
+              <tr
+                key={row.id}
+                style={tint.style}
+                aria-selected={isSelected}
+                onClick={(event) => onRowClick(row.id, event.shiftKey, order)}
+                onContextMenu={() => onRowContextMenu(row.id)}
+                className={cn(
+                  "cursor-pointer",
+                  tint.className,
+                  isSelected && "outline-2 -outline-offset-2 outline-primary",
+                )}
+              >
+                <td className={cn(DOCUMENT_CELL, "border-l-4", STATUSES[mark.status].edge)}>
+                  <Checkbox
+                    aria-label={`Select row ${number}`}
+                    checked={isSelected}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onRowClick(row.id, event.shiftKey, order);
+                    }}
+                  />
+                </td>
+                <td className={cn(DOCUMENT_CELL, "text-muted-foreground tabular-nums")}>
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    {number}
+                    <RowInfo number={number} status={mark.status} note={mark.note} />
+                    {group && (
+                      <span
+                        title={`In group ${group.name}`}
+                        className="inline-flex max-w-28 items-center gap-1 rounded-full border bg-background px-1.5 text-xs text-foreground"
+                      >
+                        <ColorDot color={group.color} className="size-2" />
+                        <span className="truncate">{group.name}</span>
+                      </span>
+                    )}
+                  </span>
+                </td>
+                {columns.map((column) => (
+                  <td key={column.id} className={DOCUMENT_CELL}>
+                    <DocumentValue column={column} value={row.values[column.id] ?? ""} />
                   </td>
-                  <td className={cn(DOCUMENT_CELL, "text-muted-foreground tabular-nums")}>
-                    <span className="flex flex-wrap items-center gap-1.5">
-                      {number}
-                      <RowInfo number={number} status={mark.status} note={mark.note} />
-                      {group && (
-                        <span
-                          title={`In group ${group.name}`}
-                          className="inline-flex max-w-28 items-center gap-1 rounded-full border bg-background px-1.5 text-xs text-foreground"
-                        >
-                          <ColorDot color={group.color} className="size-2" />
-                          <span className="truncate">{group.name}</span>
-                        </span>
-                      )}
-                    </span>
-                  </td>
-                  {columns.map((column) => (
-                    <td key={column.id} className={DOCUMENT_CELL}>
-                      <DocumentValue column={column} value={row.values[column.id] ?? ""} />
-                    </td>
-                  ))}
-                </tr>
-              );
-            })
-          )}
-        </tbody>
-      </table>
-    </div>
+                ))}
+              </tr>
+            );
+          })
+        )}
+      </tbody>
+    </table>
   );
 }
 

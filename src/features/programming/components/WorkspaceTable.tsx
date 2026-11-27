@@ -17,11 +17,13 @@ import { nextSelection } from "../marks";
 import { GroupSection } from "./GroupSection";
 import { MarksMenu } from "./MarksMenu";
 import { type Mark, MarksTable } from "./MarksTable";
+import { TableCard } from "./TableCard";
 
 const NO_MARK: Mark = { status: "todo", color: null, note: null, groupId: null };
 
 /**
- * Your own workspace on an approved version: the full table and, below it, a table per group.
+ * Your own workspace on an approved version: the full table ("All variables") and, below it, a
+ * table per group, each in a collapsible card.
  * Select rows (click, or Shift-click for a range) in any of them and right-click to set their
  * status, colour, note or group. A grouped row stays in the full table too: same row, same
  * marks. Private to you.
@@ -79,13 +81,15 @@ export function WorkspaceTable({ version, workspace }: { version: SpecVersionRea
       onClearSelection={() => setSelected(new Set())}
     >
       <div className="grid gap-6">
-        <MarksTable
-          {...table}
-          caption={`${version.label}: ${version.rows.length} variables. Select rows, then right-click them to set their status, colour, note or group.`}
-          rows={numbered}
-          onRowContextMenu={rightClick}
-          groupOf={(id) => groups.get(id)}
-        />
+        <TableCard title="All variables" rowCount={numbered.length}>
+          <MarksTable
+            {...table}
+            caption={`${version.label}: ${version.rows.length} variables. Select rows, then right-click them to set their status, colour, note or group.`}
+            rows={numbered}
+            onRowContextMenu={rightClick}
+            groupOf={(id) => groups.get(id)}
+          />
+        </TableCard>
         {workspace.groups.map((group) => {
           const rows = numbered.filter(({ row }) => markOf(row.id).groupId === group.id);
           return (

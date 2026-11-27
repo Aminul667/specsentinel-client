@@ -4,7 +4,6 @@ import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import type { RowGroupRead } from "@/api/generated/models";
-import { CollapsibleCard } from "@/components/shared/CollapsibleCard";
 import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ColorDot } from "./ColorDot";
 import { GroupDialog } from "./GroupDialog";
+import { TableCard } from "./TableCard";
 
 type GroupSectionProps = {
   group: RowGroupRead;
@@ -28,39 +28,34 @@ type GroupSectionProps = {
 /** One of your groups below the full table: its name and colour, collapsible, with its table. */
 export function GroupSection({ group, rowCount, children, onEdit, onDelete }: GroupSectionProps) {
   const [dialog, setDialog] = useState<"edit" | "delete" | null>(null);
-  const rows = rowCount === 1 ? "1 row" : `${rowCount} rows`;
   return (
     <>
-      <CollapsibleCard
+      <TableCard
         title={group.name}
         marker={<ColorDot color={group.color} className="size-3.5" />}
-        summary={rows}
-        defaultOpen
+        rowCount={rowCount}
         actions={
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground tabular-nums">{rows}</span>
-            <DropdownMenu modal={false}>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon-sm" aria-label={`Group ${group.name}: actions`}>
-                  <MoreHorizontal aria-hidden />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={() => setDialog("edit")}>
-                  <Pencil aria-hidden />
-                  Rename or recolour…
-                </DropdownMenuItem>
-                <DropdownMenuItem variant="destructive" onSelect={() => setDialog("delete")}>
-                  <Trash2 aria-hidden />
-                  Delete group…
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon-sm" aria-label={`Group ${group.name}: actions`}>
+                <MoreHorizontal aria-hidden />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => setDialog("edit")}>
+                <Pencil aria-hidden />
+                Rename or recolour…
+              </DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onSelect={() => setDialog("delete")}>
+                <Trash2 aria-hidden />
+                Delete group…
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         }
       >
         {children}
-      </CollapsibleCard>
+      </TableCard>
 
       <GroupDialog
         title="Edit group"
