@@ -13,7 +13,7 @@ import {
 } from "@/api/generated/endpoints/programming/programming";
 import type { MarksUpdate, MyWorkspaceRead, SpecVersionRead } from "@/api/generated/models";
 import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
-import { nextSelection } from "../marks";
+import { nextSelection, shared } from "../marks";
 import { GroupSection } from "./GroupSection";
 import { MarksMenu } from "./MarksMenu";
 import { type Mark, MarksTable } from "./MarksTable";
@@ -97,6 +97,12 @@ export function WorkspaceTable({ version, workspace }: { version: SpecVersionRea
               key={group.id}
               group={group}
               rowCount={rows.length}
+              status={shared(rows.map(({ row }) => markOf(row.id).status))}
+              onStatus={(status) =>
+                void save(
+                  updateMarks.mutateAsync({ ...where, data: { rowIds: rows.map(({ row }) => row.id), status } }),
+                ).catch((error: unknown) => toast.error(getApiErrorMessage(error)))
+              }
               onEdit={(data) => save(updateGroup.mutateAsync({ ...where, groupId: group.id, data }))}
               onDelete={() =>
                 save(deleteGroup.mutateAsync({ ...where, groupId: group.id })).catch((error: unknown) => {

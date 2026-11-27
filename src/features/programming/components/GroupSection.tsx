@@ -1,31 +1,46 @@
 "use client";
 
-import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { CircleDot, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 
-import type { RowGroupRead } from "@/api/generated/models";
+import type { RowGroupRead, RowStatus } from "@/api/generated/models";
 import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { STATUS_ORDER } from "../marks";
 import { GroupDialog } from "./GroupDialog";
+import { StatusBadge } from "./StatusParts";
 import { TableSection } from "./TableSection";
 
 type GroupSectionProps = {
   group: RowGroupRead;
   rowCount: number;
+  /** The status all its rows share, if they do. */
+  status: RowStatus | null;
   /** The group's table. */
   children: React.ReactNode;
+  /** Every row of the group to this status. */
+  onStatus: (status: RowStatus) => void;
   onEdit: (values: { name: string; color: string }) => Promise<unknown>;
   onDelete: () => Promise<unknown>;
 };
 
-/** One of your groups below the full table: its name and colour, collapsible, with its table. */
-export function GroupSection({ group, rowCount, children, onEdit, onDelete }: GroupSectionProps) {
+/**
+ * One of your groups below the full table: its name and colour, collapsible, with its table and
+ * a menu to set all its rows' status, rename or recolour it, or delete it.
+ */
+export function GroupSection({ group, rowCount, status, children, onStatus, onEdit, onDelete }: GroupSectionProps) {
   const [dialog, setDialog] = useState<"edit" | "delete" | null>(null);
   return (
     <>
@@ -41,6 +56,22 @@ export function GroupSection({ group, rowCount, children, onEdit, onDelete }: Gr
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger disabled={rowCount === 0}>
+                  <CircleDot aria-hidden />
+                  Status of all its rows
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  <DropdownMenuRadioGroup value={status ?? ""} onValueChange={(value) => onStatus(value as RowStatus)}>
+                    {STATUS_ORDER.map((option) => (
+                      <DropdownMenuRadioItem key={option} value={option}>
+                        <StatusBadge status={option} />
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+              <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => setDialog("edit")}>
                 <Pencil aria-hidden />
                 Rename or recolour…

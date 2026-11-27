@@ -186,6 +186,17 @@ describe("WorkspaceView", () => {
       await userEvent.click(await screen.findByRole("menuitem", { name: "Group" }));
       await userEvent.click(await screen.findByRole("menuitem", { name: "Covariates" }));
       expect(update).toHaveBeenCalledWith({ specId: "s1", number: 2, data: { rowIds: ["r3"], groupId: "g1" } });
+
+      // The group's menu sets the status of all its rows
+      await userEvent.click(screen.getByRole("button", { name: "Covariates (Rows 1)" }));
+      await userEvent.click(screen.getByRole("button", { name: "Group Covariates: actions" }));
+      await userEvent.click(await screen.findByRole("menuitem", { name: "Status of all its rows" }));
+      await userEvent.click(await screen.findByRole("menuitemradio", { name: "In progress" }));
+      expect(update).toHaveBeenLastCalledWith({
+        specId: "s1",
+        number: 2,
+        data: { rowIds: ["r2"], status: "in_progress" },
+      });
     });
 
     it("makes a new group with the selected rows", async () => {

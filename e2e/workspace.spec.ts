@@ -127,6 +127,26 @@ test("the programmer marks rows in their own workspace", async () => {
   await expect(group.getByRole("row", { name: /ID/ })).toBeVisible({ timeout: 90_000 });
   await expect(group.getByRole("row", { name: /TIME/ })).toHaveCount(0);
   await expect(page.getByTitle("In group Dosing")).toBeVisible();
+
+  // The group's menu sets the status of all its rows (here Blocked, then back to Done)
+  const groupMenu = page.getByRole("button", { name: "Group Dosing: actions" });
+  const groupStatus = async (status: string) => {
+    await groupMenu.click();
+    await page.getByRole("menuitem", { name: "Status of all its rows" }).click();
+    const option = page.getByRole("menuitemradio", { name: status });
+    await expect(option).toBeVisible();
+    await shot(page, "ws-03a-group-menu");
+    await option.click();
+  };
+  // Closed with Esc, it opens again
+  await groupMenu.click();
+  await expect(page.getByRole("menuitem", { name: "Rename or recolour…" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toBeHidden();
+  await groupStatus("Blocked");
+  await expect(group.locator("tbody td").first()).toHaveClass(/border-l-status-changes-foreground/);
+  await groupStatus("Done");
+  await expect(group.locator("tbody td").first()).toHaveClass(/border-l-status-approved-foreground/);
   await shot(page, "ws-03-workspace");
 
   // The page scrolls (no scroll box inside), and the header row stays under the top bar (64px)
