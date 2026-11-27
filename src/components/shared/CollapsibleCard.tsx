@@ -8,8 +8,6 @@ import { cn } from "@/lib/utils";
 
 type CollapsibleCardProps = {
   title: string;
-  /** Shown before the title, e.g. a colour dot. */
-  marker?: React.ReactNode;
   /** One line under the title, shown when open. */
   description?: string;
   /** A short summary shown in the bar when closed, e.g. "2 datasets". */
@@ -27,7 +25,6 @@ type CollapsibleCardProps = {
  */
 export function CollapsibleCard({
   title,
-  marker,
   description,
   summary,
   defaultOpen = false,
@@ -49,7 +46,6 @@ export function CollapsibleCard({
             onClick={() => setOpen(!open)}
             className="flex w-full items-center gap-3 rounded-xl px-6 py-4 text-left outline-none hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            {marker}
             <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-0.5">
               <span className="text-base font-semibold">{title}</span>
               {!open && summary && <span className="truncate text-sm text-muted-foreground">{summary}</span>}
