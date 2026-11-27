@@ -14,7 +14,7 @@ import {
   useProgrammingSetAssignments,
 } from "@/api/generated/endpoints/programming/programming";
 import type { AssignmentRead, AssignmentRole, PersonRead, SpecVersionRead } from "@/api/generated/models";
-import { AppCheckboxCardsField, AppForm, AppSubmitButton } from "@/components/app-form";
+import { AppForm, AppMultiSelectField, AppSubmitButton } from "@/components/app-form";
 import { CollapsibleCard } from "@/components/shared/CollapsibleCard";
 import { FormDialog } from "@/components/shared/FormDialog";
 import { UserAvatar } from "@/components/shared/UserAvatar";
@@ -141,8 +141,18 @@ function AssignDialog({ version, assignments }: { version: SpecVersionRead; assi
             setOpen(false);
           }}
         >
-          <AppCheckboxCardsField name="mainProgrammerIds" label="Main programmers" options={options} />
-          <AppCheckboxCardsField name="qcProgrammerIds" label="QC programmers" options={options} />
+          <AppMultiSelectField
+            name="mainProgrammerIds"
+            label="Main programmers"
+            options={options}
+            placeholder="Nobody yet"
+          />
+          <AppMultiSelectField
+            name="qcProgrammerIds"
+            label="QC programmers"
+            options={options}
+            placeholder="Nobody yet"
+          />
           <AppSubmitButton className="justify-self-start">Save</AppSubmitButton>
         </AppForm>
       )}

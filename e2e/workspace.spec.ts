@@ -58,13 +58,16 @@ test("the owner assigns a programmer among the people with access", async () => 
     timeout: 90_000,
   });
   await page.getByRole("button", { name: "Assign programmers" }).click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("group", { name: "Main programmers" }).getByText("E2E Programmer").click();
-  await dialog
-    .getByRole("group", { name: "QC programmers" })
-    .getByText(/E2E Owner/)
-    .click();
+  const dialog = page.getByRole("dialog", { name: "Assign programmers" });
+  // Each role is a dropdown: open it, tick people, close it
+  await dialog.getByRole("button", { name: "Main programmers" }).click();
+  await page.getByRole("option", { name: /E2E Programmer/ }).click();
   await shot(page, "ws-01-assign");
+  await page.keyboard.press("Escape");
+  await dialog.getByRole("button", { name: "QC programmers" }).click();
+  await page.getByRole("option", { name: /E2E Owner/ }).click();
+  await page.keyboard.press("Escape");
+  await expect(dialog.getByRole("button", { name: "Main programmers" })).toContainText("E2E Programmer");
   await dialog.getByRole("button", { name: "Save" }).click();
   // Owners see each one's progress
   const main = page.getByRole("region", { name: "Main programmers" });
