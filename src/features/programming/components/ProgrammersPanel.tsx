@@ -15,7 +15,7 @@ import {
 } from "@/api/generated/endpoints/programming/programming";
 import type { AssignmentRead, AssignmentRole, PersonRead, SpecVersionRead } from "@/api/generated/models";
 import { AppForm, AppMultiSelectField, AppSubmitButton } from "@/components/app-form";
-import { CollapsibleCard } from "@/components/shared/CollapsibleCard";
+import { SectionHeader } from "@/components/shared/SectionHeader";
 import { FormDialog } from "@/components/shared/FormDialog";
 import { UserAvatar } from "@/components/shared/UserAvatar";
 import { Button } from "@/components/ui/button";
@@ -32,30 +32,29 @@ const ROLES: { role: AssignmentRole; title: string }[] = [
  * On an approved version: who's assigned as main and QC programmer, a link to your own
  * workspace, and for owners each one's progress and the choice of programmers.
  */
-export function ProgrammersCard({ version }: { version: SpecVersionRead }) {
+export function ProgrammersPanel({ version }: { version: SpecVersionRead }) {
   const assignments = useProgrammingListAssignments(version.spec.id, version.number);
   const isOwner = version.permissions.includes("share");
   const workspaceHref = `/specs/${version.spec.id}/versions/${version.number}/workspace`;
-  const count = assignments.data?.length ?? 0;
 
   return (
-    <CollapsibleCard
-      title="Programmers"
-      description="Who derives the dataset from this version. Everyone has a private workspace to track their own progress."
-      summary={count ? `${count} assigned` : "Nobody assigned yet"}
-      defaultOpen
-      actions={
-        <>
-          <Button variant="ghost" size="sm" asChild>
-            <Link href={workspaceHref}>
-              <Briefcase aria-hidden />
-              My workspace
-            </Link>
-          </Button>
-          {isOwner && assignments.data && <AssignDialog version={version} assignments={assignments.data} />}
-        </>
-      }
-    >
+    <section aria-labelledby="programmers-heading" className="grid gap-4">
+      <SectionHeader
+        id="programmers-heading"
+        title="Programmers"
+        description="Who derives the dataset from this version. Everyone has a private workspace to track their own progress."
+        actions={
+          <>
+            <Button variant="ghost" size="sm" asChild>
+              <Link href={workspaceHref}>
+                <Briefcase aria-hidden />
+                My workspace
+              </Link>
+            </Button>
+            {isOwner && assignments.data && <AssignDialog version={version} assignments={assignments.data} />}
+          </>
+        }
+      />
       {assignments.isPending ? (
         <Skeleton className="h-20 w-full" />
       ) : assignments.isError ? (
@@ -90,7 +89,7 @@ export function ProgrammersCard({ version }: { version: SpecVersionRead }) {
           })}
         </div>
       )}
-    </CollapsibleCard>
+    </section>
   );
 }
 

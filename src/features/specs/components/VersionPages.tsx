@@ -2,7 +2,7 @@
 
 import { ArrowRight, Lock, Minimize2, MoveHorizontal, Pencil, TriangleAlert } from "lucide-react";
 import Link from "next/link";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -15,17 +15,19 @@ import {
 } from "@/api/generated/endpoints/specs/specs";
 import type { SpecVersionRead } from "@/api/generated/models";
 import { AppBreadcrumbs } from "@/components/shared/AppBreadcrumbs";
-import { CollapsibleCard } from "@/components/shared/CollapsibleCard";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { LoadError } from "@/components/shared/LoadError";
 import { Notice } from "@/components/shared/Notice";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { PageSkeleton } from "@/components/shared/PageSkeleton";
+import { SectionHeader } from "@/components/shared/SectionHeader";
 import { UnsavedChangesGuard } from "@/components/shared/UnsavedChangesGuard";
 import { type Step, Stepper } from "@/components/shared/Stepper";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useRefreshProjectData } from "@/features/projects/hooks/useRefreshProjectData";
 import { ApiError } from "@/lib/api/fetcher";
 import { formatDateTime } from "@/lib/format";
@@ -34,15 +36,17 @@ import { cn } from "@/lib/utils";
 import { outputToForm, sourcesToForm } from "../content";
 import { specCrumbs } from "../crumbs";
 import { DATASET_TYPES } from "../labels";
+import { currentTab, tabQuery, tabUnavailableReason, VERSION_TABS, type VersionTab } from "../versionTabs";
 import { SpecStatusBadge } from "./Badges";
 import { ReviewHistory } from "@/features/reviews/components/ReviewHistory";
-import { ProgrammersCard } from "@/features/programming/components/ProgrammersCard";
+import { ProgrammersPanel } from "@/features/programming/components/ProgrammersPanel";
 import { ReviewPanel } from "@/features/reviews/components/ReviewPanel";
 import { CommentsButton } from "@/features/comments/components/CommentsButton";
 import { useVersionComments } from "@/features/comments/useVersionComments";
 import { CompareLink } from "./CompareLink";
 import { ExportButton } from "./ExportMenu";
 import { TableStep } from "./TableStep";
+import { VersionStats } from "./VersionStats";
 import { SpecDocument } from "./SpecDocument";
 import { OutputStepForm, SourcesStepForm } from "./StepForms";
 
@@ -223,7 +227,11 @@ function VersionLoadError({ error, specId, onRetry }: { error: unknown; specId: 
   );
 }
 
-/** One version: its output and sources, read-only, with "Edit" while it's a draft. */
+/**
+ * One version, read-only ("Edit" while it's a draft): its header, where it stands in review, a
+ * line of statistics, then tabs: the specification, its datasets, its review history and (once
+ * approved) its programmers. The open tab is in the URL.
+ */
 export function VersionView() {
   const { specId, query } = useVersionFromUrl();
   if (query.isPending) return <PageSkeleton label="Loading the version" />;
@@ -234,13 +242,18 @@ export function VersionView() {
 }
 
 function VersionDetails({ version }: { version: SpecVersionRead }) {
-  const { spec, output, sources, columns, rows } = version;
+  const { spec, columns, rows } = version;
   // Like Notion's "Full width": a wide table can use the whole screen (remembered in this browser)
   const [fullWidth, setFullWidth] = useStoredState(FULL_WIDTH_KEY, false, (stored) => stored === "true");
   const canEdit = version.permissions.includes("edit");
   const todo = nextStep(version);
   const incomplete = todo !== null;
   const comments = useVersionComments(version);
+  const approved = version.status === "approved";
+  const router = useRouter();
+  const pathname = usePathname();
+  const tab = currentTab(useSearchParams().get("tab"), approved);
+  const openTab = (next: VersionTab) => router.replace(`${pathname}${tabQuery(next)}`, { scroll: false });
 
   return (
     <div className={cn("mx-auto grid w-full gap-6", fullWidth ? "max-w-none" : "max-w-4xl", comments.roomForPanel)}>
@@ -299,13 +312,96 @@ function VersionDetails({ version }: { version: SpecVersionRead }) {
         </Notice>
       )}
       <ReviewPanel specId={spec.id} version={version} ready={!incomplete} />
-      {version.status === "approved" && <ProgrammersCard version={version} />}
+      <VersionStats version={version} openThreads={comments.openThreads} />
 
-      <CollapsibleCard
-        title="Output dataset"
-        description="The NONMEM dataset this specification produces."
-        summary={output ? `${output.datasetName} · ${output.datasetFormat}` : "Not saved"}
-      >
+      <Tabs value={tab} onValueChange={(value) => openTab(value as VersionTab)} className="gap-6">
+        <TabsList variant="line" className="h-auto w-full justify-start gap-2 border-b-2 border-foreground/70 pb-1">
+          {VERSION_TABS.map(({ id, label }) => {
+            const reason = tabUnavailableReason(id, approved);
+            const trigger = (
+              <TabsTrigger key={id} value={id} disabled={reason !== null} className="flex-none px-2 text-sm">
+                {label}
+              </TabsTrigger>
+            );
+            // A tab that can't open says why on hover (a disabled button gets no hover itself)
+            return reason ? (
+              <Tooltip key={id}>
+                <TooltipTrigger asChild>
+                  <span tabIndex={0} aria-label={`${label}: ${reason}`} className="cursor-not-allowed">
+                    {trigger}
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>{reason}</TooltipContent>
+              </Tooltip>
+            ) : (
+              trigger
+            );
+          })}
+        </TabsList>
+
+        <TabsContent value="specification" className="grid gap-4">
+          <SectionHeader
+            title="Specification"
+            actions={
+              <>
+                {rows.length > 0 && (
+                  <CommentsButton
+                    variant="ghost"
+                    size="sm"
+                    openThreads={comments.openThreads}
+                    onClick={() => comments.openPanel(null)}
+                  />
+                )}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-pressed={fullWidth}
+                  onClick={() => setFullWidth(!fullWidth)}
+                  title={fullWidth ? "Back to the reading width" : "Use the whole width of the screen"}
+                >
+                  {fullWidth ? <Minimize2 aria-hidden /> : <MoveHorizontal aria-hidden />}
+                  {fullWidth ? "Reading width" : "Full width"}
+                </Button>
+              </>
+            }
+          />
+          {columns.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No columns yet.</p>
+          ) : (
+            <SpecDocument version={version} comments={comments} />
+          )}
+        </TabsContent>
+
+        <TabsContent value="datasets" className="grid gap-8">
+          <DatasetsTab version={version} />
+        </TabsContent>
+
+        <TabsContent value="reviews">
+          <ReviewHistory reviews={version.reviews ?? []} />
+        </TabsContent>
+
+        {approved && (
+          <TabsContent value="programmers">
+            <ProgrammersPanel version={version} />
+          </TabsContent>
+        )}
+      </Tabs>
+      {comments.panel}
+    </div>
+  );
+}
+
+/** The output dataset this version produces, and the source datasets it's built from. */
+function DatasetsTab({ version }: { version: SpecVersionRead }) {
+  const { output, sources } = version;
+  return (
+    <>
+      <section aria-labelledby="output-heading" className="grid gap-4">
+        <SectionHeader
+          id="output-heading"
+          title="Output dataset"
+          description="The NONMEM dataset this specification produces."
+        />
         {output ? (
           <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
             <Detail label="Dataset name">
@@ -335,17 +431,10 @@ function VersionDetails({ version }: { version: SpecVersionRead }) {
         ) : (
           <p className="text-sm text-muted-foreground">No output dataset saved.</p>
         )}
-      </CollapsibleCard>
+      </section>
 
-      <CollapsibleCard
-        title="Source datasets"
-        description="The datasets it's built from."
-        summary={
-          sources.length
-            ? `${sources.length} ${sources.length === 1 ? "dataset" : "datasets"}: ${sources.map((source) => source.name).join(", ")}`
-            : "None yet"
-        }
-      >
+      <section aria-labelledby="sources-heading" className="grid gap-4">
+        <SectionHeader id="sources-heading" title="Source datasets" description="The datasets it's built from." />
         {sources.length ? (
           <div className="overflow-hidden rounded-lg border">
             <Table aria-label="Source datasets">
@@ -372,45 +461,8 @@ function VersionDetails({ version }: { version: SpecVersionRead }) {
         ) : (
           <p className="text-sm text-muted-foreground">None yet.</p>
         )}
-      </CollapsibleCard>
-
-      <CollapsibleCard
-        title="Specification"
-        defaultOpen
-        summary={
-          columns.length
-            ? `${rows.length} ${rows.length === 1 ? "row" : "rows"}, ${columns.length} ${columns.length === 1 ? "column" : "columns"}`
-            : "No columns yet"
-        }
-        actions={
-          <>
-            {rows.length > 0 && (
-              <CommentsButton
-                variant="ghost"
-                size="sm"
-                openThreads={comments.openThreads}
-                onClick={() => comments.openPanel(null)}
-              />
-            )}
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-pressed={fullWidth}
-              onClick={() => setFullWidth(!fullWidth)}
-              title={fullWidth ? "Back to the reading width" : "Use the whole width of the screen"}
-            >
-              {fullWidth ? <Minimize2 aria-hidden /> : <MoveHorizontal aria-hidden />}
-              {fullWidth ? "Reading width" : "Full width"}
-            </Button>
-          </>
-        }
-      >
-        <SpecDocument version={version} comments={comments} />
-      </CollapsibleCard>
-      {comments.panel}
-
-      <ReviewHistory reviews={version.reviews ?? []} />
-    </div>
+      </section>
+    </>
   );
 }
 

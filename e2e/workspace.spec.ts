@@ -53,7 +53,12 @@ test.afterAll(async () => {
 
 test("the owner assigns a programmer among the people with access", async () => {
   const { page } = owner;
+  // The version page: statistics, then tabs; Programmers opens from its tab (and goes in the URL)
   await page.goto(versionPath);
+  await expect(page.getByRole("definition").filter({ hasText: "Approved" })).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByRole("tab", { name: "Specification" })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("tab", { name: "Programmers" }).click();
+  await expect(page).toHaveURL(/\?tab=programmers$/);
   await expect(page.getByRole("region", { name: "Main programmers" })).toContainText("Nobody yet.", {
     timeout: 90_000,
   });
@@ -179,9 +184,11 @@ test("the programmer marks rows in their own workspace", async () => {
 
 test("the owner sees the programmer's counts, not their marks", async () => {
   const { page } = owner;
-  await page.goto(versionPath);
+  await page.goto(`${versionPath}?tab=programmers`);
   const main = page.getByRole("region", { name: "Main programmers" });
   await expect(main.getByText("2 of 2 done")).toBeVisible({ timeout: 90_000 });
+  // The statistics show the main programmers' progress to the owner
+  await expect(page.getByRole("definition").filter({ hasText: "2 of 2 done" })).toBeVisible();
   await shot(page, "ws-04-owner");
 
   // The owner's own workspace is untouched
