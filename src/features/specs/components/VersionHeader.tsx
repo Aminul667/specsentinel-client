@@ -46,7 +46,7 @@ export function VersionHeader({ version, openThreads, setup, editHref }: Version
   return (
     <section
       aria-labelledby="version-title"
-      className="relative grid gap-5 overflow-clip rounded-2xl border bg-card p-4 shadow-sm sm:p-6"
+      className="relative grid gap-3 overflow-clip rounded-2xl border bg-card p-3 shadow-sm sm:p-4"
     >
       {/* A soft wash of the brand colour in the top corner */}
       <div
@@ -54,25 +54,25 @@ export function VersionHeader({ version, openThreads, setup, editHref }: Version
         className="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-primary/10 blur-3xl"
       />
 
-      <div className="relative grid items-start gap-x-6 gap-y-4 xl:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="flex min-w-0 items-start gap-4 sm:gap-5">
+      <div className="relative grid items-start gap-x-6 gap-y-3 xl:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="flex min-w-0 items-start gap-3 sm:gap-4">
           <span
             className={cn(
-              "grid size-14 shrink-0 place-items-center rounded-2xl sm:size-16",
+              "grid size-11 shrink-0 place-items-center rounded-xl sm:size-12",
               VERSION_STATUSES[version.status].className,
             )}
             aria-hidden
           >
-            <StatusIcon className="size-7 sm:size-8" />
+            <StatusIcon className="size-5 sm:size-6" />
           </span>
-          <div className="grid min-w-0 gap-1.5 border-l pl-4 sm:pl-5">
+          <div className="grid min-w-0 gap-1 border-l pl-3 sm:pl-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
                 Version {version.number}
               </span>
               <SpecStatusBadge status={version.status} />
             </div>
-            <h2 id="version-title" className="font-mono text-2xl font-semibold tracking-tight break-all sm:text-3xl">
+            <h2 id="version-title" className="font-mono text-xl font-semibold tracking-tight break-all sm:text-2xl">
               {version.label}
             </h2>
             <p className="text-sm text-muted-foreground">
@@ -118,7 +118,7 @@ export function VersionHeader({ version, openThreads, setup, editHref }: Version
         </div>
       </div>
 
-      <div className="relative border-t pt-5">
+      <div className="relative border-t pt-3">
         <VersionStats version={version} openThreads={openThreads} />
       </div>
     </section>

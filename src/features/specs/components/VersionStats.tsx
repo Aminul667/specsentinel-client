@@ -46,25 +46,25 @@ export function VersionStats({ version, openThreads }: { version: SpecVersionRea
   const progress = assignments.data ? slowestMainProgress(assignments.data) : null;
 
   return (
-    <dl aria-label="Statistics" className="grid gap-3">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <dl aria-label="Statistics" className="grid gap-2">
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         {CARDS.map(({ label, icon, tint }, index) => (
-          <div key={label} className="flex items-center gap-3 rounded-xl border bg-card p-3 shadow-xs sm:p-4">
+          <div key={label} className="flex items-center gap-2.5 rounded-lg border bg-card px-2.5 py-1.5 shadow-xs">
             <IconSquare icon={icon} tint={tint} />
-            <div className="grid min-w-0 gap-0.5">
-              <dt className="truncate text-sm text-muted-foreground">{label}</dt>
-              <dd className="text-2xl font-semibold tabular-nums">{values[index]}</dd>
+            <div className="grid min-w-0">
+              <dt className="truncate text-xs text-muted-foreground">{label}</dt>
+              <dd className="text-lg leading-tight font-semibold tabular-nums">{values[index]}</dd>
             </div>
           </div>
         ))}
       </div>
       {approved && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border bg-primary/5 p-3 sm:p-4">
-          <dt className="flex items-center gap-3 text-sm font-medium">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border bg-primary/5 px-2.5 py-1.5">
+          <dt className="flex items-center gap-2.5 text-sm font-medium">
             <IconSquare icon={Code} tint="bg-primary/12 text-primary" />
             Programming
           </dt>
-          <dd className="min-w-48 flex-1 sm:border-l sm:pl-4">
+          <dd className="min-w-48 flex-1 sm:border-l sm:pl-3">
             {progress ? (
               <ProgressBar counts={progress} />
             ) : (
@@ -80,8 +80,8 @@ export function VersionStats({ version, openThreads }: { version: SpecVersionRea
 /** A rounded square with an icon in a soft tint of its colour. */
 function IconSquare({ icon: Icon, tint }: { icon: LucideIcon; tint: string }) {
   return (
-    <span className={cn("grid size-10 shrink-0 place-items-center rounded-lg sm:size-11", tint)} aria-hidden>
-      <Icon className="size-5" />
+    <span className={cn("grid size-8 shrink-0 place-items-center rounded-md", tint)} aria-hidden>
+      <Icon className="size-4" />
     </span>
   );
 }
