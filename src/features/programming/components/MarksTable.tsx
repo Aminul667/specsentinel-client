@@ -1,14 +1,14 @@
 "use client";
 
-import { StickyNote } from "lucide-react";
+import { Layers, StickyNote } from "lucide-react";
 
 import type { RowGroupRead, RowMarkRead, RowStatus, SpecColumn, SpecRow } from "@/api/generated/models";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { DOCUMENT_CELL, DocumentValue } from "@/features/specs/components/SpecDocument";
 import { cn } from "@/lib/utils";
 import { colorValue, rowTint, STATUSES } from "../marks";
-import { ColorDot } from "./ColorDot";
 import { StatusBadge } from "./StatusParts";
 
 export type Mark = Pick<RowMarkRead, "status" | "color" | "note" | "groupId">;
@@ -115,16 +115,7 @@ export function MarksTable({
                   <span className="flex flex-wrap items-center gap-1.5">
                     {number}
                     <RowInfo number={number} status={mark.status} note={mark.note} />
-                    {group && (
-                      <span
-                        title={`In group ${group.name}`}
-                        className="inline-flex max-w-28 items-center gap-1 rounded-full border bg-background px-1.5 text-xs"
-                        style={{ color: colorValue(group.color) }}
-                      >
-                        <ColorDot color={group.color} className="size-2" />
-                        <span className="truncate">{group.name}</span>
-                      </span>
-                    )}
+                    {group && <GroupMarker group={group} />}
                   </span>
                 </td>
                 {columns.map((column) => (
@@ -138,6 +129,26 @@ export function MarksTable({
         )}
       </tbody>
     </table>
+  );
+}
+
+/** Beside a grouped row's number: the group icon in the group's colour; hover or focus shows its name. */
+function GroupMarker({ group }: { group: RowGroupRead }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span
+          role="img"
+          tabIndex={0}
+          aria-label={`Group: ${group.name}`}
+          className="inline-flex cursor-help rounded-sm p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          style={{ color: colorValue(group.color) }}
+        >
+          <Layers className="size-3.5" aria-hidden />
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>{group.name}</TooltipContent>
+    </Tooltip>
   );
 }
 

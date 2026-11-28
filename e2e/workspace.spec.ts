@@ -141,7 +141,10 @@ test("the programmer marks rows in their own workspace", async () => {
   const group = page.getByRole("region", { name: "Dosing" });
   await expect(group.getByRole("row", { name: /ID/ })).toBeVisible({ timeout: 90_000 });
   await expect(group.getByRole("row", { name: /TIME/ })).toHaveCount(0);
-  await expect(page.getByTitle("In group Dosing")).toBeVisible();
+  // In the full table, the row has the group's marker; hovering it shows the name
+  const marker = page.getByRole("img", { name: "Group: Dosing" });
+  await marker.hover();
+  await expect(page.getByRole("tooltip")).toHaveText("Dosing");
 
   // The group's menu sets the status of all its rows (here Blocked, then back to Done)
   const groupMenu = page.getByRole("button", { name: "Group Dosing: actions" });

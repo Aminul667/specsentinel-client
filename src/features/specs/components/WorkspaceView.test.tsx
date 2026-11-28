@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { MyWorkspaceRead, SpecVersionRead } from "@/api/generated/models";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { WorkspaceView } from "./WorkspaceView";
 
 let status: SpecVersionRead["status"] = "approved";
@@ -54,7 +55,9 @@ vi.mock("@/api/generated/endpoints/programming/programming", () => ({
 const renderView = () =>
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <WorkspaceView />
+      <TooltipProvider>
+        <WorkspaceView />
+      </TooltipProvider>
     </QueryClientProvider>,
   );
 
@@ -175,7 +178,12 @@ describe("WorkspaceView", () => {
       expect(within(group).getByRole("row", { name: /TIME/ })).toBeInTheDocument();
       // In the full table too, with its group by its number
       expect(screen.getAllByRole("row", { name: /TIME/ })).toHaveLength(2);
-      expect(screen.getByTitle("In group Covariates")).toBeInTheDocument();
+      // Its group as a marker by the number, the name on hover
+      const marker = screen.getByRole("img", { name: "Group: Covariates" });
+      expect(marker).toHaveStyle({ color: "var(--mark-teal)" });
+      await userEvent.hover(marker);
+      expect(await screen.findByRole("tooltip")).toHaveTextContent("Covariates");
+      await userEvent.unhover(marker);
       // Collapsible
       await userEvent.click(screen.getByRole("button", { name: "Covariates (Rows 1)" }));
       expect(screen.queryByRole("region", { name: "Covariates" })).not.toBeInTheDocument();
