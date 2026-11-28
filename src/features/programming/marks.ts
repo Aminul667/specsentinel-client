@@ -39,24 +39,19 @@ export const PRESETS = {
   cyan: { swatch: "bg-mark-cyan", tint: "bg-mark-cyan/20" },
   teal: { swatch: "bg-mark-teal", tint: "bg-mark-teal/20" },
   plum: { swatch: "bg-mark-plum", tint: "bg-mark-plum/20" },
-  lagoon: { swatch: "bg-mark-lagoon", tint: "bg-mark-lagoon/20" },
-  ocean: { swatch: "bg-mark-ocean", tint: "bg-mark-ocean/20" },
+  red: { swatch: "bg-mark-red", tint: "bg-mark-red/20" },
+  orange: { swatch: "bg-mark-orange", tint: "bg-mark-orange/20" },
+  yellow: { swatch: "bg-mark-yellow", tint: "bg-mark-yellow/20" },
+  seagreen: { swatch: "bg-mark-seagreen", tint: "bg-mark-seagreen/20" },
+  cerulean: { swatch: "bg-mark-cerulean", tint: "bg-mark-cerulean/20" },
+  olive: { swatch: "bg-mark-olive", tint: "bg-mark-olive/20" },
+  steel: { swatch: "bg-mark-steel", tint: "bg-mark-steel/20" },
+  azure: { swatch: "bg-mark-azure", tint: "bg-mark-azure/20" },
+  maroon: { swatch: "bg-mark-maroon", tint: "bg-mark-maroon/20" },
   denim: { swatch: "bg-mark-denim", tint: "bg-mark-denim/20" },
-  cobalt: { swatch: "bg-mark-cobalt", tint: "bg-mark-cobalt/20" },
-  navy: { swatch: "bg-mark-navy", tint: "bg-mark-navy/20" },
-  royal: { swatch: "bg-mark-royal", tint: "bg-mark-royal/20" },
-  amethyst: { swatch: "bg-mark-amethyst", tint: "bg-mark-amethyst/20" },
-  grape: { swatch: "bg-mark-grape", tint: "bg-mark-grape/20" },
-  orchid: { swatch: "bg-mark-orchid", tint: "bg-mark-orchid/20" },
-  magenta: { swatch: "bg-mark-magenta", tint: "bg-mark-magenta/20" },
 } as const;
 type PresetColor = keyof typeof PRESETS;
 export const PRESET_COLORS = Object.keys(PRESETS) as PresetColor[];
-/** The presets in the pickers' two rows: soft, then bold (deep and saturated). */
-export const PRESET_ROWS: { label: string; colors: PresetColor[] }[] = [
-  { label: "Soft", colors: PRESET_COLORS.slice(0, 10) },
-  { label: "Bold", colors: PRESET_COLORS.slice(10) },
-];
 
 const isPreset = (color: string): color is PresetColor => color in PRESETS;
 

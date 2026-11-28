@@ -14,7 +14,7 @@ export interface RowGroupCreate {
      * @maxLength 60
      */
   name: string;
-  /** @pattern ^(#[0-9a-fA-F]{6}|sky|blue|indigo|violet|purple|fuchsia|pink|cyan|teal|plum|lagoon|ocean|denim|cobalt|navy|royal|amethyst|grape|orchid|magenta)$ */
+  /** @pattern ^(#[0-9a-fA-F]{6}|sky|blue|indigo|violet|purple|fuchsia|pink|cyan|teal|plum|red|orange|yellow|seagreen|cerulean|olive|steel|azure|maroon|denim)$ */
   color: string;
   /**
      * @maxItems 500
