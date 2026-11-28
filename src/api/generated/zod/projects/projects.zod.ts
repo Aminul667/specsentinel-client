@@ -24,7 +24,7 @@ export const projectsListProjectsQuerySortByOneMax = 64;
 export const projectsListProjectsQuerySortOrderDefault = `desc`;
 
 export const ProjectsListProjectsQueryParams = zod.object({
-  "status": zod.union([zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project stands; a completed one is read-only until it\'s re-opened.'),zod.null()]).optional(),
+  "status": zod.union([zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.'),zod.null()]).optional(),
   "searchTerm": zod.union([zod.string().max(projectsListProjectsQuerySearchTermOneMax),zod.null()]).optional(),
   "page": zod.int().min(1).default(projectsListProjectsQueryPageDefault),
   "limit": zod.int().min(1).max(projectsListProjectsQueryLimitMax).default(projectsListProjectsQueryLimitDefault),
@@ -40,7 +40,7 @@ export const ProjectsListProjectsResponse = zod.object({
   "compound": zod.union([zod.string(),zod.null()]),
   "indication": zod.union([zod.string(),zod.null()]),
   "description": zod.union([zod.string(),zod.null()]),
-  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project stands; a completed one is read-only until it\'s re-opened.'),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.'),
   "studyCount": zod.int(),
   "myRole": zod.union([zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),zod.null()]),
   "innerAccess": zod.union([zod.object({
@@ -89,7 +89,7 @@ export const ProjectsCreateProjectResponse = zod.object({
   "compound": zod.union([zod.string(),zod.null()]),
   "indication": zod.union([zod.string(),zod.null()]),
   "description": zod.union([zod.string(),zod.null()]),
-  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project stands; a completed one is read-only until it\'s re-opened.'),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.'),
   "studyCount": zod.int(),
   "myRole": zod.union([zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),zod.null()]),
   "innerAccess": zod.union([zod.object({
@@ -116,7 +116,7 @@ export const ProjectsGetProjectResponse = zod.object({
   "compound": zod.union([zod.string(),zod.null()]),
   "indication": zod.union([zod.string(),zod.null()]),
   "description": zod.union([zod.string(),zod.null()]),
-  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project stands; a completed one is read-only until it\'s re-opened.'),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.'),
   "studyCount": zod.int(),
   "myRole": zod.union([zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),zod.null()]),
   "innerAccess": zod.union([zod.object({
@@ -160,7 +160,7 @@ export const ProjectsUpdateProjectResponse = zod.object({
   "compound": zod.union([zod.string(),zod.null()]),
   "indication": zod.union([zod.string(),zod.null()]),
   "description": zod.union([zod.string(),zod.null()]),
-  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project stands; a completed one is read-only until it\'s re-opened.'),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.'),
   "studyCount": zod.int(),
   "myRole": zod.union([zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),zod.null()]),
   "innerAccess": zod.union([zod.object({
@@ -193,7 +193,7 @@ export const ProjectsSetProjectStatusParams = zod.object({
 })
 
 export const ProjectsSetProjectStatusBody = zod.object({
-  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project stands; a completed one is read-only until it\'s re-opened.')
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Complete the project (read-only), or re-open a completed one.')
 
 export const ProjectsSetProjectStatusResponse = zod.object({
@@ -203,7 +203,7 @@ export const ProjectsSetProjectStatusResponse = zod.object({
   "compound": zod.union([zod.string(),zod.null()]),
   "indication": zod.union([zod.string(),zod.null()]),
   "description": zod.union([zod.string(),zod.null()]),
-  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project stands; a completed one is read-only until it\'s re-opened.'),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.'),
   "studyCount": zod.int(),
   "myRole": zod.union([zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),zod.null()]),
   "innerAccess": zod.union([zod.object({

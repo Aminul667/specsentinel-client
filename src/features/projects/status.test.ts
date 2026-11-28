@@ -15,6 +15,9 @@ describe("project status", () => {
       action: "Mark as completed",
     });
     expect(statusChangeText("BX-100", "completed").text).toContain("read-only");
+    // A study says what it locks, and re-opens as a study
+    expect(statusChangeText("Study 1001", "completed", "study").text).toContain("its specifications, versions");
+    expect(statusChangeText("Study 1001", "reopened", "study").action).toBe("Re-open study");
     expect(statusChangeText("BX-100", "reopened")).toMatchObject({
       title: "Re-open BX-100?",
       action: "Re-open project",

@@ -15,7 +15,7 @@ import { ACTION_TINTS } from "@/components/shared/actionTints";
 import { Button } from "@/components/ui/button";
 import { ShareButton } from "@/features/sharing/components/ShareDialog";
 import { RoleBadge } from "@/features/specs/components/Badges";
-import { ProjectCompletedNotice, ProjectStatusToggle } from "./ProjectStatusToggle";
+import { CompletedNotice, ProjectStatusToggle } from "./StatusToggle";
 import { useRefreshProjectData } from "../hooks/useRefreshProjectData";
 import { EditProjectDialog } from "./ProjectFormDialog";
 import { StudiesTable } from "./StudiesTable";
@@ -105,7 +105,7 @@ function ProjectDetails({ project }: { project: ProjectRead }) {
           </>
         }
       />
-      <ProjectCompletedNotice project={project} />
+      <CompletedNotice project={project} />
 
       {details.length > 0 && (
         <dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm">

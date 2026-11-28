@@ -22,7 +22,7 @@ import { sortRows, useUrlSort } from "@/components/shared/data-table/useUrlSort"
 import { EmptyState } from "@/components/shared/EmptyState";
 import { LoadError } from "@/components/shared/LoadError";
 import { PageHeader } from "@/components/shared/PageHeader";
-import { ProjectCompletedNotice } from "@/features/projects/components/ProjectStatusToggle";
+import { CompletedNotice } from "@/features/projects/components/StatusToggle";
 import { PageSkeleton } from "@/components/shared/PageSkeleton";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { ACTION_TINTS } from "@/components/shared/actionTints";
@@ -129,7 +129,7 @@ function SpecDetails({ spec }: { spec: SpecRead }) {
           </>
         }
       />
-      <ProjectCompletedNotice project={spec.project} />
+      <CompletedNotice project={spec.project} study={spec.study} />
       <VersionsTable spec={spec} />
     </div>
   );

@@ -2,7 +2,7 @@
 
 Which SpecSentinel API endpoints the frontend uses. Generated on 2026-11-28 by `pnpm api:coverage`; don't edit by hand.
 
-**83 of 84** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
+**84 of 85** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
 
 For each endpoint's inputs and outputs, see the backend's interactive docs (`/docs`).
 
@@ -50,12 +50,12 @@ For each endpoint's inputs and outputs, see the backend's interactive docs (`/do
 
 | Endpoint | What it does | Status | Used in |
 | --- | --- | --- | --- |
-| `GET /v1/projects` | Projects you can see. | ✅ Used | `features/dashboard/components/DashboardView.tsx`<br>`features/projects/components/ProjectsView.tsx` |
+| `GET /v1/projects` | Projects you can see. | ✅ Used | `features/dashboard/components/DashboardView.tsx`<br>`features/projects/components/ProjectsView.test.tsx`<br>`features/projects/components/ProjectsView.tsx` |
 | `POST /v1/projects` | Create a project in your workspace. | ✅ Used | `features/projects/components/ProjectFormDialog.tsx`<br>`features/projects/schema.ts` |
 | `GET /v1/projects/{project_id}` | A project's details, with your role and permissions on it. | ✅ Used | `features/projects/components/ProjectView.tsx` |
 | `PATCH /v1/projects/{project_id}` | Change a project's title, compound, indication or description (needs edit permission). | ✅ Used | `features/projects/components/ProjectFormDialog.tsx`<br>`features/projects/schema.ts` |
-| `DELETE /v1/projects/{project_id}` | Delete a project with its studies and specifications (owners only). | ✅ Used | `features/projects/components/ProjectsView.tsx`<br>`features/projects/components/ProjectView.tsx` |
-| `PUT /v1/projects/{project_id}/status` | Complete a project (it becomes read-only) or re-open a completed one (owners only). | ✅ Used | `features/projects/components/ProjectStatusToggle.test.tsx`<br>`features/projects/components/ProjectStatusToggle.tsx` |
+| `DELETE /v1/projects/{project_id}` | Delete a project with its studies and specifications (owners only). | ✅ Used | `features/projects/components/ProjectsView.test.tsx`<br>`features/projects/components/ProjectsView.tsx`<br>`features/projects/components/ProjectView.tsx` |
+| `PUT /v1/projects/{project_id}/status` | Complete a project (it becomes read-only) or re-open a completed one (owners only). | ✅ Used | `features/projects/components/ProjectsView.test.tsx`<br>`features/projects/components/StatusToggle.test.tsx`<br>`features/projects/components/StatusToggle.tsx` |
 
 ## studies
 
@@ -66,6 +66,7 @@ For each endpoint's inputs and outputs, see the backend's interactive docs (`/do
 | `GET /v1/studies/{study_id}` | A study's details, its project, and your role and permissions on it. | ✅ Used | `features/projects/components/StudyView.tsx` |
 | `PATCH /v1/studies/{study_id}` | Change a study's title, phase or description (needs edit permission). | ✅ Used | `features/projects/components/StudyFormDialog.tsx`<br>`features/projects/schema.ts` |
 | `DELETE /v1/studies/{study_id}` | Delete a study with its specifications (owners only). | ✅ Used | `features/projects/components/StudiesTable.tsx`<br>`features/projects/components/StudyView.tsx` |
+| `PUT /v1/studies/{study_id}/status` | Complete a study (it becomes read-only) or re-open a completed one (owners only). | ✅ Used | `features/projects/components/StatusToggle.test.tsx`<br>`features/projects/components/StatusToggle.tsx` |
 
 ## specs
 

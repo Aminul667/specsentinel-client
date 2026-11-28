@@ -37,7 +37,7 @@ import { formatDate } from "@/lib/format";
 import { useRefreshProjectData } from "../hooks/useRefreshProjectData";
 import { PROJECT_STATUS_ORDER, PROJECT_STATUSES } from "../status";
 import { CreateProjectDialog, EditProjectDialog } from "./ProjectFormDialog";
-import { ProjectStatusToggle } from "./ProjectStatusToggle";
+import { ProjectStatusToggle } from "./StatusToggle";
 
 const PAGE_SIZE = 20;
 

@@ -122,6 +122,7 @@ export * from './statusCounts';
 export * from './studyCreate';
 export * from './studyRead';
 export * from './studyRef';
+export * from './studyStatusUpdate';
 export * from './studyUpdate';
 export * from './textsUpdate';
 export * from './threadCreate';

@@ -11,7 +11,7 @@ import { AppBreadcrumbs } from "@/components/shared/AppBreadcrumbs";
 import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
 import { LoadError } from "@/components/shared/LoadError";
 import { PageHeader } from "@/components/shared/PageHeader";
-import { ProjectCompletedNotice } from "./ProjectStatusToggle";
+import { CompletedNotice, StudyStatusToggle } from "./StatusToggle";
 import { PageSkeleton } from "@/components/shared/PageSkeleton";
 import { ACTION_TINTS } from "@/components/shared/actionTints";
 import { Button } from "@/components/ui/button";
@@ -62,6 +62,10 @@ function StudyDetails({ study }: { study: StudyRead }) {
         eyebrow={
           <>
             <span>Study{study.phase ? ` · ${study.phase}` : ""}</span>
+            <StudyStatusToggle
+              study={study}
+              canChange={study.myRole === "owner" && study.project.status !== "completed"}
+            />
             <RoleBadge role={study.myRole} innerAccess={study.innerAccess} level="study" />
           </>
         }
@@ -109,7 +113,7 @@ function StudyDetails({ study }: { study: StudyRead }) {
           </>
         }
       />
-      <ProjectCompletedNotice project={study.project} />
+      <CompletedNotice project={study.project} study={study} />
       <SpecsTable study={study} />
     </div>
   );

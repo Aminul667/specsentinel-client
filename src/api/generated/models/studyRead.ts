@@ -7,6 +7,7 @@
 import type { InnerAccessRead } from './innerAccessRead';
 import type { MemberRole } from './memberRole';
 import type { ProjectRef } from './projectRef';
+import type { ProjectStatus } from './projectStatus';
 
 export interface StudyRead {
   id: string;
@@ -14,6 +15,7 @@ export interface StudyRead {
   title: string | null;
   phase: string | null;
   description: string | null;
+  status: ProjectStatus;
   project: ProjectRef;
   specCount: number;
   myRole: MemberRole | null;

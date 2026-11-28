@@ -27,6 +27,7 @@ import type {
   ErrorResponse,
   StudyCreate,
   StudyRead,
+  StudyStatusUpdate,
   StudyUpdate
 } from '../../models';
 
@@ -529,4 +530,86 @@ export const useStudiesDeleteStudy = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getStudiesDeleteStudyMutationOptions(options), queryClient);
+    }
+    export const getStudiesSetStudyStatusUrl = (studyId: string,) => {
+
+
+
+
+  return `/v1/studies/${studyId}/status`
+}
+
+/**
+ * Complete a study (it becomes read-only) or re-open a completed one (owners only).
+ *
+ * Ongoing becomes completed, completed becomes re-opened, re-opened becomes completed; not
+ * while its project is completed.
+ * @summary Set Study Status
+ */
+export const studiesSetStudyStatus = async (studyId: string,
+    studyStatusUpdate: StudyStatusUpdate, options?: Parameters<typeof apiFetch>[1]): Promise<StudyRead> => {
+
+  return apiFetch<StudyRead>(getStudiesSetStudyStatusUrl(studyId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(studyStatusUpdate)
+  }
+);}
+
+
+
+
+
+export const getStudiesSetStudyStatusMutationKey = () => ['studiesSetStudyStatus'] as const;
+
+export const getStudiesSetStudyStatusMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof studiesSetStudyStatus>>, TError,StudiesSetStudyStatusMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof studiesSetStudyStatus>>, TError,StudiesSetStudyStatusMutationVariables, TContext> => {
+
+const mutationKey = getStudiesSetStudyStatusMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof studiesSetStudyStatus>>, StudiesSetStudyStatusMutationVariables> = (props) => {
+          const {studyId,data} = props ?? {};
+
+          return  studiesSetStudyStatus(studyId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StudiesSetStudyStatusMutationResult = NonNullable<Awaited<ReturnType<typeof studiesSetStudyStatus>>>
+    export type StudiesSetStudyStatusMutationBody = StudyStatusUpdate
+    export type StudiesSetStudyStatusMutationError = ErrorType<ErrorResponse>
+    export type StudiesSetStudyStatusMutationVariables = {studyId: string;data: StudyStatusUpdate}
+
+    /**
+ * Complete a study (it becomes read-only) or re-open a completed one (owners only).
+ *
+ * Ongoing becomes completed, completed becomes re-opened, re-opened becomes completed; not
+ * while its project is completed.
+ * @summary Set Study Status
+ */
+export const useStudiesSetStudyStatus = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof studiesSetStudyStatus>>, TError,StudiesSetStudyStatusMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof studiesSetStudyStatus>>,
+        TError,
+        StudiesSetStudyStatusMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStudiesSetStudyStatusMutationOptions(options), queryClient);
     }
