@@ -180,7 +180,8 @@ describe("WorkspaceView", () => {
       expect(screen.getAllByRole("row", { name: /TIME/ })).toHaveLength(2);
       // Its group as a marker by the number, the name on hover
       const marker = screen.getByRole("img", { name: "Group: Covariates" });
-      expect(marker.firstElementChild).toHaveClass("bg-mark-teal");
+      expect(marker).toHaveStyle({ color: "var(--mark-teal)" });
+      expect(marker.querySelector("svg")).toHaveAttribute("fill", "currentColor");
       await userEvent.hover(marker);
       expect(await screen.findByRole("tooltip")).toHaveTextContent("Covariates");
       await userEvent.unhover(marker);

@@ -1,6 +1,6 @@
 "use client";
 
-import { StickyNote } from "lucide-react";
+import { Layers, StickyNote } from "lucide-react";
 
 import type { RowGroupRead, RowMarkRead, RowStatus, SpecColumn, SpecRow } from "@/api/generated/models";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -8,8 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { DOCUMENT_CELL, DocumentValue } from "@/features/specs/components/SpecDocument";
 import { cn } from "@/lib/utils";
-import { rowTint, STATUSES } from "../marks";
-import { ColorDot } from "./ColorDot";
+import { colorValue, rowTint, STATUSES } from "../marks";
 import { StatusBadge } from "./StatusParts";
 
 export type Mark = Pick<RowMarkRead, "status" | "color" | "note" | "groupId">;
@@ -133,7 +132,7 @@ export function MarksTable({
   );
 }
 
-/** Beside a grouped row's status dot: a filled square in the group's colour; hover or focus shows its name. */
+/** Beside a grouped row's status dot: the group icon, filled in the group's colour; hover or focus shows its name. */
 function GroupMarker({ group }: { group: RowGroupRead }) {
   return (
     <Tooltip>
@@ -142,9 +141,10 @@ function GroupMarker({ group }: { group: RowGroupRead }) {
           role="img"
           tabIndex={0}
           aria-label={`Group: ${group.name}`}
+          style={{ color: colorValue(group.color) }}
           className="inline-flex cursor-help rounded-sm p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <ColorDot color={group.color} className="size-2.5 rounded-[3px] border-0" />
+          <Layers className="size-3.5" fill="currentColor" aria-hidden />
         </span>
       </TooltipTrigger>
       <TooltipContent>{group.name}</TooltipContent>
