@@ -99,7 +99,7 @@ test("the programmer marks rows in their own workspace", async () => {
   await first.click({ button: "right" });
   await page.getByRole("menu").getByRole("menuitem", { name: "Colour" }).click();
   await page.getByRole("menuitem", { name: "sky" }).click();
-  await expect(first).toHaveAttribute("style", /--row-tint: var\(--mark-sky\)/);
+  await expect(first).toHaveAttribute("style", /--row-tint: var\(--mark-sky-picked\)/);
   // A picked colour looks the same in both themes: the row's background and text don't change
   const look = () =>
     first.evaluate((row) => [getComputedStyle(row).backgroundColor, getComputedStyle(row).color].join(" / "));

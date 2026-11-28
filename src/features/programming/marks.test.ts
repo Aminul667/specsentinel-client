@@ -6,7 +6,7 @@ describe("row colours", () => {
   it("tints a row with its exact colour, presets and custom colours alike", () => {
     const sky = rowTint("sky");
     const custom = rowTint("#7c3aed");
-    expect(sky.style).toEqual({ "--row-tint": "var(--mark-sky)" });
+    expect(sky.style).toEqual({ "--row-tint": "var(--mark-sky-picked)" });
     expect(custom.style).toEqual({ "--row-tint": "#7c3aed" });
     // One class for every colour: mixed with white, dark text (the same in both themes)
     expect(sky.className).toBe(custom.className);

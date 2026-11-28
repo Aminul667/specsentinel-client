@@ -33,7 +33,7 @@ export const STATUSES: Record<RowStatus, { label: string; badge: string; edge: s
 export const STATUS_ORDER: RowStatus[] = ["todo", "in_progress", "done", "blocked"];
 
 /**
- * The preset colours (tokens --mark-<name> in globals.css, the same in both themes) and their
+ * The preset colours (tokens --mark-<name> in globals.css, lighter in the dark theme) and their
  * swatch classes, written out in full so Tailwind always includes them.
  */
 export const PRESETS = {
@@ -67,12 +67,14 @@ const isPreset = (color: string): color is PresetColor => color in PRESETS;
 const ROW_TINT = "bg-[color-mix(in_oklab,var(--row-tint)_20%,var(--mark-paper))] text-(--mark-ink)";
 
 /**
- * How a coloured row looks: a light tint of its exact colour that doesn't change with the theme
- * (the colour goes in the --row-tint variable; the class mixes it).
+ * How a coloured row looks: a light tint of its colour as picked (--mark-<name>-picked, which no
+ * theme changes), so the row is the same in both themes. The colour goes in the --row-tint
+ * variable; the class mixes it.
  */
 export function rowTint(color: string | null | undefined): { className?: string; style?: React.CSSProperties } {
   if (!color) return {};
-  return { className: ROW_TINT, style: { "--row-tint": colorValue(color) } as React.CSSProperties };
+  const picked = isPreset(color) ? `var(--mark-${color}-picked)` : color;
+  return { className: ROW_TINT, style: { "--row-tint": picked } as React.CSSProperties };
 }
 
 /** A colour shown in full (a swatch, a group's dot): a preset through its class, a custom one by style. */

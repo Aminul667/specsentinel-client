@@ -67,7 +67,7 @@ describe("WorkspaceView", () => {
     status = "approved";
     renderView();
     const first = screen.getByRole("row", { name: /ID/ });
-    expect(first.style.getPropertyValue("--row-tint")).toBe("var(--mark-sky)");
+    expect(first.style.getPropertyValue("--row-tint")).toBe("var(--mark-sky-picked)");
     // No status or note columns: an indicator by the row's number opens them
     expect(screen.queryByRole("columnheader", { name: "Status" })).not.toBeInTheDocument();
     const indicator = within(first).getByRole("button", { name: "Row 1: Done, with a note" });

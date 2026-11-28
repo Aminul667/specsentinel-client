@@ -169,28 +169,49 @@
   --greeting-evening: oklch(0.5 0.15 275);
   /*
    * Row and group colours people pick in their workspace (status colours are reserved for
-   * statuses). The same in both themes: what's picked is what's shown.
+   * statuses). --mark-<name>-picked is the colour as picked, never changed by a theme (a
+   * coloured row uses it); --mark-<name> is how it's drawn elsewhere, lighter in the dark theme.
    */
-  --mark-sky: oklch(0.7 0.12 230);
-  --mark-blue: oklch(0.6 0.16 260);
-  --mark-indigo: oklch(0.53 0.17 275);
-  --mark-violet: oklch(0.57 0.19 295);
-  --mark-purple: oklch(0.55 0.2 312);
-  --mark-fuchsia: oklch(0.62 0.22 330);
-  --mark-pink: oklch(0.7 0.15 350);
-  --mark-cyan: oklch(0.72 0.12 205);
-  --mark-teal: oklch(0.62 0.1 185);
-  --mark-plum: oklch(0.45 0.12 330);
-  --mark-red: #f94144;
-  --mark-orange: #f3722c;
-  --mark-yellow: #ffd500;
-  --mark-seagreen: #43aa8b;
-  --mark-cerulean: #219ebc;
-  --mark-olive: #70960c;
-  --mark-steel: #588b8b;
-  --mark-azure: #007bff;
-  --mark-maroon: #76030f;
-  --mark-denim: #3e5fa0;
+  --mark-sky-picked: oklch(0.7 0.12 230);
+  --mark-sky: var(--mark-sky-picked);
+  --mark-blue-picked: oklch(0.6 0.16 260);
+  --mark-blue: var(--mark-blue-picked);
+  --mark-indigo-picked: oklch(0.53 0.17 275);
+  --mark-indigo: var(--mark-indigo-picked);
+  --mark-violet-picked: oklch(0.57 0.19 295);
+  --mark-violet: var(--mark-violet-picked);
+  --mark-purple-picked: oklch(0.55 0.2 312);
+  --mark-purple: var(--mark-purple-picked);
+  --mark-fuchsia-picked: oklch(0.62 0.22 330);
+  --mark-fuchsia: var(--mark-fuchsia-picked);
+  --mark-pink-picked: oklch(0.7 0.15 350);
+  --mark-pink: var(--mark-pink-picked);
+  --mark-cyan-picked: oklch(0.72 0.12 205);
+  --mark-cyan: var(--mark-cyan-picked);
+  --mark-teal-picked: oklch(0.62 0.1 185);
+  --mark-teal: var(--mark-teal-picked);
+  --mark-plum-picked: oklch(0.45 0.12 330);
+  --mark-plum: var(--mark-plum-picked);
+  --mark-red-picked: #f94144;
+  --mark-red: var(--mark-red-picked);
+  --mark-orange-picked: #f3722c;
+  --mark-orange: var(--mark-orange-picked);
+  --mark-yellow-picked: #ffd500;
+  --mark-yellow: var(--mark-yellow-picked);
+  --mark-seagreen-picked: #43aa8b;
+  --mark-seagreen: var(--mark-seagreen-picked);
+  --mark-cerulean-picked: #219ebc;
+  --mark-cerulean: var(--mark-cerulean-picked);
+  --mark-olive-picked: #70960c;
+  --mark-olive: var(--mark-olive-picked);
+  --mark-steel-picked: #588b8b;
+  --mark-steel: var(--mark-steel-picked);
+  --mark-azure-picked: #007bff;
+  --mark-azure: var(--mark-azure-picked);
+  --mark-maroon-picked: #76030f;
+  --mark-maroon: var(--mark-maroon-picked);
+  --mark-denim-picked: #3e5fa0;
+  --mark-denim: var(--mark-denim-picked);
   /* A coloured row: the colour mixed into this paper, with this ink, in both themes */
   --mark-paper: oklch(1 0 0);
   --mark-ink: oklch(0.21 0.02 220);
@@ -249,6 +270,26 @@
   --greeting-morning: oklch(0.82 0.13 80);
   --greeting-afternoon: oklch(0.7 0.11 195);
   --greeting-evening: oklch(0.76 0.12 275);
+  --mark-sky: oklch(0.75 0.11 230);
+  --mark-blue: oklch(0.7 0.14 260);
+  --mark-indigo: oklch(0.67 0.14 275);
+  --mark-violet: oklch(0.7 0.16 295);
+  --mark-purple: oklch(0.7 0.16 312);
+  --mark-fuchsia: oklch(0.74 0.17 330);
+  --mark-pink: oklch(0.78 0.12 350);
+  --mark-cyan: oklch(0.78 0.11 205);
+  --mark-teal: oklch(0.72 0.1 185);
+  --mark-plum: oklch(0.65 0.11 330);
+  --mark-red: #f94144;
+  --mark-orange: #f3722c;
+  --mark-yellow: #ffd500;
+  --mark-seagreen: #43aa8b;
+  --mark-cerulean: #219ebc;
+  --mark-olive: #70960c;
+  --mark-steel: #588b8b;
+  --mark-azure: #007bff;
+  --mark-maroon: #76030f;
+  --mark-denim: #3e5fa0;
 
   --sidebar: oklch(0.19 0.016 220);
   --sidebar-foreground: oklch(0.95 0.008 200);

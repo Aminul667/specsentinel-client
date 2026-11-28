@@ -13,14 +13,17 @@ const block = (selector: string) => {
 };
 
 describe("picked colours in the theme", () => {
-  it("define every preset once, in the root block", () => {
+  it("keep each preset as picked in the root, the colour itself drawn from it", () => {
     for (const color of PRESET_COLORS) {
-      expect(block(":root")).toMatch(new RegExp(`--mark-${color}: [^;]+;`));
-      expect(css.match(new RegExp(`--mark-${color}:`, "g"))).toHaveLength(1);
+      expect(block(":root")).toMatch(new RegExp(`--mark-${color}-picked: [^;]+;`));
+      expect(block(":root")).toContain(`--mark-${color}: var(--mark-${color}-picked);`);
     }
   });
 
-  it("are not changed by the dark theme, nor are a coloured row's paper and ink", () => {
-    expect(block(".dark")).not.toContain("--mark-");
+  it("are never changed as picked by the dark theme, nor a coloured row's paper and ink", () => {
+    const dark = block(".dark");
+    expect(dark).not.toContain("-picked");
+    expect(dark).not.toContain("--mark-paper");
+    expect(dark).not.toContain("--mark-ink");
   });
 });
