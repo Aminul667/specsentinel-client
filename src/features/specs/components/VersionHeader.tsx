@@ -12,7 +12,7 @@ import { formatDateTime } from "@/lib/format";
 import { SpecStatusBadge } from "./Badges";
 import { CompareLink } from "./CompareLink";
 import { ExportButton } from "./ExportMenu";
-import { VersionStats } from "./VersionStats";
+import { ProgrammingProgress, VersionStats } from "./VersionStats";
 
 type VersionHeaderProps = {
   version: SpecVersionRead;
@@ -72,34 +72,38 @@ export function VersionHeader({ version, openThreads, setup, editHref }: Version
           </div>
         </div>
 
-        <div role="group" aria-label="Actions" className="flex flex-wrap gap-2 xl:flex-nowrap xl:justify-end">
-          {setup?.href && (
-            <Button asChild>
-              <Link href={setup.href}>
-                Continue setup
-                <ArrowRight aria-hidden />
-              </Link>
-            </Button>
-          )}
-          {reviewActions}
-          {editHref && (
-            <Button variant="outline" className={ACTION_TINTS.edit} asChild>
-              <Link href={editHref}>
-                <Pencil aria-hidden />
-                Edit
-              </Link>
-            </Button>
-          )}
-          <CompareLink
-            variant="outline"
-            className={ACTION_TINTS.compare}
-            specId={version.spec.id}
-            number={version.number}
-          />
-          {version.status === "approved" && <ProgrammingActions version={version} />}
-          {version.permissions.includes("export") && (
-            <ExportButton specId={version.spec.id} version={version} primary={exportIsMain} />
-          )}
+        {/* The quick links, and under them how far programming is */}
+        <div className="grid gap-2">
+          <div role="group" aria-label="Actions" className="flex flex-wrap gap-2 xl:flex-nowrap xl:justify-end">
+            {setup?.href && (
+              <Button asChild>
+                <Link href={setup.href}>
+                  Continue setup
+                  <ArrowRight aria-hidden />
+                </Link>
+              </Button>
+            )}
+            {reviewActions}
+            {editHref && (
+              <Button variant="outline" className={ACTION_TINTS.edit} asChild>
+                <Link href={editHref}>
+                  <Pencil aria-hidden />
+                  Edit
+                </Link>
+              </Button>
+            )}
+            <CompareLink
+              variant="outline"
+              className={ACTION_TINTS.compare}
+              specId={version.spec.id}
+              number={version.number}
+            />
+            {version.status === "approved" && <ProgrammingActions version={version} />}
+            {version.permissions.includes("export") && (
+              <ExportButton specId={version.spec.id} version={version} primary={exportIsMain} />
+            )}
+          </div>
+          {version.status === "approved" && <ProgrammingProgress version={version} />}
         </div>
       </div>
 

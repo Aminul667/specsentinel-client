@@ -34,45 +34,46 @@ const CARDS: { label: string; icon: LucideIcon; tint: string }[] = [
 
 /**
  * The version's statistics: four cards (variables, columns, source datasets, open comments), each
- * with a tinted icon and a big number, and on approved versions a programming row with its
- * progress bar.
+ * with a tinted icon and a big number.
  */
 export function VersionStats({ version, openThreads }: { version: SpecVersionRead; openThreads: number }) {
-  const approved = version.status === "approved";
-  const assignments = useProgrammingListAssignments(version.spec.id, version.number, {
-    query: { enabled: approved },
-  });
   const values = [version.rows.length, version.columns.length, version.sources.length, openThreads];
-  const progress = assignments.data ? slowestMainProgress(assignments.data) : null;
 
   return (
-    <dl aria-label="Statistics" className="grid gap-2">
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-        {CARDS.map(({ label, icon, tint }, index) => (
-          <div key={label} className="flex items-center gap-2.5 rounded-lg border bg-card px-2.5 py-1.5 shadow-xs">
-            <IconSquare icon={icon} tint={tint} />
-            <div className="grid min-w-0">
-              <dt className="truncate text-xs text-muted-foreground">{label}</dt>
-              <dd className="text-lg leading-tight font-semibold tabular-nums">{values[index]}</dd>
-            </div>
+    <dl aria-label="Statistics" className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+      {CARDS.map(({ label, icon, tint }, index) => (
+        <div key={label} className="flex items-center gap-2.5 rounded-lg border bg-card px-2.5 py-1.5 shadow-xs">
+          <IconSquare icon={icon} tint={tint} />
+          <div className="grid min-w-0">
+            <dt className="truncate text-xs text-muted-foreground">{label}</dt>
+            <dd className="text-lg leading-tight font-semibold tabular-nums">{values[index]}</dd>
           </div>
-        ))}
-      </div>
-      {approved && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border bg-primary/5 px-2.5 py-1.5">
-          <dt className="flex items-center gap-2.5 text-sm font-medium">
-            <IconSquare icon={Code} tint="bg-primary/12 text-primary" />
-            Programming
-          </dt>
-          <dd className="min-w-48 flex-1 sm:border-l sm:pl-3">
-            {progress ? (
-              <ProgressBar counts={progress} />
-            ) : (
-              <span className="text-sm font-medium">{assignments.data ? assignedText(assignments.data) : "…"}</span>
-            )}
-          </dd>
         </div>
-      )}
+      ))}
+    </dl>
+  );
+}
+
+/**
+ * On an approved version, under the header's quick links: how far programming is (the slowest
+ * main programmer's progress bar for owners, who's assigned for everyone else).
+ */
+export function ProgrammingProgress({ version }: { version: SpecVersionRead }) {
+  const assignments = useProgrammingListAssignments(version.spec.id, version.number);
+  const progress = assignments.data ? slowestMainProgress(assignments.data) : null;
+  return (
+    <dl aria-label="Programming" className="flex items-center gap-2.5 rounded-lg border bg-primary/5 px-2.5 py-1.5">
+      <dt className="flex shrink-0 items-center gap-2 text-sm font-medium">
+        <IconSquare icon={Code} tint="bg-primary/12 text-primary" />
+        Programming
+      </dt>
+      <dd className="min-w-0 flex-1 border-l pl-2.5">
+        {progress ? (
+          <ProgressBar counts={progress} />
+        ) : (
+          <span className="text-sm font-medium">{assignments.data ? assignedText(assignments.data) : "…"}</span>
+        )}
+      </dd>
     </dl>
   );
 }

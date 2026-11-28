@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { AssignmentRead, SpecVersionRead, StatusCounts } from "@/api/generated/models";
-import { assignedText, slowestMainProgress, VersionStats } from "./VersionStats";
+import { assignedText, ProgrammingProgress, slowestMainProgress, VersionStats } from "./VersionStats";
 
 let assignments: AssignmentRead[] = [];
 vi.mock("@/api/generated/endpoints/programming/programming", () => ({
@@ -50,19 +50,29 @@ describe("VersionStats", () => {
     }) as unknown as SpecVersionRead;
   const card = (label: string) => within(screen.getByLabelText("Statistics")).getByText(label).closest("div");
 
-  it("shows four statistics, and the programming progress once approved", () => {
-    assignments = [assigned("ann", "main_programmer", 0)];
+  it("shows four statistics", () => {
     render(<VersionStats version={version("approved")} openThreads={4} />);
     expect(card("Variables")).toHaveTextContent("3");
     expect(card("Columns")).toHaveTextContent("5");
     expect(card("Source datasets")).toHaveTextContent("2");
     expect(card("Open comments")).toHaveTextContent("4");
-    expect(screen.getByText("Programming").closest("div")).toHaveTextContent("0 of 10 done");
-    expect(screen.getByRole("img", { name: /0 of 10 done/ })).toBeInTheDocument(); // the progress bar
+    expect(screen.queryByText("Programming")).not.toBeInTheDocument(); // it's under the quick links
+  });
+});
+
+describe("ProgrammingProgress", () => {
+  const approved = { spec: { id: "s1" }, number: 2, status: "approved" } as unknown as SpecVersionRead;
+
+  it("shows the main programmers' progress bar to owners", () => {
+    assignments = [assigned("ann", "main_programmer", 0)];
+    render(<ProgrammingProgress version={approved} />);
+    expect(screen.getByLabelText("Programming")).toHaveTextContent("0 of 10 done");
+    expect(screen.getByRole("img", { name: /0 of 10 done/ })).toBeInTheDocument(); // the bar
   });
 
-  it("has no programming row before the version is approved", () => {
-    render(<VersionStats version={version("draft")} openThreads={0} />);
-    expect(screen.queryByText("Programming")).not.toBeInTheDocument();
+  it("shows who's assigned when there's no progress to show", () => {
+    assignments = [];
+    render(<ProgrammingProgress version={approved} />);
+    expect(screen.getByLabelText("Programming")).toHaveTextContent("Nobody assigned yet");
   });
 });
