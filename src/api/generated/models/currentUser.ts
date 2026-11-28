@@ -15,6 +15,7 @@ export interface CurrentUser {
   email: string;
   name: string;
   imageUrl: string | null;
+  phone: string | null;
   emailVerified: boolean;
   hasPassword: boolean;
   platformRole: PlatformRole;

@@ -10,6 +10,7 @@ export * from './assignmentRole';
 export * from './assignmentsUpdate';
 export * from './authGoogleLoginParams';
 export * from './authProvider';
+export * from './bodyUsersUploadMyImage';
 export * from './cellChange';
 export * from './changeKind';
 export * from './changePasswordRequest';

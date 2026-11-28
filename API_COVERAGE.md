@@ -1,8 +1,8 @@
 # API coverage
 
-Which SpecSentinel API endpoints the frontend uses. Generated on 2026-11-26 by `pnpm api:coverage`; don't edit by hand.
+Which SpecSentinel API endpoints the frontend uses. Generated on 2026-11-28 by `pnpm api:coverage`; don't edit by hand.
 
-**80 of 81** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
+**82 of 83** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
 
 For each endpoint's inputs and outputs, see the backend's interactive docs (`/docs`).
 
@@ -27,7 +27,7 @@ For each endpoint's inputs and outputs, see the backend's interactive docs (`/do
 | `POST /v1/auth/set-password` | Add a password to an account that signs in with Google only. | ✅ Used | `features/settings/components/PasswordSection.tsx`<br>`features/settings/schema.ts` |
 | `POST /v1/auth/refresh` | Exchange the refresh-token cookie for a new token pair. | ✅ Used | `lib/api/fetcher.ts (automatic, when a request gets 401)` |
 | `POST /v1/auth/logout` | Revoke this device's session and clear the cookies. | ✅ Used | `features/auth/hooks/useLogout.ts` |
-| `GET /v1/auth/me` | The signed-in user: profile, linked sign-in providers and permissions. | ✅ Used | `features/auth/components/LoginForm.tsx`<br>`features/auth/components/RegisterForm.tsx`<br>`features/auth/components/ResetPasswordForm.tsx`<br>`features/auth/components/VerifyEmail.test.tsx`<br>`features/auth/components/VerifyEmail.tsx`<br>`features/auth/hooks/useLogout.ts`<br>`features/auth/hooks/useMe.ts`<br>`features/settings/components/PasswordSection.tsx`<br>`features/settings/components/ProfileSection.tsx`<br>`features/settings/components/SignInMethodsSection.tsx`<br>`providers/QueryProvider.tsx` |
+| `GET /v1/auth/me` | The signed-in user: profile, linked sign-in providers and permissions. | ✅ Used | `features/auth/components/LoginForm.tsx`<br>`features/auth/components/RegisterForm.tsx`<br>`features/auth/components/ResetPasswordForm.tsx`<br>`features/auth/components/VerifyEmail.test.tsx`<br>`features/auth/components/VerifyEmail.tsx`<br>`features/auth/hooks/useLogout.ts`<br>`features/auth/hooks/useMe.ts`<br>`features/settings/components/PasswordSection.tsx`<br>`features/settings/components/ProfilePhoto.tsx`<br>`features/settings/components/ProfileSection.tsx`<br>`features/settings/components/SignInMethodsSection.tsx`<br>`providers/QueryProvider.tsx` |
 | `GET /v1/auth/google/login` | Start Google sign-in (also used for sign-up). | ✅ Used | `features/auth/components/GoogleButton.tsx` |
 | `DELETE /v1/auth/google` | Unlink Google from the account (only if a password is set). | ✅ Used | `features/settings/components/SignInMethodsSection.tsx` |
 
@@ -36,6 +36,8 @@ For each endpoint's inputs and outputs, see the backend's interactive docs (`/do
 | Endpoint | What it does | Status | Used in |
 | --- | --- | --- | --- |
 | `PATCH /v1/users/me` | Update the current user's profile. | ✅ Used | `features/settings/components/ProfileSection.tsx` |
+| `PUT /v1/users/me/image` | Upload your profile image (JPEG, PNG or WebP, up to 5 MB). | ✅ Used | `features/settings/components/ProfilePhoto.tsx` |
+| `DELETE /v1/users/me/image` | Remove your profile image: your initials show instead. | ✅ Used | `features/settings/components/ProfilePhoto.tsx` |
 | `GET /v1/users` | All users (platform admins only). | ❌ Not yet | — |
 
 ## workspaces
@@ -114,17 +116,17 @@ For each endpoint's inputs and outputs, see the backend's interactive docs (`/do
 | Endpoint | What it does | Status | Used in |
 | --- | --- | --- | --- |
 | `GET /v1/reviews/waiting` | Versions waiting for your review (you were picked and haven't decided), oldest first. | ✅ Used | `features/dashboard/components/WaitingReviewsCard.test.tsx`<br>`features/dashboard/components/WaitingReviewsCard.tsx` |
-| `GET /v1/specs/{spec_id}/reviewers` | Who can be asked to review this specification (review permission on it, not you). | ✅ Used | `features/reviews/components/ReviewPanel.test.tsx`<br>`features/reviews/components/SubmitReviewDialog.test.tsx`<br>`features/reviews/components/SubmitReviewDialog.tsx` |
-| `POST /v1/specs/{spec_id}/versions/{number}/submit` | Submit a version for review to reviewers picked or invited by email; read-only meanwhile. | ✅ Used | `features/reviews/components/ReviewPanel.test.tsx`<br>`features/reviews/components/SubmitReviewDialog.test.tsx`<br>`features/reviews/components/SubmitReviewDialog.tsx` |
-| `POST /v1/specs/{spec_id}/versions/{number}/withdraw` | Take a version back from review (its submitter or an owner); it becomes a draft again. | ✅ Used | `features/reviews/components/ReviewPanel.test.tsx`<br>`features/reviews/components/ReviewPanel.tsx` |
-| `POST /v1/specs/{spec_id}/versions/{number}/decision` | Approve a version in review, or request changes with a comment (a picked reviewer). | ✅ Used | `features/reviews/components/DecisionDialog.tsx`<br>`features/reviews/components/ReviewPanel.test.tsx` |
+| `GET /v1/specs/{spec_id}/reviewers` | Who can be asked to review this specification (review permission on it, not you). | ✅ Used | `features/reviews/components/SubmitReviewDialog.test.tsx`<br>`features/reviews/components/SubmitReviewDialog.tsx`<br>`features/reviews/useReviewActions.test.tsx` |
+| `POST /v1/specs/{spec_id}/versions/{number}/submit` | Submit a version for review to reviewers picked or invited by email; read-only meanwhile. | ✅ Used | `features/reviews/components/SubmitReviewDialog.test.tsx`<br>`features/reviews/components/SubmitReviewDialog.tsx`<br>`features/reviews/useReviewActions.test.tsx` |
+| `POST /v1/specs/{spec_id}/versions/{number}/withdraw` | Take a version back from review (its submitter or an owner); it becomes a draft again. | ✅ Used | `features/reviews/useReviewActions.test.tsx`<br>`features/reviews/useReviewActions.tsx` |
+| `POST /v1/specs/{spec_id}/versions/{number}/decision` | Approve a version in review, or request changes with a comment (a picked reviewer). | ✅ Used | `features/reviews/components/DecisionDialog.tsx`<br>`features/reviews/useReviewActions.test.tsx` |
 
 ## comments
 
 | Endpoint | What it does | Status | Used in |
 | --- | --- | --- | --- |
-| `GET /v1/specs/{spec_id}/mentionable` | Who you can @mention in comments on this specification (everyone who can see it). | ✅ Used | `features/comments/useThreadActions.ts`<br>`features/programming/components/ProgrammersCard.tsx` |
-| `GET /v1/specs/{spec_id}/versions/{number}/threads` | The version's comment threads, open and resolved, oldest first. | ✅ Used | `features/comments/useThreadActions.ts`<br>`features/comments/useVersionComments.tsx`<br>`features/reviews/components/ReviewPanel.test.tsx`<br>`features/reviews/components/ReviewPanel.tsx` |
+| `GET /v1/specs/{spec_id}/mentionable` | Who you can @mention in comments on this specification (everyone who can see it). | ✅ Used | `features/comments/useThreadActions.ts`<br>`features/programming/components/ProgrammersPanel.tsx` |
+| `GET /v1/specs/{spec_id}/versions/{number}/threads` | The version's comment threads, open and resolved, oldest first. | ✅ Used | `features/comments/useThreadActions.ts`<br>`features/comments/useVersionComments.tsx`<br>`features/reviews/useReviewActions.test.tsx`<br>`features/reviews/useReviewActions.tsx` |
 | `POST /v1/specs/{spec_id}/versions/{number}/threads` | Comment on a cell or a row of the table, starting a thread (not on approved versions). | ✅ Used | `features/comments/useThreadActions.ts` |
 | `POST /v1/specs/{spec_id}/versions/{number}/threads/{thread_id}/comments` | Reply in an open thread (people mentioned are emailed). | ✅ Used | `features/comments/components/CommentForm.tsx`<br>`features/comments/useThreadActions.ts` |
 | `PATCH /v1/specs/{spec_id}/versions/{number}/threads/{thread_id}/comments/{comment_id}` | Edit your own comment in an open thread; it shows as edited (people newly mentioned are emailed). | ✅ Used | `features/comments/useThreadActions.ts` |
@@ -151,5 +153,5 @@ For each endpoint's inputs and outputs, see the backend's interactive docs (`/do
 | `POST /v1/specs/{spec_id}/versions/{number}/workspace/groups` | Create a group in your own workspace (a name and a colour), optionally with rows in it. | ✅ Used | `features/programming/components/GroupDialog.tsx`<br>`features/programming/components/WorkspaceTable.tsx`<br>`features/specs/components/WorkspaceView.test.tsx` |
 | `PATCH /v1/specs/{spec_id}/versions/{number}/workspace/groups/{group_id}` | Rename or recolour one of your groups. | ✅ Used | `features/programming/components/WorkspaceTable.tsx`<br>`features/specs/components/WorkspaceView.test.tsx` |
 | `DELETE /v1/specs/{spec_id}/versions/{number}/workspace/groups/{group_id}` | Delete one of your groups: its rows stay in your workspace, no longer grouped. | ✅ Used | `features/programming/components/WorkspaceTable.tsx`<br>`features/specs/components/WorkspaceView.test.tsx` |
-| `GET /v1/specs/{spec_id}/versions/{number}/assignments` | Who is assigned to an approved version as main and QC programmer (owners also see each one's progress counts). | ✅ Used | `features/programming/components/ProgrammersCard.tsx` |
-| `PUT /v1/specs/{spec_id}/versions/{number}/assignments` | Choose the main and QC programmers (owners only), among people who already have access. | ✅ Used | `features/programming/components/ProgrammersCard.tsx` |
+| `GET /v1/specs/{spec_id}/versions/{number}/assignments` | Who is assigned to an approved version as main and QC programmer (owners also see each one's progress counts). | ✅ Used | `features/programming/components/ProgrammersPanel.tsx`<br>`features/specs/components/VersionStats.test.tsx`<br>`features/specs/components/VersionStats.tsx` |
+| `PUT /v1/specs/{spec_id}/versions/{number}/assignments` | Choose the main and QC programmers (owners only), among people who already have access. | ✅ Used | `features/programming/components/ProgrammersPanel.tsx` |
