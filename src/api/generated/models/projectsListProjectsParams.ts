@@ -5,8 +5,10 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ProjectsListProjectsSortOrder } from './projectsListProjectsSortOrder';
+import type { ProjectStatus } from './projectStatus';
 
 export type ProjectsListProjectsParams = {
+  status?: ProjectStatus | null;
   searchTerm?: string | null;
   /** @minimum 1 */
   page?: number;

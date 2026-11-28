@@ -2,7 +2,7 @@
 
 Which SpecSentinel API endpoints the frontend uses. Generated on 2026-11-28 by `pnpm api:coverage`; don't edit by hand.
 
-**82 of 83** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
+**83 of 84** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
 
 For each endpoint's inputs and outputs, see the backend's interactive docs (`/docs`).
 
@@ -55,6 +55,7 @@ For each endpoint's inputs and outputs, see the backend's interactive docs (`/do
 | `GET /v1/projects/{project_id}` | A project's details, with your role and permissions on it. | ✅ Used | `features/projects/components/ProjectView.tsx` |
 | `PATCH /v1/projects/{project_id}` | Change a project's title, compound, indication or description (needs edit permission). | ✅ Used | `features/projects/components/ProjectFormDialog.tsx`<br>`features/projects/schema.ts` |
 | `DELETE /v1/projects/{project_id}` | Delete a project with its studies and specifications (owners only). | ✅ Used | `features/projects/components/ProjectsView.tsx`<br>`features/projects/components/ProjectView.tsx` |
+| `PUT /v1/projects/{project_id}/status` | Complete a project (it becomes read-only) or re-open a completed one (owners only). | ✅ Used | `features/projects/components/ProjectStatusToggle.test.tsx`<br>`features/projects/components/ProjectStatusToggle.tsx` |
 
 ## studies
 

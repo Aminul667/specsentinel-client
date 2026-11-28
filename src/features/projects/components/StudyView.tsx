@@ -11,6 +11,7 @@ import { AppBreadcrumbs } from "@/components/shared/AppBreadcrumbs";
 import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
 import { LoadError } from "@/components/shared/LoadError";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { ProjectCompletedNotice } from "./ProjectStatusToggle";
 import { PageSkeleton } from "@/components/shared/PageSkeleton";
 import { Button } from "@/components/ui/button";
 import { ShareButton } from "@/features/sharing/components/ShareDialog";
@@ -107,6 +108,7 @@ function StudyDetails({ study }: { study: StudyRead }) {
           </>
         }
       />
+      <ProjectCompletedNotice project={study.project} />
       <SpecsTable study={study} />
     </div>
   );

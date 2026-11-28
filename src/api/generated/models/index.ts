@@ -67,6 +67,8 @@ export * from './projectRead';
 export * from './projectRef';
 export * from './projectsListProjectsParams';
 export * from './projectsListProjectsSortOrder';
+export * from './projectStatus';
+export * from './projectStatusUpdate';
 export * from './projectUpdate';
 export * from './resendVerificationRequest';
 export * from './resetPasswordRequest';

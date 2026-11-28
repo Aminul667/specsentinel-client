@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { useProjectsDeleteProject, useProjectsListProjects } from "@/api/generated/endpoints/projects/projects";
-import type { ProjectRead } from "@/api/generated/models";
+import type { ProjectRead, ProjectStatus } from "@/api/generated/models";
 import { AppBreadcrumbs } from "@/components/shared/AppBreadcrumbs";
 import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
 import { RowActionsMenu } from "@/components/shared/data-table/RowActionsMenu";
@@ -22,6 +22,7 @@ import { SortableTableHead } from "@/components/shared/data-table/SortableTableH
 import { TablePagination } from "@/components/shared/data-table/TablePagination";
 import { useUrlSort } from "@/components/shared/data-table/useUrlSort";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { FilterTabs } from "@/components/shared/FilterTabs";
 import { LoadError } from "@/components/shared/LoadError";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Badge } from "@/components/ui/badge";
@@ -33,7 +34,9 @@ import { RoleBadge } from "@/features/specs/components/Badges";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { formatDate } from "@/lib/format";
 import { useRefreshProjectData } from "../hooks/useRefreshProjectData";
+import { PROJECT_STATUS_ORDER, PROJECT_STATUSES } from "../status";
 import { CreateProjectDialog, EditProjectDialog } from "./ProjectFormDialog";
+import { ProjectStatusToggle } from "./ProjectStatusToggle";
 
 const PAGE_SIZE = 20;
 
@@ -45,22 +48,37 @@ const COLUMNS = {
   project: "w-full max-w-0 py-3 pl-4 whitespace-normal",
   compound: "hidden md:table-cell",
   studies: "hidden text-right sm:table-cell",
+  status: "hidden sm:table-cell",
   role: "hidden lg:table-cell",
   updated: "hidden sm:table-cell",
   actions: "w-12 pr-4 text-right",
 };
 
-/** /projects: every project you can see, as a sortable table with search and paging (all kept in the URL). */
+/**
+ * /projects: every project you can see, as a sortable table with search, a status filter and
+ * paging (all kept in the URL). The owner changes a project's status from its badge.
+ */
 export function ProjectsView() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const q = searchParams.get("q") ?? "";
   const page = Math.max(1, Number(searchParams.get("page")) || 1);
+  const statusParam = searchParams.get("status");
+  const status = PROJECT_STATUS_ORDER.find((value) => value === statusParam) ?? "all";
   const { sortBy, sortOrder, sortProps } = useUrlSort(SORTS, "updatedAt");
 
   const [search, setSearch] = useState(q);
   const debouncedSearch = useDebouncedValue(search.trim());
+
+  const filterStatus = (value: ProjectStatus | "all") => {
+    const next = new URLSearchParams(searchParams.toString());
+    if (value === "all") next.delete("status");
+    else next.set("status", value);
+    next.delete("page");
+    const query = next.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  };
 
   const goToPage = (target: number) => {
     const next = new URLSearchParams(searchParams.toString());
@@ -82,7 +100,14 @@ export function ProjectsView() {
   }, [debouncedSearch, q, pathname, router, searchParams]);
 
   const projects = useProjectsListProjects(
-    { searchTerm: q || undefined, page, limit: PAGE_SIZE, sortBy, sortOrder },
+    {
+      searchTerm: q || undefined,
+      page,
+      limit: PAGE_SIZE,
+      sortBy,
+      sortOrder,
+      status: status === "all" ? undefined : status,
+    },
     { query: { placeholderData: keepPreviousData } },
   );
 
@@ -105,6 +130,7 @@ export function ProjectsView() {
         <SortableTableHead label="Project" sortKey="code" className="pl-4" {...sortProps} />
         <TableHead className={`${COLUMNS.compound} text-muted-foreground`}>Compound</TableHead>
         <TableHead className={`${COLUMNS.studies} text-muted-foreground`}>Studies</TableHead>
+        <TableHead className={`${COLUMNS.status} text-muted-foreground`}>Status</TableHead>
         <TableHead className={`${COLUMNS.role} text-muted-foreground`}>Your role</TableHead>
         <SortableTableHead label="Updated" sortKey="updatedAt" className={COLUMNS.updated} {...sortProps} />
         <TableHead className={COLUMNS.actions}>
@@ -123,18 +149,30 @@ export function ProjectsView() {
         actions={<CreateProjectDialog trigger={newProjectButton} />}
       />
 
-      <div className="relative w-full sm:max-w-sm">
-        <Search
-          className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-          aria-hidden
-        />
-        <Input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search by code, title or compound"
-          aria-label="Search projects"
-          className="pl-8"
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative w-full sm:max-w-sm">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
+          <Input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search by code, title or compound"
+            aria-label="Search projects"
+            className="pl-8"
+          />
+        </div>
+        <FilterTabs
+          label="Show projects"
+          value={status}
+          onChange={filterStatus}
+          className="w-full sm:w-auto"
+          tabs={[
+            { value: "all", label: "All" },
+            ...PROJECT_STATUS_ORDER.map((value) => ({ value, label: PROJECT_STATUSES[value].label })),
+          ]}
         />
       </div>
 
@@ -147,14 +185,24 @@ export function ProjectsView() {
           onRetry={() => void projects.refetch()}
         />
       ) : projects.isSuccess && projects.data.data.length === 0 ? (
-        q ? (
+        q || status !== "all" ? (
           <EmptyState
             icon={Search}
-            title={`No projects match “${q}”`}
-            text="Try another code, title or compound."
+            title={
+              q
+                ? `No projects match “${q}”`
+                : `No ${PROJECT_STATUSES[status === "all" ? "ongoing" : status].label.toLowerCase()} projects`
+            }
+            text={q ? "Try another code, title or compound." : "Try another status."}
             action={
-              <Button variant="outline" onClick={() => setSearch("")}>
-                Clear search
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setSearch("");
+                  filterStatus("all");
+                }}
+              >
+                Show all projects
               </Button>
             }
           />
@@ -252,6 +300,9 @@ function ProjectRow({ project, onOpen, onEdit, onDelete }: ProjectRowProps) {
         {project.compound ?? <span aria-label="No compound">—</span>}
       </TableCell>
       <TableCell className={`${COLUMNS.studies} tabular-nums`}>{project.studyCount}</TableCell>
+      <TableCell className={COLUMNS.status}>
+        <ProjectStatusToggle project={project} canChange={project.myRole === "owner"} />
+      </TableCell>
       <TableCell className={COLUMNS.role}>
         <RoleBadge role={project.myRole} innerAccess={project.innerAccess} />
       </TableCell>

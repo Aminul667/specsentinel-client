@@ -28,6 +28,7 @@ import type {
   PageProjectRead,
   ProjectCreate,
   ProjectRead,
+  ProjectStatusUpdate,
   ProjectUpdate,
   ProjectsListProjectsParams
 } from '../../models';
@@ -91,7 +92,8 @@ export const getProjectsListProjectsUrl = (params?: ProjectsListProjectsParams,)
 }
 
 /**
- * Projects you can see. Search by code, title or compound; newest activity first.
+ * Projects you can see. Search by code, title or compound, filter by status; newest
+ * activity first.
  * @summary List Projects
  */
 export const projectsListProjects = async (params?: ProjectsListProjectsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PageProjectRead> => {
@@ -139,7 +141,8 @@ export type ProjectsListProjectsQueryError = ErrorType<ErrorResponse>
 
 
 /**
- * Projects you can see. Search by code, title or compound; newest activity first.
+ * Projects you can see. Search by code, title or compound, filter by status; newest
+ * activity first.
  * @summary List Projects
  */
 export function useProjectsListProjects<TData = Awaited<ReturnType<typeof projectsListProjects>>, TError = ErrorType<ErrorResponse>>(
@@ -153,7 +156,8 @@ export function useProjectsListProjects<TData = Awaited<ReturnType<typeof projec
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Projects you can see. Search by code, title or compound; newest activity first.
+ * Projects you can see. Search by code, title or compound, filter by status; newest
+ * activity first.
  * @summary List Projects
  */
 export function useProjectsListProjects<TData = Awaited<ReturnType<typeof projectsListProjects>>, TError = ErrorType<ErrorResponse>>(
@@ -167,7 +171,8 @@ export function useProjectsListProjects<TData = Awaited<ReturnType<typeof projec
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Projects you can see. Search by code, title or compound; newest activity first.
+ * Projects you can see. Search by code, title or compound, filter by status; newest
+ * activity first.
  * @summary List Projects
  */
 export function useProjectsListProjects<TData = Awaited<ReturnType<typeof projectsListProjects>>, TError = ErrorType<ErrorResponse>>(
@@ -175,7 +180,8 @@ export function useProjectsListProjects<TData = Awaited<ReturnType<typeof projec
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Projects you can see. Search by code, title or compound; newest activity first.
+ * Projects you can see. Search by code, title or compound, filter by status; newest
+ * activity first.
  * @summary List Projects
  */
 export function useProjectsListProjects<TData = Awaited<ReturnType<typeof projectsListProjects>>, TError = ErrorType<ErrorResponse>>(
@@ -533,4 +539,84 @@ export const useProjectsDeleteProject = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getProjectsDeleteProjectMutationOptions(options), queryClient);
+    }
+    export const getProjectsSetProjectStatusUrl = (projectId: string,) => {
+
+
+
+
+  return `/v1/projects/${projectId}/status`
+}
+
+/**
+ * Complete a project (it becomes read-only) or re-open a completed one (owners only).
+ *
+ * Ongoing becomes completed, completed becomes re-opened, re-opened becomes completed.
+ * @summary Set Project Status
+ */
+export const projectsSetProjectStatus = async (projectId: string,
+    projectStatusUpdate: ProjectStatusUpdate, options?: Parameters<typeof apiFetch>[1]): Promise<ProjectRead> => {
+
+  return apiFetch<ProjectRead>(getProjectsSetProjectStatusUrl(projectId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(projectStatusUpdate)
+  }
+);}
+
+
+
+
+
+export const getProjectsSetProjectStatusMutationKey = () => ['projectsSetProjectStatus'] as const;
+
+export const getProjectsSetProjectStatusMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof projectsSetProjectStatus>>, TError,ProjectsSetProjectStatusMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof projectsSetProjectStatus>>, TError,ProjectsSetProjectStatusMutationVariables, TContext> => {
+
+const mutationKey = getProjectsSetProjectStatusMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof projectsSetProjectStatus>>, ProjectsSetProjectStatusMutationVariables> = (props) => {
+          const {projectId,data} = props ?? {};
+
+          return  projectsSetProjectStatus(projectId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProjectsSetProjectStatusMutationResult = NonNullable<Awaited<ReturnType<typeof projectsSetProjectStatus>>>
+    export type ProjectsSetProjectStatusMutationBody = ProjectStatusUpdate
+    export type ProjectsSetProjectStatusMutationError = ErrorType<ErrorResponse>
+    export type ProjectsSetProjectStatusMutationVariables = {projectId: string;data: ProjectStatusUpdate}
+
+    /**
+ * Complete a project (it becomes read-only) or re-open a completed one (owners only).
+ *
+ * Ongoing becomes completed, completed becomes re-opened, re-opened becomes completed.
+ * @summary Set Project Status
+ */
+export const useProjectsSetProjectStatus = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof projectsSetProjectStatus>>, TError,ProjectsSetProjectStatusMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof projectsSetProjectStatus>>,
+        TError,
+        ProjectsSetProjectStatusMutationVariables,
+        TContext
+      > => {
+      return useMutation(getProjectsSetProjectStatusMutationOptions(options), queryClient);
     }

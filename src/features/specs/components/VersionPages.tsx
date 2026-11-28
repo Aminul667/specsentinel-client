@@ -40,6 +40,7 @@ import { ProgrammersPanel } from "@/features/programming/components/ProgrammersP
 import { CommentsButton } from "@/features/comments/components/CommentsButton";
 import { useVersionComments } from "@/features/comments/useVersionComments";
 import { TableStep } from "./TableStep";
+import { ProjectCompletedNotice } from "@/features/projects/components/ProjectStatusToggle";
 import { VersionHeader } from "./VersionHeader";
 import { SpecDocument } from "./SpecDocument";
 import { OutputStepForm, SourcesStepForm } from "./StepForms";
@@ -248,6 +249,7 @@ function VersionDetails({ version }: { version: SpecVersionRead }) {
   return (
     <div className={cn("grid w-full gap-6", comments.roomForPanel)}>
       <AppBreadcrumbs items={specCrumbs(spec, { label: `v${version.number}` })} />
+      <ProjectCompletedNotice project={version.spec.project} />
       <VersionHeader
         version={version}
         openThreads={comments.openThreads}

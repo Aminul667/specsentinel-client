@@ -6,6 +6,7 @@
  */
 import type { InnerAccessRead } from './innerAccessRead';
 import type { MemberRole } from './memberRole';
+import type { ProjectStatus } from './projectStatus';
 
 export interface ProjectRead {
   id: string;
@@ -14,6 +15,7 @@ export interface ProjectRead {
   compound: string | null;
   indication: string | null;
   description: string | null;
+  status: ProjectStatus;
   studyCount: number;
   myRole: MemberRole | null;
   innerAccess?: InnerAccessRead | null;

@@ -28,7 +28,8 @@ export const ReviewsListWaitingReviewsResponseItem = zod.object({
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),
@@ -182,7 +183,8 @@ export const ReviewsSubmitForReviewResponse = zod.object({
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),
@@ -318,7 +320,8 @@ export const ReviewsWithdrawReviewResponse = zod.object({
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),
@@ -463,7 +466,8 @@ export const ReviewsDecideReviewResponse = zod.object({
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),
