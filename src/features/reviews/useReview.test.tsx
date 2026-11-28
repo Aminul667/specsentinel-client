@@ -3,9 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { PersonRead, ReviewRead, SpecVersionRead } from "@/api/generated/models";
-import { DecisionDialog } from "./DecisionDialog";
-import { ReviewPanel } from "./ReviewPanel";
-import { reviewEvents } from "./ReviewHistory";
+import { DecisionDialog } from "./components/DecisionDialog";
+import { reviewEvents } from "./components/ReviewHistory";
+import { ReviewStateLine, useReview } from "./useReview";
 
 let meId = "ann";
 vi.mock("@/features/auth/hooks/useMe", () => ({ useMe: () => ({ data: { id: meId } }) }));
@@ -42,7 +42,18 @@ function version(status: SpecVersionRead["status"], reviews: ReviewRead[], permi
   return { number: 1, label: "SPEC-1001-PPK-v1", status, reviews, permissions } as SpecVersionRead;
 }
 
-describe("ReviewPanel", () => {
+/** The review state and actions, as the version header shows them. */
+function ReviewPanel(props: Parameters<typeof useReview>[0]) {
+  const { state, actions } = useReview(props);
+  return (
+    <>
+      <ReviewStateLine state={state} />
+      {actions}
+    </>
+  );
+}
+
+describe("useReview", () => {
   beforeEach(() => {
     meId = "ann";
   });
@@ -53,8 +64,9 @@ describe("ReviewPanel", () => {
   });
 
   it("offers nothing while setup isn't finished", () => {
-    const { container } = render(<ReviewPanel specId="s1" version={version("draft", [])} ready={false} />);
-    expect(container).toBeEmptyDOMElement();
+    render(<ReviewPanel specId="s1" version={version("draft", [])} ready={false} />);
+    expect(screen.getByRole("status")).toHaveTextContent("Not submitted yet");
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
   it("lets a picked reviewer decide", () => {
@@ -94,9 +106,18 @@ describe("ReviewPanel", () => {
       comment: "Fix EVID",
     });
     render(<ReviewPanel specId="s1" version={version("changes_requested", [sentBack])} ready />);
-    expect(screen.getByText("Changes requested by Ben")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/^Changes requested by Ben on /);
     expect(screen.getByText("Fix EVID")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Submit again" })).toBeInTheDocument();
+  });
+});
+
+describe("useReview, once approved", () => {
+  it("says who approved it and when, with nothing left to do", () => {
+    const approved = review({ outcome: "approved", decidedBy: ben, decidedAt: "2026-11-21T10:00:00Z" });
+    render(<ReviewPanel specId="s1" version={version("approved", [approved])} ready />);
+    expect(screen.getByRole("status")).toHaveTextContent(/^Approved by Ben on /);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });
 

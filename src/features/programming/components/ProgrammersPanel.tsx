@@ -29,31 +29,35 @@ const ROLES: { role: AssignmentRole; title: string }[] = [
 ];
 
 /**
- * On an approved version: who's assigned as main and QC programmer, a link to your own
- * workspace, and for owners each one's progress and the choice of programmers.
+ * The version header's programming buttons, on an approved version: your own workspace, and for
+ * owners the choice of programmers.
  */
-export function ProgrammersPanel({ version }: { version: SpecVersionRead }) {
+export function ProgrammingActions({ version }: { version: SpecVersionRead }) {
   const assignments = useProgrammingListAssignments(version.spec.id, version.number);
   const isOwner = version.permissions.includes("share");
-  const workspaceHref = `/specs/${version.spec.id}/versions/${version.number}/workspace`;
+  return (
+    <>
+      <Button variant="outline" asChild>
+        <Link href={`/specs/${version.spec.id}/versions/${version.number}/workspace`}>
+          <Briefcase aria-hidden />
+          My workspace
+        </Link>
+      </Button>
+      {isOwner && assignments.data && <AssignDialog version={version} assignments={assignments.data} />}
+    </>
+  );
+}
+
+/** On an approved version: who's assigned as main and QC programmer, and for owners each one's progress. */
+export function ProgrammersPanel({ version }: { version: SpecVersionRead }) {
+  const assignments = useProgrammingListAssignments(version.spec.id, version.number);
 
   return (
     <section aria-labelledby="programmers-heading" className="grid gap-4">
       <SectionHeader
         id="programmers-heading"
         title="Programmers"
-        description="Who derives the dataset from this version. Everyone has a private workspace to track their own progress."
-        actions={
-          <>
-            <Button variant="ghost" size="sm" asChild>
-              <Link href={workspaceHref}>
-                <Briefcase aria-hidden />
-                My workspace
-              </Link>
-            </Button>
-            {isOwner && assignments.data && <AssignDialog version={version} assignments={assignments.data} />}
-          </>
-        }
+        description="Who derives the dataset from this version. Everyone has a private workspace to track their own progress (My workspace, at the top)."
       />
       {assignments.isPending ? (
         <Skeleton className="h-20 w-full" />
@@ -119,7 +123,7 @@ function AssignDialog({ version, assignments }: { version: SpecVersionRead; assi
       title="Assign programmers"
       description="Pick among the people who have access to this specification. To add someone else, share it with them first."
       trigger={
-        <Button variant="outline" size="sm">
+        <Button variant="outline">
           <UserCog aria-hidden />
           Assign programmers
         </Button>

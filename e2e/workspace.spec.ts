@@ -55,7 +55,11 @@ test("the owner assigns a programmer among the people with access", async () => 
   const { page } = owner;
   // The version page: statistics, then tabs; Programmers opens from its tab (and goes in the URL)
   await page.goto(versionPath);
-  await expect(page.getByRole("definition").filter({ hasText: "Approved" })).toBeVisible({ timeout: 90_000 });
+  // The header: who approved it, its statistics and its actions
+  await expect(page.getByRole("status").filter({ hasText: "Approved by E2E Programmer" })).toBeVisible({
+    timeout: 90_000,
+  });
+  await expect(page.getByRole("group", { name: "Actions" }).getByRole("link", { name: "My workspace" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Specification" })).toHaveAttribute("aria-selected", "true");
   await page.getByRole("tab", { name: "Programmers" }).click();
   await expect(page).toHaveURL(/\?tab=programmers$/);

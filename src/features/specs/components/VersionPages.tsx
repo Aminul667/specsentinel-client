@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Lock, Minimize2, MoveHorizontal, Pencil, TriangleAlert } from "lucide-react";
+import { Lock, Minimize2, MoveHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -17,7 +17,6 @@ import type { SpecVersionRead } from "@/api/generated/models";
 import { AppBreadcrumbs } from "@/components/shared/AppBreadcrumbs";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { LoadError } from "@/components/shared/LoadError";
-import { Notice } from "@/components/shared/Notice";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { PageSkeleton } from "@/components/shared/PageSkeleton";
 import { SectionHeader } from "@/components/shared/SectionHeader";
@@ -30,7 +29,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useRefreshProjectData } from "@/features/projects/hooks/useRefreshProjectData";
 import { ApiError } from "@/lib/api/fetcher";
-import { formatDateTime } from "@/lib/format";
 import { useStoredState } from "@/hooks/useStoredState";
 import { cn } from "@/lib/utils";
 import { outputToForm, sourcesToForm } from "../content";
@@ -40,13 +38,10 @@ import { currentTab, tabQuery, tabUnavailableReason, VERSION_TABS, type VersionT
 import { SpecStatusBadge } from "./Badges";
 import { ReviewHistory } from "@/features/reviews/components/ReviewHistory";
 import { ProgrammersPanel } from "@/features/programming/components/ProgrammersPanel";
-import { ReviewPanel } from "@/features/reviews/components/ReviewPanel";
 import { CommentsButton } from "@/features/comments/components/CommentsButton";
 import { useVersionComments } from "@/features/comments/useVersionComments";
-import { CompareLink } from "./CompareLink";
-import { ExportButton } from "./ExportMenu";
 import { TableStep } from "./TableStep";
-import { VersionStats } from "./VersionStats";
+import { VersionHeader } from "./VersionHeader";
 import { SpecDocument } from "./SpecDocument";
 import { OutputStepForm, SourcesStepForm } from "./StepForms";
 
@@ -258,61 +253,26 @@ function VersionDetails({ version }: { version: SpecVersionRead }) {
   return (
     <div className={cn("mx-auto grid w-full gap-6", fullWidth ? "max-w-none" : "max-w-4xl", comments.roomForPanel)}>
       <AppBreadcrumbs items={specCrumbs(spec, { label: `v${version.number}` })} />
-      <PageHeader
-        eyebrow={<VersionEyebrow version={version} />}
-        title={<span className="font-mono">{version.label}</span>}
-        description={
-          <span className="text-sm">
-            Created {formatDateTime(version.createdAt)}
-            {version.createdBy ? ` by ${version.createdBy}` : ""} · Updated {formatDateTime(version.updatedAt)}
-          </span>
+      <VersionHeader
+        version={version}
+        openThreads={comments.openThreads}
+        setup={
+          todo
+            ? {
+                message:
+                  todo === "sources"
+                    ? canEdit
+                      ? "Add at least one source dataset (step 2)."
+                      : "Its source datasets haven't been added yet."
+                    : canEdit
+                      ? "Add the specification table's columns and at least one row (step 3)."
+                      : "Its specification table isn't filled in yet.",
+                href: canEdit ? stepHref(version, todo) : null,
+              }
+            : null
         }
-        actions={
-          <>
-            <CompareLink variant="outline" specId={spec.id} number={version.number} />
-            {version.permissions.includes("export") && <ExportButton specId={spec.id} version={version} />}
-            {canEdit && !incomplete && (
-              <Button variant="outline" asChild>
-                <Link href={stepHref(version, "output")}>
-                  <Pencil aria-hidden />
-                  Edit
-                </Link>
-              </Button>
-            )}
-          </>
-        }
+        editHref={canEdit && !incomplete ? stepHref(version, "output") : null}
       />
-
-      {incomplete && (
-        <Notice
-          tone="warning"
-          icon={TriangleAlert}
-          title="Setup isn't finished"
-          actions={
-            canEdit &&
-            todo && (
-              <Button asChild>
-                <Link href={stepHref(version, todo)}>
-                  Continue setup
-                  <ArrowRight aria-hidden />
-                </Link>
-              </Button>
-            )
-          }
-        >
-          <p>
-            {todo === "sources"
-              ? canEdit
-                ? "Add at least one source dataset (step 2)."
-                : "Its source datasets haven't been added yet."
-              : canEdit
-                ? "Add the specification table's columns and at least one row (step 3)."
-                : "Its specification table isn't filled in yet."}
-          </p>
-        </Notice>
-      )}
-      <ReviewPanel specId={spec.id} version={version} ready={!incomplete} />
-      <VersionStats version={version} openThreads={comments.openThreads} />
 
       <Tabs value={tab} onValueChange={(value) => openTab(value as VersionTab)} className="gap-6">
         <TabsList variant="line" className="h-auto w-full justify-start gap-2 border-b-2 border-foreground/70 pb-1">
