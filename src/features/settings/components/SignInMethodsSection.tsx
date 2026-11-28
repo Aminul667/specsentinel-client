@@ -17,7 +17,7 @@ export function SignInMethodsSection({ user }: { user: CurrentUser }) {
   const googleLinked = user.linkedProviders.includes("google");
 
   return (
-    <SettingsSection title="Sign-in methods" description="The ways you can sign in to SpecSentinel.">
+    <SettingsSection id="sign-in" title="Sign-in methods" description="The ways you can sign in to SpecSentinel.">
       <ul className="grid divide-y rounded-lg border">
         <li className="flex flex-wrap items-center gap-3 p-4">
           <MethodIcon>

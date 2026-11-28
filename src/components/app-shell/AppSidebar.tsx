@@ -29,6 +29,9 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSkeleton,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
 import { useLogout } from "@/features/auth/hooks/useLogout";
@@ -42,9 +45,7 @@ import { APP_NAV, type AppNavGroup, isNavItemActive } from "./navigation";
 export function AppSidebar({ user }: { user?: CurrentUser }) {
   const groups = APP_NAV.map((group) => ({
     ...group,
-    items: group.items.filter(
-      (item) => !item.permission || (user?.permissions.includes(item.permission) ?? false),
-    ),
+    items: group.items.filter((item) => !item.permission || (user?.permissions.includes(item.permission) ?? false)),
   })).filter((group) => group.items.length > 0);
 
   return (
@@ -77,42 +78,54 @@ function CurrentNavGroups({ groups }: { groups: AppNavGroup[] }) {
 function NavGroups({ groups, pathname }: { groups: AppNavGroup[]; pathname: string | null }) {
   return (
     <>
-    {groups.map((group) => (
-      <SidebarGroup key={group.label}>
-        <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
-        <SidebarGroupContent>
-          <SidebarMenu>
-            {group.items.map((item) => {
-              const { label, href, icon: Icon, soon } = item;
-              return (
-              <SidebarMenuItem key={href}>
-                {soon ? (
-                  <>
-                    <SidebarMenuButton aria-disabled tooltip={`${label} (coming soon)`} className="opacity-60">
-                      <Icon aria-hidden />
-                      <span>{label}</span>
-                    </SidebarMenuButton>
-                    <SidebarMenuBadge className="text-[0.65rem] text-muted-foreground">Soon</SidebarMenuBadge>
-                  </>
-                ) : (
-                  <SidebarMenuButton
-                    asChild
-                    tooltip={label}
-                    isActive={pathname ? isNavItemActive(item, pathname) : false}
-                  >
-                    <Link href={href}>
-                      <Icon aria-hidden />
-                      <span>{label}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                )}
-              </SidebarMenuItem>
-              );
-            })}
-          </SidebarMenu>
-        </SidebarGroupContent>
-      </SidebarGroup>
-    ))}
+      {groups.map((group) => (
+        <SidebarGroup key={group.label}>
+          <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {group.items.map((item) => {
+                const { label, href, icon: Icon, soon, children } = item;
+                return (
+                  <SidebarMenuItem key={href}>
+                    {soon ? (
+                      <>
+                        <SidebarMenuButton aria-disabled tooltip={`${label} (coming soon)`} className="opacity-60">
+                          <Icon aria-hidden />
+                          <span>{label}</span>
+                        </SidebarMenuButton>
+                        <SidebarMenuBadge className="text-[0.65rem] text-muted-foreground">Soon</SidebarMenuBadge>
+                      </>
+                    ) : (
+                      <SidebarMenuButton
+                        asChild
+                        tooltip={label}
+                        isActive={pathname ? isNavItemActive(item, pathname) : false}
+                      >
+                        <Link href={href}>
+                          <Icon aria-hidden />
+                          <span>{label}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    )}
+                    {/* Sub-items, e.g. the settings page's sections (hidden when the sidebar is icons only) */}
+                    {children && (
+                      <SidebarMenuSub>
+                        {children.map((child) => (
+                          <SidebarMenuSubItem key={child.href}>
+                            <SidebarMenuSubButton asChild>
+                              <Link href={child.href}>{child.label}</Link>
+                            </SidebarMenuSubButton>
+                          </SidebarMenuSubItem>
+                        ))}
+                      </SidebarMenuSub>
+                    )}
+                  </SidebarMenuItem>
+                );
+              })}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      ))}
     </>
   );
 }

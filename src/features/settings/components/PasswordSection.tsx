@@ -22,6 +22,7 @@ function ChangePassword() {
 
   return (
     <SettingsSection
+      id="password"
       title="Password"
       description="Changing your password signs you out on your other devices. This one stays signed in."
     >
@@ -50,6 +51,7 @@ function SetPassword() {
 
   return (
     <SettingsSection
+      id="password"
       title="Password"
       description="You sign in with Google. Add a password to also sign in with your email, or to unlink Google later."
     >
