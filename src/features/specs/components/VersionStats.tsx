@@ -1,8 +1,9 @@
 "use client";
 
+import { BadgeCheck, Briefcase, Columns3, FileText, type LucideIcon, MessageSquare, Rows3 } from "lucide-react";
+
 import { useProgrammingListAssignments } from "@/api/generated/endpoints/programming/programming";
 import type { AssignmentRead, SpecVersionRead } from "@/api/generated/models";
-import { cn } from "@/lib/utils";
 import { SpecStatusBadge } from "./Badges";
 
 /**
@@ -27,50 +28,67 @@ type VersionStatsProps = {
   titleId: string;
 };
 
-/** The version's name, status and statistics as tiles, in a box of the version header. */
+/** The version's name, status and statistics as six tiles (three by two), in a box of the version header. */
 export function VersionStats({ version, openThreads, titleId }: VersionStatsProps) {
   const approved = version.status === "approved";
   const assignments = useProgrammingListAssignments(version.spec.id, version.number, {
     query: { enabled: approved },
   });
-  const stats: { label: string; value: React.ReactNode }[] = [
-    { label: "Variables", value: version.rows.length },
-    { label: "Columns", value: version.columns.length },
-    { label: "Open comments", value: openThreads },
-    ...(approved && assignments.data ? [{ label: "Programming", value: programmingText(assignments.data) }] : []),
+  const tiles: Tile[] = [
+    {
+      label: "Name",
+      icon: FileText,
+      value: (
+        <h2 id={titleId} title={version.label} className="truncate font-mono text-sm font-semibold">
+          {version.label}
+        </h2>
+      ),
+    },
+    { label: "Version status", icon: BadgeCheck, value: <SpecStatusBadge status={version.status} /> },
+    { label: "Variables", icon: Rows3, value: version.rows.length },
+    { label: "Columns", icon: Columns3, value: version.columns.length },
+    { label: "Open comments", icon: MessageSquare, value: openThreads },
+    {
+      label: "Programming",
+      icon: Briefcase,
+      value: approved ? (
+        assignments.data ? (
+          programmingText(assignments.data)
+        ) : (
+          "…"
+        )
+      ) : (
+        <span title="Only approved versions have programmers" className="text-muted-foreground">
+          —
+        </span>
+      ),
+    },
   ];
 
   return (
-    <div className="grid grid-cols-2 content-start gap-2 rounded-lg border bg-muted/30 p-3 sm:grid-cols-3">
-      <Tile label="Name" className="col-span-2">
-        <h2 id={titleId} className="font-mono text-base font-semibold break-all">
-          {version.label}
-        </h2>
-      </Tile>
-      <Tile label="Version status">
-        <SpecStatusBadge status={version.status} />
-      </Tile>
-      <dl aria-label="Statistics" className="contents">
-        {stats.map((stat) => (
-          <div key={stat.label} className={TILE}>
-            <dt className={TILE_LABEL}>{stat.label}</dt>
-            <dd className="text-lg font-semibold tabular-nums">{stat.value}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
+    <dl
+      aria-label="Statistics"
+      className="grid grid-cols-2 content-start gap-2 rounded-lg border bg-muted/30 p-3 sm:grid-cols-3"
+    >
+      {tiles.map(({ label, icon: Icon, value }) => (
+        // An icon in a soft circle on the left; the label above the value, each on one line
+        <div
+          key={label}
+          className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 rounded-lg border bg-card px-3 py-2.5 shadow-xs"
+        >
+          <dt className="contents">
+            <span className="row-span-2 grid size-8 place-items-center rounded-full bg-accent text-accent-foreground">
+              <Icon className="size-4" aria-hidden />
+            </span>
+            <span className="truncate text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+              {label}
+            </span>
+          </dt>
+          <dd className="min-w-0 truncate text-sm font-semibold tabular-nums">{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
-const TILE = "grid content-start gap-1 rounded-md border bg-card px-3 py-2 shadow-xs";
-const TILE_LABEL = "text-xs font-medium tracking-wide text-muted-foreground uppercase";
-
-/** One tile: a small label above its value. */
-function Tile({ label, className, children }: { label: string; className?: string; children: React.ReactNode }) {
-  return (
-    <div className={cn(TILE, className)}>
-      <p className={TILE_LABEL}>{label}</p>
-      {children}
-    </div>
-  );
-}
+type Tile = { label: string; icon: LucideIcon; value: React.ReactNode };

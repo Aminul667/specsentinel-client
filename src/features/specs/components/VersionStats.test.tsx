@@ -55,15 +55,17 @@ describe("VersionStats", () => {
     expect(screen.getByRole("heading", { name: "SPEC-1001-PPK-v2" })).toHaveAttribute("id", "version-title");
     expect(screen.getByText("Approved")).toBeInTheDocument();
     const stats = screen.getByLabelText("Statistics");
-    const tile = (label: string) => within(stats).getByText(label).nextElementSibling;
+    const tile = (label: string) => within(stats).getByText(label).closest("div");
+    expect(within(stats).getAllByRole("definition")).toHaveLength(6); // three by two
     expect(tile("Variables")).toHaveTextContent("3");
     expect(tile("Columns")).toHaveTextContent("5");
     expect(tile("Open comments")).toHaveTextContent("4");
     expect(tile("Programming")).toHaveTextContent("0 of 10 done");
   });
 
-  it("has no programming tile before the version is approved", () => {
+  it("keeps the programming tile empty before the version is approved", () => {
     render(<VersionStats version={version("draft")} openThreads={0} titleId="version-title" />);
-    expect(screen.queryByText("Programming")).not.toBeInTheDocument();
+    expect(screen.getByText("Programming").closest("div")).toHaveTextContent("—");
+    expect(screen.getByTitle("Only approved versions have programmers")).toBeInTheDocument();
   });
 });
