@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock, Minimize2, MoveHorizontal } from "lucide-react";
+import { Lock } from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -29,7 +29,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useRefreshProjectData } from "@/features/projects/hooks/useRefreshProjectData";
 import { ApiError } from "@/lib/api/fetcher";
-import { useStoredState } from "@/hooks/useStoredState";
 import { cn } from "@/lib/utils";
 import { outputToForm, sourcesToForm } from "../content";
 import { specCrumbs } from "../crumbs";
@@ -91,8 +90,6 @@ function wizardSteps(version: SpecVersionRead | null, current: StepId): Step[] {
     },
   ];
 }
-
-const FULL_WIDTH_KEY = "specsentinel.specDocumentFullWidth";
 
 /** "Version 2 · Draft": the line above a version page's title. */
 function VersionEyebrow({ version }: { version: SpecVersionRead }) {
@@ -238,8 +235,6 @@ export function VersionView() {
 
 function VersionDetails({ version }: { version: SpecVersionRead }) {
   const { spec, columns, rows } = version;
-  // Like Notion's "Full width": a wide table can use the whole screen (remembered in this browser)
-  const [fullWidth, setFullWidth] = useStoredState(FULL_WIDTH_KEY, false, (stored) => stored === "true");
   const canEdit = version.permissions.includes("edit");
   const todo = nextStep(version);
   const incomplete = todo !== null;
@@ -251,7 +246,7 @@ function VersionDetails({ version }: { version: SpecVersionRead }) {
   const openTab = (next: VersionTab) => router.replace(`${pathname}${tabQuery(next)}`, { scroll: false });
 
   return (
-    <div className={cn("mx-auto grid w-full gap-6", fullWidth ? "max-w-none" : "max-w-4xl", comments.roomForPanel)}>
+    <div className={cn("grid w-full gap-6", comments.roomForPanel)}>
       <AppBreadcrumbs items={specCrumbs(spec, { label: `v${version.number}` })} />
       <VersionHeader
         version={version}
@@ -303,26 +298,14 @@ function VersionDetails({ version }: { version: SpecVersionRead }) {
           <SectionHeader
             title="Specification"
             actions={
-              <>
-                {rows.length > 0 && (
-                  <CommentsButton
-                    variant="ghost"
-                    size="sm"
-                    openThreads={comments.openThreads}
-                    onClick={() => comments.openPanel(null)}
-                  />
-                )}
-                <Button
+              rows.length > 0 && (
+                <CommentsButton
                   variant="ghost"
                   size="sm"
-                  aria-pressed={fullWidth}
-                  onClick={() => setFullWidth(!fullWidth)}
-                  title={fullWidth ? "Back to the reading width" : "Use the whole width of the screen"}
-                >
-                  {fullWidth ? <Minimize2 aria-hidden /> : <MoveHorizontal aria-hidden />}
-                  {fullWidth ? "Reading width" : "Full width"}
-                </Button>
-              </>
+                  openThreads={comments.openThreads}
+                  onClick={() => comments.openPanel(null)}
+                />
+              )
             }
           />
           {columns.length === 0 ? (
