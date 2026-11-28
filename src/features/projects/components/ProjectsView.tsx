@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData } from "@tanstack/react-query";
-import { Archive, ExternalLink, FolderKanban, FolderPlus, Pencil, Search, Trash2 } from "lucide-react";
+import { Archive, ExternalLink, FolderKanban, FolderPlus, Pencil, Search, Trash2, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -30,6 +30,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ShareDialog } from "@/features/sharing/components/ShareDialog";
 import { RoleBadge } from "@/features/specs/components/Badges";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { formatDate } from "@/lib/format";
@@ -114,6 +115,7 @@ export function ProjectsView() {
   // Edit and delete dialogs live outside the table, so clicks inside them never reach a row
   const [editing, setEditing] = useState<ProjectRead | null>(null);
   const [deleting, setDeleting] = useState<ProjectRead | null>(null);
+  const [sharing, setSharing] = useState<ProjectRead | null>(null);
   const remove = useProjectsDeleteProject();
   const refresh = useRefreshProjectData();
 
@@ -228,6 +230,7 @@ export function ProjectsView() {
                     project={project}
                     onOpen={() => router.push(`/projects/${project.id}`)}
                     onEdit={() => setEditing(project)}
+                    onShare={() => setSharing(project)}
                     onDelete={() => setDeleting(project)}
                   />
                 ))
@@ -250,6 +253,19 @@ export function ProjectsView() {
           open
           onOpenChange={(open) => {
             if (!open) setEditing(null);
+          }}
+        />
+      )}
+      {sharing && (
+        <ShareDialog
+          place="projects"
+          placeId={sharing.id}
+          placeLabel={`project ${sharing.code}`}
+          afterLeaveHref="/projects"
+          canShare={sharing.permissions.includes("share")}
+          open
+          onOpenChange={(open) => {
+            if (!open) setSharing(null);
           }}
         />
       )}
@@ -276,10 +292,11 @@ type ProjectRowProps = {
   project: ProjectRead;
   onOpen: () => void;
   onEdit: () => void;
+  onShare: () => void;
   onDelete: () => void;
 };
 
-function ProjectRow({ project, onOpen, onEdit, onDelete }: ProjectRowProps) {
+function ProjectRow({ project, onOpen, onEdit, onShare, onDelete }: ProjectRowProps) {
   const can = (permission: string) => project.permissions.includes(permission);
   const studies = `${project.studyCount} ${project.studyCount === 1 ? "study" : "studies"}`;
 
@@ -319,6 +336,13 @@ function ProjectRow({ project, onOpen, onEdit, onDelete }: ProjectRowProps) {
             <DropdownMenuItem onSelect={onEdit}>
               <Pencil aria-hidden />
               Edit
+            </DropdownMenuItem>
+          )}
+          {/* Owners share; other members see who has access (as the page's button) */}
+          {can("view") && (
+            <DropdownMenuItem onSelect={onShare}>
+              <Users aria-hidden />
+              {can("share") ? "Share" : "People"}
             </DropdownMenuItem>
           )}
           <DropdownMenuItem disabled>

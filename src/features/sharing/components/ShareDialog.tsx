@@ -51,14 +51,17 @@ type ShareDialogProps = {
   afterLeaveHref: string;
   /** Owners share; other members only see who has access (and can leave). */
   canShare: boolean;
-  trigger: React.ReactNode;
+  /** The button that opens it; leave out when `open` is controlled elsewhere (e.g. a menu). */
+  trigger?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 /**
  * Who has access to a project, study or specification: owners invite people by email
  * with a role, change roles, remove people and manage open invitations; anyone can leave.
  */
-function ShareDialog({
+export function ShareDialog({
   place,
   placeId,
   placeLabel,
@@ -66,8 +69,12 @@ function ShareDialog({
   afterLeaveHref,
   canShare,
   trigger,
+  open: controlledOpen,
+  onOpenChange,
 }: ShareDialogProps) {
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = controlledOpen ?? ownOpen;
+  const setOpen = onOpenChange ?? setOwnOpen;
   return (
     <FormDialog
       title={canShare ? `Share ${placeLabel}` : `People with access to ${placeLabel}`}
@@ -375,7 +382,7 @@ function InvitationRow({
 export function ShareButton({
   permissions,
   ...props
-}: Omit<ShareDialogProps, "trigger" | "canShare"> & { permissions: string[] }) {
+}: Omit<ShareDialogProps, "trigger" | "canShare" | "open" | "onOpenChange"> & { permissions: string[] }) {
   if (!permissions.includes("view")) return null;
   const canShare = permissions.includes("share");
   return (
