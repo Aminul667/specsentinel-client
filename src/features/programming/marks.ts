@@ -1,23 +1,31 @@
 import type { RowStatus } from "@/api/generated/models";
 
-/** Each status has a fixed colour, reserved for it: picked row colours can't look like one. */
+/**
+ * Each status has one fixed colour, reserved for it (picked row colours can't look like one), used
+ * as-is everywhere: the badge's text and border, the row's edge, the dot and the progress bar.
+ */
 export const STATUSES: Record<RowStatus, { label: string; badge: string; edge: string; bar: string }> = {
-  todo: { label: "To do", badge: "bg-muted text-muted-foreground", edge: "border-l-transparent", bar: "bg-muted" },
+  todo: {
+    label: "To do",
+    badge: "border-muted-foreground text-muted-foreground",
+    edge: "border-l-transparent",
+    bar: "bg-muted",
+  },
   in_progress: {
     label: "In progress",
-    badge: "bg-status-review text-status-review-foreground",
+    badge: "border-status-review-foreground text-status-review-foreground",
     edge: "border-l-status-review-foreground",
     bar: "bg-status-review-foreground",
   },
   done: {
     label: "Done",
-    badge: "bg-status-approved text-status-approved-foreground",
+    badge: "border-status-approved-foreground text-status-approved-foreground",
     edge: "border-l-status-approved-foreground",
     bar: "bg-status-approved-foreground",
   },
   blocked: {
     label: "Blocked",
-    badge: "bg-status-changes text-status-changes-foreground",
+    badge: "border-status-changes-foreground text-status-changes-foreground",
     edge: "border-l-status-changes-foreground",
     bar: "bg-status-changes-foreground",
   },
@@ -70,16 +78,9 @@ export function colorSwatch(color: string): { className?: string; style?: React.
   return isPreset(color) ? { className: PRESETS[color].swatch } : { style: { backgroundColor: color } };
 }
 
-/**
- * A group's heading colours: the line in the colour itself, the name in a shade of it mixed with
- * the text colour, so it stays readable on the page in both themes (and still clearly matches).
- */
-export function headingColors(color: string): { line: React.CSSProperties; text: React.CSSProperties } {
-  const value = isPreset(color) ? `var(--mark-${color})` : color;
-  return {
-    line: { borderColor: value },
-    text: { color: `color-mix(in oklab, ${value} 65%, var(--foreground))` },
-  };
+/** The exact colour picked, for CSS: a preset's token, or the custom "#rrggbb" itself. */
+export function colorValue(color: string): string {
+  return isPreset(color) ? `var(--mark-${color})` : color;
 }
 
 /** Hue (0-360), saturation and lightness (0-1) of "#rrggbb". */

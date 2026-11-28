@@ -7,7 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DOCUMENT_CELL, DocumentValue } from "@/features/specs/components/SpecDocument";
 import { cn } from "@/lib/utils";
-import { rowTint, STATUSES } from "../marks";
+import { colorValue, rowTint, STATUSES } from "../marks";
 import { ColorDot } from "./ColorDot";
 import { StatusBadge } from "./StatusParts";
 
@@ -117,7 +117,8 @@ export function MarksTable({
                     {group && (
                       <span
                         title={`In group ${group.name}`}
-                        className="inline-flex max-w-28 items-center gap-1 rounded-full border bg-background px-1.5 text-xs text-foreground"
+                        className="inline-flex max-w-28 items-center gap-1 rounded-full border bg-background px-1.5 text-xs"
+                        style={{ color: colorValue(group.color) }}
                       >
                         <ColorDot color={group.color} className="size-2" />
                         <span className="truncate">{group.name}</span>

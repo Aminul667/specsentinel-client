@@ -4,7 +4,7 @@ import { ChevronDown } from "lucide-react";
 import { useId, useState } from "react";
 
 import { cn } from "@/lib/utils";
-import { headingColors } from "../marks";
+import { colorValue } from "../marks";
 
 type TableSectionProps = {
   title: string;
@@ -19,19 +19,19 @@ type TableSectionProps = {
 
 /**
  * A workspace table under a heading: a chevron that collapses it, "Name (Rows n)", optional
- * controls, and a thick line beneath, all in the section's colour. Open at first. No box around
+ * controls, and a thick line beneath; the name and the line in the section's exact colour. Open at first. No box around
  * it, so the table's header row can stick under the top bar.
  */
 export function TableSection({ title, rowCount, color, actions, children }: TableSectionProps) {
   const [open, setOpen] = useState(true);
   const contentId = useId();
-  const colors = color ? headingColors(color) : null;
+  const value = color ? colorValue(color) : null;
 
   return (
     <section className="grid gap-3">
       <div
-        className={cn("flex items-center gap-2 border-b-[3px] pb-1", !colors && "border-foreground/70")}
-        style={colors?.line}
+        className={cn("flex items-center gap-2 border-b-[3px] pb-1", !value && "border-foreground/70")}
+        style={value ? { borderColor: value } : undefined}
       >
         <h3 className="min-w-0 flex-1">
           <button
@@ -40,7 +40,7 @@ export function TableSection({ title, rowCount, color, actions, children }: Tabl
             aria-controls={contentId}
             onClick={() => setOpen(!open)}
             className="flex max-w-full items-center gap-1.5 rounded-md py-1 pr-2 text-left text-base font-semibold outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
-            style={colors?.text}
+            style={value ? { color: value } : undefined}
           >
             <ChevronDown
               className={cn(

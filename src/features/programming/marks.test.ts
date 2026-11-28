@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { nextSelection, reservedColorReason, rowTint, shared } from "./marks";
+import { colorValue, nextSelection, reservedColorReason, rowTint, shared, STATUSES } from "./marks";
 
 describe("row colours", () => {
   it("tints presets through their class and custom colours through a style", () => {
@@ -17,6 +17,24 @@ describe("row colours", () => {
     expect(reservedColorReason("#f59e0b")).toMatch(/In progress/); // amber
     expect(reservedColorReason("#9ca3af")).toMatch(/To do/); // grey
     expect(reservedColorReason("blue")).toBe("Pick a colour.");
+  });
+});
+
+describe("status colours", () => {
+  it("draw each status in one colour: badge, edge, dot and bar alike", () => {
+    for (const status of ["in_progress", "done", "blocked"] as const) {
+      const { badge, edge, bar } = STATUSES[status];
+      const token = bar.replace(/^bg-/, "");
+      expect(badge.split(" ").sort()).toEqual([`border-${token}`, `text-${token}`]);
+      expect(edge).toBe(`border-l-${token}`);
+    }
+  });
+});
+
+describe("colorValue", () => {
+  it("is the exact colour picked: a preset's token or the custom colour itself", () => {
+    expect(colorValue("red")).toBe("var(--mark-red)");
+    expect(colorValue("#3e5fa0")).toBe("#3e5fa0");
   });
 });
 
