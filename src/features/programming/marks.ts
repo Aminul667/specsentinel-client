@@ -1,33 +1,33 @@
 import type { RowStatus } from "@/api/generated/models";
 
 /**
- * Each status has one fixed colour, reserved for it (picked row colours can't look like one), used
- * as-is everywhere: the badge's text and border, the row's edge, the dot and the progress bar.
+ * Each status has one fixed colour, reserved for it (picked row colours can't look like one): the
+ * badge's background, and the same colour for the row's edge, the dot and the progress bar.
  */
 export const STATUSES: Record<RowStatus, { label: string; badge: string; edge: string; bar: string }> = {
   todo: {
     label: "To do",
-    badge: "border-muted-foreground text-muted-foreground",
+    badge: "bg-muted text-muted-foreground",
     edge: "border-l-transparent",
     bar: "bg-muted",
   },
   in_progress: {
     label: "In progress",
-    badge: "border-status-review-foreground text-status-review-foreground",
-    edge: "border-l-status-review-foreground",
-    bar: "bg-status-review-foreground",
+    badge: "bg-status-review text-status-review-foreground",
+    edge: "border-l-status-review",
+    bar: "bg-status-review",
   },
   done: {
     label: "Done",
-    badge: "border-status-approved-foreground text-status-approved-foreground",
-    edge: "border-l-status-approved-foreground",
-    bar: "bg-status-approved-foreground",
+    badge: "bg-status-approved text-status-approved-foreground",
+    edge: "border-l-status-approved",
+    bar: "bg-status-approved",
   },
   blocked: {
     label: "Blocked",
-    badge: "border-status-changes-foreground text-status-changes-foreground",
-    edge: "border-l-status-changes-foreground",
-    bar: "bg-status-changes-foreground",
+    badge: "bg-status-changes text-status-changes-foreground",
+    edge: "border-l-status-changes",
+    bar: "bg-status-changes",
   },
 };
 export const STATUS_ORDER: RowStatus[] = ["todo", "in_progress", "done", "blocked"];

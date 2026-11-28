@@ -2,12 +2,12 @@ import type { RowStatus, StatusCounts } from "@/api/generated/models";
 import { cn } from "@/lib/utils";
 import { STATUS_ORDER, STATUSES } from "../marks";
 
-/** A status as a small outlined badge: its text and border in the status's colour. */
+/** A status as a small badge in its fixed colour. */
 export function StatusBadge({ status, className }: { status: RowStatus; className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md border px-1.5 py-0.5 text-xs font-medium whitespace-nowrap",
+        "inline-flex items-center rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap",
         STATUSES[status].badge,
         className,
       )}

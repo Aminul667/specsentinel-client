@@ -1,4 +1,4 @@
-import { type BrowserContext, expect, type Page, test } from "@playwright/test";
+import { type BrowserContext, expect, type Locator, type Page, test } from "@playwright/test";
 
 import { API, buildSpec, e2eEmail, emailLink, headers, ok, signUp } from "./helpers";
 
@@ -94,7 +94,7 @@ test("the programmer marks rows in their own workspace", async () => {
   await shot(page, "ws-02-menu");
   await menu.getByRole("menuitem", { name: "Status" }).click();
   await page.getByRole("menuitemradio", { name: "Done" }).click();
-  await expect(first.locator("td").first()).toHaveClass(/border-l-status-approved-foreground/, { timeout: 90_000 });
+  await expect(first.locator("td").first()).toHaveClass(/border-l-status-approved(\s|$)/, { timeout: 90_000 });
 
   await first.click({ button: "right" });
   await page.getByRole("menu").getByRole("menuitem", { name: "Colour" }).click();
@@ -109,8 +109,14 @@ test("the programmer marks rows in their own workspace", async () => {
   await expect(dialog).toBeHidden();
 
   // The indicator by the row's number opens its status and note
-  await page.getByRole("button", { name: "Row 1: Done, with a note" }).click();
+  const indicator = page.getByRole("button", { name: "Row 1: Done, with a note" });
+  await indicator.click();
   await expect(page.getByRole("dialog")).toContainText("Check the units");
+  // The status dot is the same colour as the Done badge's background
+  const backgroundOf = (element: Locator) => element.evaluate((node) => getComputedStyle(node).backgroundColor);
+  const dot = indicator.locator("span").first();
+  const badge = page.getByRole("dialog").getByText("Done", { exact: true });
+  expect(await backgroundOf(dot)).toBe(await backgroundOf(badge));
   await page.keyboard.press("Escape");
 
   // A new group with the first row: its own table below, the row staying in the full table
@@ -144,9 +150,9 @@ test("the programmer marks rows in their own workspace", async () => {
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menu")).toBeHidden();
   await groupStatus("Blocked");
-  await expect(group.locator("tbody td").first()).toHaveClass(/border-l-status-changes-foreground/);
+  await expect(group.locator("tbody td").first()).toHaveClass(/border-l-status-changes(\s|$)/);
   await groupStatus("Done");
-  await expect(group.locator("tbody td").first()).toHaveClass(/border-l-status-approved-foreground/);
+  await expect(group.locator("tbody td").first()).toHaveClass(/border-l-status-approved(\s|$)/);
   await shot(page, "ws-03-workspace");
 
   // The page scrolls (no scroll box inside), and the header row stays under the top bar (64px)
