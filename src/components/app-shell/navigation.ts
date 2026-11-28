@@ -10,18 +10,19 @@ export type AppNavItem = {
   permission?: string;
   /** Other path prefixes that belong to this item (it stays highlighted there). */
   alsoMatches?: string[];
-  /** Sub-items listed under it, e.g. a page's sections. */
+  /** Sub-pages, listed under it in a collapsible list. */
   children?: { label: string; href: string }[];
 };
 
-/** The settings page's sections (their anchors, /settings#id). */
-export const SETTINGS_SECTIONS = [
-  { id: "profile", label: "Profile" },
-  { id: "password", label: "Password" },
-  { id: "sign-in", label: "Sign-in methods" },
-  { id: "notifications", label: "Mention emails" },
+/** The settings pages, each its own route (/settings/<slug>); /settings opens the first. */
+export const SETTINGS_PAGES = [
+  { slug: "profile", label: "Profile" },
+  { slug: "password", label: "Password" },
+  { slug: "sign-in", label: "Sign-in methods" },
+  { slug: "mention-emails", label: "Mention emails" },
 ] as const;
-export type SettingsSectionId = (typeof SETTINGS_SECTIONS)[number]["id"];
+export type SettingsPage = (typeof SETTINGS_PAGES)[number]["slug"];
+export const settingsHref = (page: SettingsPage) => `/settings/${page}`;
 
 export type AppNavGroup = { label: string; items: AppNavItem[] };
 
@@ -47,7 +48,7 @@ export const APP_NAV: AppNavGroup[] = [
         label: "Settings",
         href: "/settings",
         icon: Settings,
-        children: SETTINGS_SECTIONS.map(({ id, label }) => ({ label, href: `/settings#${id}` })),
+        children: SETTINGS_PAGES.map(({ slug, label }) => ({ label, href: settingsHref(slug) })),
       },
     ],
   },

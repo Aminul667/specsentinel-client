@@ -1,11 +1,8 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { SettingsView } from "@/features/settings/components/SettingsView";
+import { settingsHref } from "@/components/app-shell/navigation";
 
-export const metadata: Metadata = {
-  title: "Account settings",
-};
-
+/** /settings opens the first settings page. */
 export default function SettingsPage() {
-  return <SettingsView />;
+  redirect(settingsHref("profile"));
 }

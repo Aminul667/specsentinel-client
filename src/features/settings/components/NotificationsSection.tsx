@@ -46,7 +46,6 @@ export function NotificationsSection() {
 
   return (
     <SettingsSection
-      id="notifications"
       title="Mention emails"
       description="When someone @mentions you in a comment. Review requests, decisions and invitations are always emailed straight away, and everything also shows under the bell."
     >

@@ -155,7 +155,7 @@ function NotificationList({ onClose }: { onClose: () => void }) {
 
       <div className="flex items-center justify-between gap-2 border-t px-3 py-2">
         <Button asChild variant="ghost" size="sm" onClick={onClose}>
-          <Link href="/settings#notifications">
+          <Link href="/settings/mention-emails">
             <Settings aria-hidden />
             Mention emails
           </Link>

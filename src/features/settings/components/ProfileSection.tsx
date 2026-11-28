@@ -20,7 +20,7 @@ export function ProfileSection({ user }: { user: CurrentUser }) {
   const updateMe = useUsersUpdateMe();
 
   return (
-    <SettingsSection id="profile" title="Profile" description="How you appear to people you share specifications with.">
+    <SettingsSection title="Profile" description="How you appear to people you share specifications with.">
       <div className="grid gap-6">
         <AppForm
           schema={profileFormSchema}
