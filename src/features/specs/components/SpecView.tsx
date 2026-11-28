@@ -25,6 +25,7 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { ProjectCompletedNotice } from "@/features/projects/components/ProjectStatusToggle";
 import { PageSkeleton } from "@/components/shared/PageSkeleton";
 import { SectionHeader } from "@/components/shared/SectionHeader";
+import { ACTION_TINTS } from "@/components/shared/actionTints";
 import { Button } from "@/components/ui/button";
 import { ShareButton } from "@/features/sharing/components/ShareDialog";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
@@ -100,7 +101,7 @@ function SpecDetails({ spec }: { spec: SpecRead }) {
               <RenameSpecDialog
                 spec={spec}
                 trigger={
-                  <Button variant="outline">
+                  <Button variant="outline" className={ACTION_TINTS.edit}>
                     <Pencil aria-hidden />
                     Rename
                   </Button>

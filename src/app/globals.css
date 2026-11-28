@@ -72,6 +72,7 @@
   --color-action-workspace: var(--action-workspace);
   --color-action-assign: var(--action-assign);
   --color-action-edit: var(--action-edit);
+  --color-action-share: var(--action-share);
   --color-mark-sky: var(--mark-sky);
   --color-mark-blue: var(--mark-blue);
   --color-mark-indigo: var(--mark-indigo);
@@ -176,6 +177,7 @@
   --action-workspace: oklch(0.5 0.17 295);
   --action-assign: oklch(0.55 0.15 40);
   --action-edit: oklch(0.5 0.1 220);
+  --action-share: oklch(0.5 0.11 165);
   /*
    * Row and group colours people pick in their workspace (status colours are reserved for
    * statuses). --mark-<name>-picked is the colour as picked, never changed by a theme (a
@@ -283,6 +285,7 @@
   --action-workspace: oklch(0.76 0.13 295);
   --action-assign: oklch(0.77 0.13 45);
   --action-edit: oklch(0.75 0.09 220);
+  --action-share: oklch(0.76 0.11 165);
   --mark-sky: oklch(0.75 0.11 230);
   --mark-blue: oklch(0.7 0.14 260);
   --mark-indigo: oklch(0.67 0.14 275);

@@ -1,5 +1,5 @@
 /**
- * Quick-link buttons with their own colour (tokens --action-<name> in globals.css): a soft tint
+ * Action buttons with their own colour (tokens --action-<name> in globals.css): a soft tint
  * behind, the icon, text and border in the colour. Add to an outline Button's className.
  */
 export const ACTION_TINTS = {
@@ -10,4 +10,5 @@ export const ACTION_TINTS = {
   assign:
     "border-action-assign/30 bg-action-assign/10 text-action-assign hover:bg-action-assign/20 hover:text-action-assign",
   edit: "border-action-edit/30 bg-action-edit/10 text-action-edit hover:bg-action-edit/20 hover:text-action-edit",
+  share: "border-action-share/30 bg-action-share/10 text-action-share hover:bg-action-share/20 hover:text-action-share",
 } as const;
