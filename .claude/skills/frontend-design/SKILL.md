@@ -64,7 +64,7 @@ Rules:
 - Use flex/grid with `gap-*`, not margins between siblings.
 - Spacing rhythm: `gap-1`/`gap-2` inside a control group, `gap-3`/`gap-4` between fields, `gap-6` between sections/cards, `gap-8`+ between page regions.
 - Content widths: app pages `mx-auto max-w-5xl` (wide data views may use `max-w-7xl` or full width); auth cards `max-w-md`; prose `max-w-prose`.
-- Page padding: `p-4 md:p-8` inside the app shell; `px-4` gutters everywhere.
+- Page padding: minimal, `p-3 md:p-4` inside the app shell (set once in `AppShell`); `px-4` gutters on public pages.
 - **Mobile first.** Start with one column, add columns at `sm`/`md`/`lg`. Nothing scrolls sideways except tables/grids inside their own `overflow-x-auto` container.
 - Route groups: `(public)` pages get the navbar/footer; `(public)/(auth)` pages are a centred card; `(app)` pages render inside `AppShell` (sidebar + top bar). Never re-implement those frames inside a page.
 

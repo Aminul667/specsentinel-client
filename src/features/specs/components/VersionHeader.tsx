@@ -1,16 +1,14 @@
 "use client";
 
-import { ArrowRight, FileCheck2, FileClock, FilePen, Pencil, TriangleAlert } from "lucide-react";
+import { ArrowRight, Pencil, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 
-import type { SpecVersionRead, SpecVersionStatus } from "@/api/generated/models";
+import type { SpecVersionRead } from "@/api/generated/models";
 import { ACTION_TINTS } from "@/components/shared/actionTints";
 import { Button } from "@/components/ui/button";
 import { ProgrammingActions } from "@/features/programming/components/ProgrammersPanel";
 import { useReviewActions } from "@/features/reviews/useReviewActions";
 import { formatDateTime } from "@/lib/format";
-import { cn } from "@/lib/utils";
-import { VERSION_STATUSES } from "../labels";
 import { SpecStatusBadge } from "./Badges";
 import { CompareLink } from "./CompareLink";
 import { ExportButton } from "./ExportMenu";
@@ -25,22 +23,12 @@ type VersionHeaderProps = {
   editHref: string | null;
 };
 
-// The icon in the status-coloured square at the start of the header
-const STATUS_ICON: Record<SpecVersionStatus, typeof FileCheck2> = {
-  draft: FilePen,
-  in_review: FileClock,
-  changes_requested: FilePen,
-  approved: FileCheck2,
-};
-
 /**
- * The top of a version's page, in one card: a status-coloured icon, its version and status, its
- * name and when it was created and updated (and what setup still needs); the actions top right, on
+ * The top of a version's page, in one card: its version and status, its name and when it was created and updated (and what setup still needs); the actions top right, on
  * one line where there's room; then its statistics. Who reviewed it is in the Review history tab.
  */
 export function VersionHeader({ version, openThreads, setup, editHref }: VersionHeaderProps) {
   const reviewActions = useReviewActions({ specId: version.spec.id, version, ready: setup === null });
-  const StatusIcon = STATUS_ICON[version.status];
   // One main button: continuing setup or a review action if there is one, otherwise Export
   const exportIsMain = !setup?.href && !reviewActions;
 
@@ -56,17 +44,8 @@ export function VersionHeader({ version, openThreads, setup, editHref }: Version
       />
 
       <div className="relative grid items-start gap-x-6 gap-y-3 xl:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="flex min-w-0 items-start gap-3 sm:gap-4">
-          <span
-            className={cn(
-              "grid size-11 shrink-0 place-items-center rounded-xl sm:size-12",
-              VERSION_STATUSES[version.status].className,
-            )}
-            aria-hidden
-          >
-            <StatusIcon className="size-5 sm:size-6" />
-          </span>
-          <div className="grid min-w-0 gap-1 border-l pl-3 sm:pl-4">
+        <div className="flex min-w-0 items-start">
+          <div className="grid min-w-0 gap-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
                 Version {version.number}
