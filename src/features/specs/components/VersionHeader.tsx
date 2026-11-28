@@ -4,6 +4,7 @@ import { ArrowRight, FileCheck2, FileClock, FilePen, Pencil, TriangleAlert } fro
 import Link from "next/link";
 
 import type { SpecVersionRead, SpecVersionStatus } from "@/api/generated/models";
+import { ACTION_TINTS } from "@/components/shared/actionTints";
 import { Button } from "@/components/ui/button";
 import { ProgrammingActions } from "@/features/programming/components/ProgrammersPanel";
 import { useReviewActions } from "@/features/reviews/useReviewActions";
@@ -103,14 +104,19 @@ export function VersionHeader({ version, openThreads, setup, editHref }: Version
           )}
           {reviewActions}
           {editHref && (
-            <Button variant="outline" asChild>
+            <Button variant="outline" className={ACTION_TINTS.edit} asChild>
               <Link href={editHref}>
                 <Pencil aria-hidden />
                 Edit
               </Link>
             </Button>
           )}
-          <CompareLink variant="outline" specId={version.spec.id} number={version.number} />
+          <CompareLink
+            variant="outline"
+            className={ACTION_TINTS.compare}
+            specId={version.spec.id}
+            number={version.number}
+          />
           {version.status === "approved" && <ProgrammingActions version={version} />}
           {version.permissions.includes("export") && (
             <ExportButton specId={version.spec.id} version={version} primary={exportIsMain} />

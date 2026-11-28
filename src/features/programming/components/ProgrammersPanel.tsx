@@ -15,6 +15,7 @@ import {
 } from "@/api/generated/endpoints/programming/programming";
 import type { AssignmentRead, AssignmentRole, PersonRead, SpecVersionRead } from "@/api/generated/models";
 import { AppForm, AppMultiSelectField, AppSubmitButton } from "@/components/app-form";
+import { ACTION_TINTS } from "@/components/shared/actionTints";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { FormDialog } from "@/components/shared/FormDialog";
 import { UserAvatar } from "@/components/shared/UserAvatar";
@@ -37,7 +38,7 @@ export function ProgrammingActions({ version }: { version: SpecVersionRead }) {
   const isOwner = version.permissions.includes("share");
   return (
     <>
-      <Button variant="outline" asChild>
+      <Button variant="outline" className={ACTION_TINTS.workspace} asChild>
         <Link href={`/specs/${version.spec.id}/versions/${version.number}/workspace`}>
           <Briefcase aria-hidden />
           My workspace
@@ -123,7 +124,7 @@ function AssignDialog({ version, assignments }: { version: SpecVersionRead; assi
       title="Assign programmers"
       description="Pick among the people who have access to this specification. To add someone else, share it with them first."
       trigger={
-        <Button variant="outline">
+        <Button variant="outline" className={ACTION_TINTS.assign}>
           <UserCog aria-hidden />
           Assign programmers
         </Button>
