@@ -8,7 +8,26 @@ const OUTCOMES: Record<ReviewOutcome, string> = {
   withdrawn: "Withdrawn",
 };
 
-type Event = { key: string; what: string; who: PersonRead | null; when: string; text: string | null };
+type Event = {
+  key: string;
+  what: string;
+  who: PersonRead | null;
+  when: string;
+  text: string | null;
+  /** For a submission: who was asked to review it. */
+  asked?: string;
+};
+
+/** Who was asked: the reviewers picked, and anyone invited by email who hadn't accepted. */
+export function askedText(review: ReviewRead): string {
+  const invited = review.invited ?? [];
+  return [
+    review.reviewers.length > 0 && `Reviewers: ${review.reviewers.map((person) => person.name).join(", ")}`,
+    invited.length > 0 && `Invited, not accepted yet: ${invited.join(", ")}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 
 /** Each review as two events: submitted (or resubmitted), then how it ended. */
 export function reviewEvents(reviews: ReviewRead[]): Event[] {
@@ -19,6 +38,7 @@ export function reviewEvents(reviews: ReviewRead[]): Event[] {
       who: review.submittedBy,
       when: review.submittedAt,
       text: review.changeNote,
+      asked: askedText(review),
     };
     if (!review.outcome || !review.decidedAt) return [submitted];
     return [
@@ -56,6 +76,7 @@ export function ReviewHistory({ reviews }: { reviews: ReviewRead[] }) {
                 {event.who && <span className="text-muted-foreground"> by {event.who.name}</span>}
               </p>
               <p className="text-xs text-muted-foreground tabular-nums">{formatDateTime(event.when)}</p>
+              {event.asked && <p className="text-sm text-muted-foreground">{event.asked}</p>}
               {event.text && <p className="text-sm whitespace-pre-line text-pretty">{event.text}</p>}
             </li>
           ))}

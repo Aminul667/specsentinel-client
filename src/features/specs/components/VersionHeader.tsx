@@ -6,7 +6,7 @@ import Link from "next/link";
 import type { SpecVersionRead, SpecVersionStatus } from "@/api/generated/models";
 import { Button } from "@/components/ui/button";
 import { ProgrammingActions } from "@/features/programming/components/ProgrammersPanel";
-import { ReviewStateLine, useReview } from "@/features/reviews/useReview";
+import { useReviewActions } from "@/features/reviews/useReviewActions";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { VERSION_STATUSES } from "../labels";
@@ -34,14 +34,14 @@ const STATUS_ICON: Record<SpecVersionStatus, typeof FileCheck2> = {
 
 /**
  * The top of a version's page, in one card: a status-coloured icon, its version and status, its
- * name, when it was created and updated, where it stands in review; the actions on the right; then
- * its statistics.
+ * name and when it was created and updated (and what setup still needs); the actions top right, on
+ * one line where there's room; then its statistics. Who reviewed it is in the Review history tab.
  */
 export function VersionHeader({ version, openThreads, setup, editHref }: VersionHeaderProps) {
-  const review = useReview({ specId: version.spec.id, version, ready: setup === null });
+  const reviewActions = useReviewActions({ specId: version.spec.id, version, ready: setup === null });
   const StatusIcon = STATUS_ICON[version.status];
   // One main button: continuing setup or a review action if there is one, otherwise Export
-  const exportIsMain = !setup?.href && !review.actions;
+  const exportIsMain = !setup?.href && !reviewActions;
 
   return (
     <section
@@ -54,7 +54,7 @@ export function VersionHeader({ version, openThreads, setup, editHref }: Version
         className="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-primary/10 blur-3xl"
       />
 
-      <div className="relative flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+      <div className="relative grid items-start gap-x-6 gap-y-4 xl:grid-cols-[minmax(0,1fr)_auto]">
         <div className="flex min-w-0 items-start gap-4 sm:gap-5">
           <span
             className={cn(
@@ -81,26 +81,18 @@ export function VersionHeader({ version, openThreads, setup, editHref }: Version
               <span aria-hidden> • </span>
               Updated {formatDateTime(version.updatedAt)}
             </p>
-            {/* Where it stands: setup still to finish, or its review */}
-            <div className="mt-1">
-              {setup ? (
-                <div role="status" className="flex items-start gap-2.5">
-                  <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-                  <div className="grid gap-0.5 text-sm">
-                    <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                      Setup isn&apos;t finished
-                    </p>{" "}
-                    <p className="font-medium">{setup.message}</p>
-                  </div>
-                </div>
-              ) : (
-                <ReviewStateLine state={review.state} />
-              )}
-            </div>
+            {setup && (
+              <p role="status" className="mt-1 flex items-start gap-2 text-sm">
+                <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+                <span>
+                  <span className="font-medium">Setup isn&apos;t finished:</span> {setup.message}
+                </span>
+              </p>
+            )}
           </div>
         </div>
 
-        <div role="group" aria-label="Actions" className="flex max-w-xl flex-wrap justify-end gap-2">
+        <div role="group" aria-label="Actions" className="flex flex-wrap gap-2 xl:flex-nowrap xl:justify-end">
           {setup?.href && (
             <Button asChild>
               <Link href={setup.href}>
@@ -109,7 +101,7 @@ export function VersionHeader({ version, openThreads, setup, editHref }: Version
               </Link>
             </Button>
           )}
-          {review.actions}
+          {reviewActions}
           {editHref && (
             <Button variant="outline" asChild>
               <Link href={editHref}>
