@@ -6,5 +6,6 @@ export { AppInputField } from "./AppInputField";
 export { AppMultiSelectField } from "./AppMultiSelectField";
 export { AppPasswordField } from "./AppPasswordField";
 export { AppRadioCardsField } from "./AppRadioCardsField";
+export { AppSelectField } from "./AppSelectField";
 export { AppSubmitButton } from "./AppSubmitButton";
 export { AppTextareaField } from "./AppTextareaField";

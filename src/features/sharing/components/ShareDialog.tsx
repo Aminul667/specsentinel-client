@@ -1,6 +1,18 @@
 "use client";
 
-import { Check, ChevronDown, LogOut, RotateCw, Send, UserPlus, Users, X } from "lucide-react";
+import {
+  ClipboardCheck,
+  Crown,
+  Eye,
+  LogOut,
+  type LucideIcon,
+  Pencil,
+  RotateCw,
+  Send,
+  UserPlus,
+  Users,
+  X,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -14,18 +26,13 @@ import {
 } from "@/api/generated/endpoints/sharing/sharing";
 import type { InvitationRead, MemberRead, MemberRole, SharePath } from "@/api/generated/models";
 import { SharingInviteBody } from "@/api/generated/zod/sharing/sharing.zod";
-import { AppForm, AppInputField, AppRadioCardsField, AppSubmitButton } from "@/components/app-form";
+import { AppForm, AppInputField, AppSelectField, AppSubmitButton } from "@/components/app-form";
+import { IconSelect, type IconSelectOption } from "@/components/shared/IconSelect";
 import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
 import { FormDialog } from "@/components/shared/FormDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { UserAvatar } from "@/components/shared/UserAvatar";
 import { useMe } from "@/features/auth/hooks/useMe";
 import { useRefreshProjectData } from "@/features/projects/hooks/useRefreshProjectData";
@@ -34,10 +41,18 @@ import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
 import { formatDateTime } from "@/lib/format";
 
 const ROLE_ORDER: MemberRole[] = ["viewer", "reviewer", "editor", "owner"];
-const INVITE_ROLE_OPTIONS = ROLE_ORDER.map((role) => ({
+const ROLE_ICONS: Record<MemberRole, LucideIcon> = {
+  viewer: Eye,
+  reviewer: ClipboardCheck,
+  editor: Pencil,
+  owner: Crown,
+};
+/** The roles to pick from: icon, name and what each can do. */
+const ROLE_OPTIONS: IconSelectOption<MemberRole>[] = ROLE_ORDER.map((role) => ({
   value: role,
   label: MEMBER_ROLES[role],
   description: MEMBER_ROLE_DESCRIPTIONS[role],
+  icon: ROLE_ICONS[role],
 }));
 
 type ShareDialogProps = {
@@ -163,7 +178,7 @@ function ShareContent({
               autoComplete="off"
               placeholder="ben@company.com"
             />
-            <AppRadioCardsField name="role" label="Role" options={INVITE_ROLE_OPTIONS} />
+            <AppSelectField name="role" label="Role" options={ROLE_OPTIONS} />
             <AppSubmitButton className="justify-self-start">
               <Send aria-hidden />
               Send invitation
@@ -295,7 +310,7 @@ function ShareContent({
   );
 }
 
-/** A role, changeable from a small menu (with what each role can do). */
+/** A member's role, changeable from the same dropdown as the invitation's, compact. */
 function RolePicker({
   role,
   label,
@@ -306,29 +321,13 @@ function RolePicker({
   onChange: (role: MemberRole) => void;
 }) {
   return (
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" aria-label={`${label}: ${MEMBER_ROLES[role]}`}>
-          {MEMBER_ROLES[role]}
-          <ChevronDown aria-hidden />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64">
-        {ROLE_ORDER.map((option) => (
-          <DropdownMenuItem
-            key={option}
-            className="items-start py-2"
-            onSelect={() => option !== role && onChange(option)}
-          >
-            <span className="grid flex-1 gap-0.5">
-              <span className="font-medium">{MEMBER_ROLES[option]}</span>
-              <span className="text-xs text-muted-foreground">{MEMBER_ROLE_DESCRIPTIONS[option]}</span>
-            </span>
-            {option === role && <Check className="mt-0.5 size-4 text-primary" aria-label="Current role" />}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <IconSelect
+      compact
+      aria-label={label}
+      options={ROLE_OPTIONS}
+      value={role}
+      onValueChange={(next) => next !== role && onChange(next)}
+    />
   );
 }
 
