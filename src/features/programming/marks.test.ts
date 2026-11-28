@@ -21,12 +21,15 @@ describe("row colours", () => {
 });
 
 describe("status colours", () => {
-  it("give the dot, the row edge and the progress bar the badge's background colour", () => {
+  it("give the dot, the row edge and the progress bar the badge's text colour", () => {
     for (const status of ["in_progress", "done", "blocked"] as const) {
       const { badge, edge, bar } = STATUSES[status];
-      const background = badge.split(" ").find((name) => name.startsWith("bg-"));
-      expect(bar).toBe(background);
-      expect(edge).toBe(`border-l-${background?.replace(/^bg-/, "")}`);
+      const colour = badge
+        .split(" ")
+        .find((name) => name.startsWith("text-"))
+        ?.replace(/^text-/, "");
+      expect(bar).toBe(`bg-${colour}`);
+      expect(edge).toBe(`border-l-${colour}`);
     }
   });
 });

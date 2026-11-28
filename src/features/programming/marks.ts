@@ -1,8 +1,8 @@
 import type { RowStatus } from "@/api/generated/models";
 
 /**
- * Each status has one fixed colour, reserved for it (picked row colours can't look like one): the
- * badge's background, and the same colour for the row's edge, the dot and the progress bar.
+ * Each status has one fixed colour, reserved for it (picked row colours can't look like one): its
+ * badge's text colour, also used for the row's edge, the dot and the progress bar.
  */
 export const STATUSES: Record<RowStatus, { label: string; badge: string; edge: string; bar: string }> = {
   todo: {
@@ -14,20 +14,20 @@ export const STATUSES: Record<RowStatus, { label: string; badge: string; edge: s
   in_progress: {
     label: "In progress",
     badge: "bg-status-review text-status-review-foreground",
-    edge: "border-l-status-review",
-    bar: "bg-status-review",
+    edge: "border-l-status-review-foreground",
+    bar: "bg-status-review-foreground",
   },
   done: {
     label: "Done",
     badge: "bg-status-approved text-status-approved-foreground",
-    edge: "border-l-status-approved",
-    bar: "bg-status-approved",
+    edge: "border-l-status-approved-foreground",
+    bar: "bg-status-approved-foreground",
   },
   blocked: {
     label: "Blocked",
     badge: "bg-status-changes text-status-changes-foreground",
-    edge: "border-l-status-changes",
-    bar: "bg-status-changes",
+    edge: "border-l-status-changes-foreground",
+    bar: "bg-status-changes-foreground",
   },
 };
 export const STATUS_ORDER: RowStatus[] = ["todo", "in_progress", "done", "blocked"];
