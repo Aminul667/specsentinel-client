@@ -33,49 +33,51 @@ export const STATUSES: Record<RowStatus, { label: string; badge: string; edge: s
 export const STATUS_ORDER: RowStatus[] = ["todo", "in_progress", "done", "blocked"];
 
 /**
- * The preset row colours (tokens --mark-<name> in globals.css, with dark-mode shades): a swatch
- * for the menu and a row's tint, written out in full so Tailwind always includes them.
+ * The preset colours (tokens --mark-<name> in globals.css, the same in both themes) and their
+ * swatch classes, written out in full so Tailwind always includes them.
  */
 export const PRESETS = {
-  sky: { swatch: "bg-mark-sky", tint: "bg-mark-sky/20" },
-  blue: { swatch: "bg-mark-blue", tint: "bg-mark-blue/20" },
-  indigo: { swatch: "bg-mark-indigo", tint: "bg-mark-indigo/20" },
-  violet: { swatch: "bg-mark-violet", tint: "bg-mark-violet/20" },
-  purple: { swatch: "bg-mark-purple", tint: "bg-mark-purple/20" },
-  fuchsia: { swatch: "bg-mark-fuchsia", tint: "bg-mark-fuchsia/20" },
-  pink: { swatch: "bg-mark-pink", tint: "bg-mark-pink/20" },
-  cyan: { swatch: "bg-mark-cyan", tint: "bg-mark-cyan/20" },
-  teal: { swatch: "bg-mark-teal", tint: "bg-mark-teal/20" },
-  plum: { swatch: "bg-mark-plum", tint: "bg-mark-plum/20" },
-  red: { swatch: "bg-mark-red", tint: "bg-mark-red/20" },
-  orange: { swatch: "bg-mark-orange", tint: "bg-mark-orange/20" },
-  yellow: { swatch: "bg-mark-yellow", tint: "bg-mark-yellow/20" },
-  seagreen: { swatch: "bg-mark-seagreen", tint: "bg-mark-seagreen/20" },
-  cerulean: { swatch: "bg-mark-cerulean", tint: "bg-mark-cerulean/20" },
-  olive: { swatch: "bg-mark-olive", tint: "bg-mark-olive/20" },
-  steel: { swatch: "bg-mark-steel", tint: "bg-mark-steel/20" },
-  azure: { swatch: "bg-mark-azure", tint: "bg-mark-azure/20" },
-  maroon: { swatch: "bg-mark-maroon", tint: "bg-mark-maroon/20" },
-  denim: { swatch: "bg-mark-denim", tint: "bg-mark-denim/20" },
+  sky: "bg-mark-sky",
+  blue: "bg-mark-blue",
+  indigo: "bg-mark-indigo",
+  violet: "bg-mark-violet",
+  purple: "bg-mark-purple",
+  fuchsia: "bg-mark-fuchsia",
+  pink: "bg-mark-pink",
+  cyan: "bg-mark-cyan",
+  teal: "bg-mark-teal",
+  plum: "bg-mark-plum",
+  red: "bg-mark-red",
+  orange: "bg-mark-orange",
+  yellow: "bg-mark-yellow",
+  seagreen: "bg-mark-seagreen",
+  cerulean: "bg-mark-cerulean",
+  olive: "bg-mark-olive",
+  steel: "bg-mark-steel",
+  azure: "bg-mark-azure",
+  maroon: "bg-mark-maroon",
+  denim: "bg-mark-denim",
 } as const;
 type PresetColor = keyof typeof PRESETS;
 export const PRESET_COLORS = Object.keys(PRESETS) as PresetColor[];
 
 const isPreset = (color: string): color is PresetColor => color in PRESETS;
 
+/** A coloured row: its colour at 20% on white, with dark text, the same in both themes. */
+const ROW_TINT = "bg-[color-mix(in_oklab,var(--row-tint)_20%,var(--mark-paper))] text-(--mark-ink)";
+
 /**
- * How a coloured row looks: a light tint of its colour (readable text on it in both themes).
- * A preset through its class; a custom "#rrggbb" through an inline style.
+ * How a coloured row looks: a light tint of its exact colour that doesn't change with the theme
+ * (the colour goes in the --row-tint variable; the class mixes it).
  */
 export function rowTint(color: string | null | undefined): { className?: string; style?: React.CSSProperties } {
   if (!color) return {};
-  if (isPreset(color)) return { className: PRESETS[color].tint };
-  return { style: { backgroundColor: `color-mix(in oklab, ${color} 20%, transparent)` } };
+  return { className: ROW_TINT, style: { "--row-tint": colorValue(color) } as React.CSSProperties };
 }
 
 /** A colour shown in full (a swatch, a group's dot): a preset through its class, a custom one by style. */
 export function colorSwatch(color: string): { className?: string; style?: React.CSSProperties } {
-  return isPreset(color) ? { className: PRESETS[color].swatch } : { style: { backgroundColor: color } };
+  return isPreset(color) ? { className: PRESETS[color] } : { style: { backgroundColor: color } };
 }
 
 /** The exact colour picked, for CSS: a preset's token, or the custom "#rrggbb" itself. */

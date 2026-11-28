@@ -110,7 +110,8 @@ export function MarksTable({
                     }}
                   />
                 </td>
-                <td className={cn(DOCUMENT_CELL, "text-muted-foreground tabular-nums")}>
+                {/* On a coloured row the number takes the row's dark text, in both themes */}
+                <td className={cn(DOCUMENT_CELL, !mark.color && "text-muted-foreground", "tabular-nums")}>
                   <span className="flex flex-wrap items-center gap-1.5">
                     {number}
                     <RowInfo number={number} status={mark.status} note={mark.note} />

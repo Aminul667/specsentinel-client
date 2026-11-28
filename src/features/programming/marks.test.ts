@@ -3,9 +3,15 @@ import { describe, expect, it } from "vitest";
 import { colorValue, nextSelection, reservedColorReason, rowTint, shared, STATUSES } from "./marks";
 
 describe("row colours", () => {
-  it("tints presets through their class and custom colours through a style", () => {
-    expect(rowTint("sky")).toEqual({ className: "bg-mark-sky/20" });
-    expect(rowTint("#7c3aed").style?.backgroundColor).toContain("#7c3aed");
+  it("tints a row with its exact colour, presets and custom colours alike", () => {
+    const sky = rowTint("sky");
+    const custom = rowTint("#7c3aed");
+    expect(sky.style).toEqual({ "--row-tint": "var(--mark-sky)" });
+    expect(custom.style).toEqual({ "--row-tint": "#7c3aed" });
+    // One class for every colour: mixed with white, dark text (the same in both themes)
+    expect(sky.className).toBe(custom.className);
+    expect(sky.className).toContain("var(--mark-paper)");
+    expect(sky.className).toContain("text-(--mark-ink)");
     expect(rowTint(null)).toEqual({});
   });
 
