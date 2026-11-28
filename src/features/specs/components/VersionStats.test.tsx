@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { AssignmentRead, SpecVersionRead, StatusCounts } from "@/api/generated/models";
-import { programmingText, VersionStats } from "./VersionStats";
+import { assignedText, slowestMainProgress, VersionStats } from "./VersionStats";
 
 let assignments: AssignmentRead[] = [];
 vi.mock("@/api/generated/endpoints/programming/programming", () => ({
@@ -18,23 +18,23 @@ const assigned = (userId: string, role: AssignmentRead["role"], done: number | n
   counts: done === null ? null : counts(done),
 });
 
-describe("programming statistic", () => {
-  it("shows the slowest main programmer's progress to owners", () => {
-    expect(
-      programmingText([
-        assigned("ann", "main_programmer", 7),
-        assigned("ben", "main_programmer", 4),
-        assigned("cleo", "qc_programmer", 1),
-      ]),
-    ).toBe("4 of 10 done");
+describe("programming progress", () => {
+  it("is the slowest main programmer's, for owners", () => {
+    const progress = slowestMainProgress([
+      assigned("ann", "main_programmer", 7),
+      assigned("ben", "main_programmer", 4),
+      assigned("cleo", "qc_programmer", 1),
+    ]);
+    expect(progress?.done).toBe(4);
   });
 
-  it("shows who's assigned when the counts are hidden or there's no main programmer", () => {
-    expect(programmingText([])).toBe("Nobody assigned");
-    expect(programmingText([assigned("ann", "main_programmer", null), assigned("ben", "qc_programmer", null)])).toBe(
+  it("isn't shown without counts or a main programmer; who's assigned instead", () => {
+    expect(slowestMainProgress([assigned("ann", "main_programmer", null)])).toBeNull();
+    expect(slowestMainProgress([assigned("cleo", "qc_programmer", 3)])).toBeNull();
+    expect(assignedText([])).toBe("Nobody assigned yet");
+    expect(assignedText([assigned("ann", "main_programmer", null), assigned("ben", "qc_programmer", null)])).toBe(
       "2 assigned",
     );
-    expect(programmingText([assigned("cleo", "qc_programmer", 3)])).toBe("1 assigned");
   });
 });
 
@@ -43,29 +43,26 @@ describe("VersionStats", () => {
     ({
       spec: { id: "s1" },
       number: 2,
-      label: "SPEC-1001-PPK-v2",
       status,
       rows: [{}, {}, {}],
       columns: [{}, {}, {}, {}, {}],
+      sources: [{}, {}],
     }) as unknown as SpecVersionRead;
+  const card = (label: string) => within(screen.getByLabelText("Statistics")).getByText(label).closest("div");
 
-  it("shows the name as the page's heading, the status, and the numbers as tiles", () => {
+  it("shows four statistics, and the programming progress once approved", () => {
     assignments = [assigned("ann", "main_programmer", 0)];
-    render(<VersionStats version={version("approved")} openThreads={4} titleId="version-title" />);
-    expect(screen.getByRole("heading", { name: "SPEC-1001-PPK-v2" })).toHaveAttribute("id", "version-title");
-    expect(screen.getByText("Approved")).toBeInTheDocument();
-    const stats = screen.getByLabelText("Statistics");
-    const tile = (label: string) => within(stats).getByText(label).closest("div");
-    expect(within(stats).getAllByRole("definition")).toHaveLength(6); // three by two
-    expect(tile("Variables")).toHaveTextContent("3");
-    expect(tile("Columns")).toHaveTextContent("5");
-    expect(tile("Open comments")).toHaveTextContent("4");
-    expect(tile("Programming")).toHaveTextContent("0 of 10 done");
+    render(<VersionStats version={version("approved")} openThreads={4} />);
+    expect(card("Variables")).toHaveTextContent("3");
+    expect(card("Columns")).toHaveTextContent("5");
+    expect(card("Source datasets")).toHaveTextContent("2");
+    expect(card("Open comments")).toHaveTextContent("4");
+    expect(screen.getByText("Programming").closest("div")).toHaveTextContent("0 of 10 done");
+    expect(screen.getByRole("img", { name: /0 of 10 done/ })).toBeInTheDocument(); // the progress bar
   });
 
-  it("keeps the programming tile empty before the version is approved", () => {
-    render(<VersionStats version={version("draft")} openThreads={0} titleId="version-title" />);
-    expect(screen.getByText("Programming").closest("div")).toHaveTextContent("—");
-    expect(screen.getByTitle("Only approved versions have programmers")).toBeInTheDocument();
+  it("has no programming row before the version is approved", () => {
+    render(<VersionStats version={version("draft")} openThreads={0} />);
+    expect(screen.queryByText("Programming")).not.toBeInTheDocument();
   });
 });

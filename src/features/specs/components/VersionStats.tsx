@@ -1,94 +1,87 @@
 "use client";
 
-import { BadgeCheck, Briefcase, Columns3, FileText, type LucideIcon, MessageSquare, Rows3 } from "lucide-react";
+import { Braces, Code, Layers, type LucideIcon, MessageSquare, Table2 } from "lucide-react";
 
 import { useProgrammingListAssignments } from "@/api/generated/endpoints/programming/programming";
-import type { AssignmentRead, SpecVersionRead } from "@/api/generated/models";
-import { SpecStatusBadge } from "./Badges";
+import type { AssignmentRead, SpecVersionRead, StatusCounts } from "@/api/generated/models";
+import { ProgressBar } from "@/features/programming/components/StatusParts";
+import { cn } from "@/lib/utils";
 
 /**
- * How far programming is: for owners (who see counts) the main programmers' progress, the
- * slowest one's, since the dataset is done when all of them are; otherwise who's assigned.
+ * The main programmers' progress, as owners see it (they get counts): the slowest one's, since
+ * the dataset is done when all of them are. Null when there's none to show.
  */
-export function programmingText(assignments: AssignmentRead[]): string {
-  if (assignments.length === 0) return "Nobody assigned";
-  const main = assignments.filter((assignment) => assignment.role === "main_programmer");
-  const counts = main.map((assignment) => assignment.counts).filter((counts) => counts !== null);
-  if (main.length > 0 && counts.length === main.length) {
-    const done = Math.min(...counts.map((count) => count.done));
-    return `${done} of ${counts[0]?.total ?? 0} done`;
-  }
-  return `${assignments.length} assigned`;
+export function slowestMainProgress(assignments: AssignmentRead[]): StatusCounts | null {
+  const counts = assignments
+    .filter((assignment) => assignment.role === "main_programmer")
+    .map((assignment) => assignment.counts);
+  if (counts.length === 0 || counts.some((count) => count === null)) return null;
+  return (counts as StatusCounts[]).reduce((slowest, count) => (count.done < slowest.done ? count : slowest));
 }
 
-type VersionStatsProps = {
-  version: SpecVersionRead;
-  openThreads: number;
-  /** The id of the name's heading: the page's title (the header is labelled by it). */
-  titleId: string;
-};
+/** Who's assigned, when the progress can't be shown. */
+export function assignedText(assignments: AssignmentRead[]): string {
+  return assignments.length === 0 ? "Nobody assigned yet" : `${assignments.length} assigned`;
+}
 
-/** The version's name, status and statistics as six tiles (three by two), in a box of the version header. */
-export function VersionStats({ version, openThreads, titleId }: VersionStatsProps) {
+// Each statistic's icon and tint (chart colours from the theme)
+const CARDS: { label: string; icon: LucideIcon; tint: string }[] = [
+  { label: "Variables", icon: Braces, tint: "bg-chart-1/12 text-chart-1" },
+  { label: "Columns", icon: Table2, tint: "bg-chart-3/12 text-chart-3" },
+  { label: "Source datasets", icon: Layers, tint: "bg-chart-2/15 text-chart-2" },
+  { label: "Open comments", icon: MessageSquare, tint: "bg-chart-4/12 text-chart-4" },
+];
+
+/**
+ * The version's statistics: four cards (variables, columns, source datasets, open comments), each
+ * with a tinted icon and a big number, and on approved versions a programming row with its
+ * progress bar.
+ */
+export function VersionStats({ version, openThreads }: { version: SpecVersionRead; openThreads: number }) {
   const approved = version.status === "approved";
   const assignments = useProgrammingListAssignments(version.spec.id, version.number, {
     query: { enabled: approved },
   });
-  const tiles: Tile[] = [
-    {
-      label: "Name",
-      icon: FileText,
-      value: (
-        <h2 id={titleId} title={version.label} className="truncate font-mono text-sm font-semibold">
-          {version.label}
-        </h2>
-      ),
-    },
-    { label: "Version status", icon: BadgeCheck, value: <SpecStatusBadge status={version.status} /> },
-    { label: "Variables", icon: Rows3, value: version.rows.length },
-    { label: "Columns", icon: Columns3, value: version.columns.length },
-    { label: "Open comments", icon: MessageSquare, value: openThreads },
-    {
-      label: "Programming",
-      icon: Briefcase,
-      value: approved ? (
-        assignments.data ? (
-          programmingText(assignments.data)
-        ) : (
-          "…"
-        )
-      ) : (
-        <span title="Only approved versions have programmers" className="text-muted-foreground">
-          —
-        </span>
-      ),
-    },
-  ];
+  const values = [version.rows.length, version.columns.length, version.sources.length, openThreads];
+  const progress = assignments.data ? slowestMainProgress(assignments.data) : null;
 
   return (
-    <dl
-      aria-label="Statistics"
-      className="grid grid-cols-2 content-start gap-2 rounded-lg border bg-muted/30 p-3 sm:grid-cols-3"
-    >
-      {tiles.map(({ label, icon: Icon, value }) => (
-        // An icon in a soft circle on the left; the label above the value, each on one line
-        <div
-          key={label}
-          className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 rounded-lg border bg-card px-3 py-2.5 shadow-xs"
-        >
-          <dt className="contents">
-            <span className="row-span-2 grid size-8 place-items-center rounded-full bg-accent text-accent-foreground">
-              <Icon className="size-4" aria-hidden />
-            </span>
-            <span className="truncate text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
-              {label}
-            </span>
+    <dl aria-label="Statistics" className="grid gap-3">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {CARDS.map(({ label, icon, tint }, index) => (
+          <div key={label} className="flex items-center gap-3 rounded-xl border bg-card p-3 shadow-xs sm:p-4">
+            <IconSquare icon={icon} tint={tint} />
+            <div className="grid min-w-0 gap-0.5">
+              <dt className="truncate text-sm text-muted-foreground">{label}</dt>
+              <dd className="text-2xl font-semibold tabular-nums">{values[index]}</dd>
+            </div>
+          </div>
+        ))}
+      </div>
+      {approved && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border bg-primary/5 p-3 sm:p-4">
+          <dt className="flex items-center gap-3 text-sm font-medium">
+            <IconSquare icon={Code} tint="bg-primary/12 text-primary" />
+            Programming
           </dt>
-          <dd className="min-w-0 truncate text-sm font-semibold tabular-nums">{value}</dd>
+          <dd className="min-w-48 flex-1 sm:border-l sm:pl-4">
+            {progress ? (
+              <ProgressBar counts={progress} />
+            ) : (
+              <span className="text-sm font-medium">{assignments.data ? assignedText(assignments.data) : "…"}</span>
+            )}
+          </dd>
         </div>
-      ))}
+      )}
     </dl>
   );
 }
 
-type Tile = { label: string; icon: LucideIcon; value: React.ReactNode };
+/** A rounded square with an icon in a soft tint of its colour. */
+function IconSquare({ icon: Icon, tint }: { icon: LucideIcon; tint: string }) {
+  return (
+    <span className={cn("grid size-10 shrink-0 place-items-center rounded-lg sm:size-11", tint)} aria-hidden>
+      <Icon className="size-5" />
+    </span>
+  );
+}
