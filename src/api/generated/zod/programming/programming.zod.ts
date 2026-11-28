@@ -63,7 +63,7 @@ export const ProgrammingUpdateMyMarksParams = zod.object({
 export const programmingUpdateMyMarksBodyRowIdsItemRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const programmingUpdateMyMarksBodyRowIdsMax = 500;
 
-export const programmingUpdateMyMarksBodyColorOneRegExp = new RegExp('^(#[0-9a-fA-F]{6}|sky|blue|indigo|violet|purple|fuchsia|pink|cyan|teal|plum)$');
+export const programmingUpdateMyMarksBodyColorOneRegExp = new RegExp('^(#[0-9a-fA-F]{6}|sky|blue|indigo|violet|purple|fuchsia|pink|cyan|teal|plum|lagoon|ocean|denim|cobalt|navy|royal|amethyst|grape|orchid|magenta)$');
 export const programmingUpdateMyMarksBodyNoteOneMax = 5000;
 
 
@@ -117,7 +117,7 @@ export const ProgrammingCreateMyGroupParams = zod.object({
 
 export const programmingCreateMyGroupBodyNameMax = 60;
 
-export const programmingCreateMyGroupBodyColorRegExp = new RegExp('^(#[0-9a-fA-F]{6}|sky|blue|indigo|violet|purple|fuchsia|pink|cyan|teal|plum)$');
+export const programmingCreateMyGroupBodyColorRegExp = new RegExp('^(#[0-9a-fA-F]{6}|sky|blue|indigo|violet|purple|fuchsia|pink|cyan|teal|plum|lagoon|ocean|denim|cobalt|navy|royal|amethyst|grape|orchid|magenta)$');
 export const programmingCreateMyGroupBodyRowIdsItemRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const programmingCreateMyGroupBodyRowIdsMax = 500;
 
@@ -169,7 +169,7 @@ export const ProgrammingUpdateMyGroupParams = zod.object({
 
 export const programmingUpdateMyGroupBodyNameOneMax = 60;
 
-export const programmingUpdateMyGroupBodyColorOneRegExp = new RegExp('^(#[0-9a-fA-F]{6}|sky|blue|indigo|violet|purple|fuchsia|pink|cyan|teal|plum)$');
+export const programmingUpdateMyGroupBodyColorOneRegExp = new RegExp('^(#[0-9a-fA-F]{6}|sky|blue|indigo|violet|purple|fuchsia|pink|cyan|teal|plum|lagoon|ocean|denim|cobalt|navy|royal|amethyst|grape|orchid|magenta)$');
 
 
 export const ProgrammingUpdateMyGroupBody = zod.object({

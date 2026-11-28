@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import {
   ContextMenu,
   ContextMenuContent,
+  ContextMenuGroup,
   ContextMenuItem,
   ContextMenuLabel,
   ContextMenuRadioGroup,
@@ -36,7 +37,7 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
-import { PRESET_COLORS, reservedColorReason, shared, STATUS_ORDER } from "../marks";
+import { PRESET_ROWS, reservedColorReason, shared, STATUS_ORDER } from "../marks";
 import { ColorDot } from "./ColorDot";
 import { GroupDialog } from "./GroupDialog";
 import type { Mark } from "./MarksTable";
@@ -118,14 +119,22 @@ export function MarksMenu({
                   <Palette aria-hidden />
                   Colour
                 </ContextMenuSubTrigger>
-                <ContextMenuSubContent className="w-48">
-                  {PRESET_COLORS.map((option) => (
-                    <ContextMenuItem key={option} onSelect={() => apply({ color: option })}>
-                      <ColorDot color={option} className="size-4 rounded-sm" />
-                      <span className="capitalize">{option}</span>
-                      {color === option && <Check className="ml-auto" aria-label="Current" />}
-                    </ContextMenuItem>
-                  ))}
+                <ContextMenuSubContent>
+                  {/* Soft and bold presets side by side */}
+                  <div className="grid grid-cols-2 gap-x-1">
+                    {PRESET_ROWS.map((row) => (
+                      <ContextMenuGroup key={row.label} className="min-w-36">
+                        <ContextMenuLabel>{row.label}</ContextMenuLabel>
+                        {row.colors.map((option) => (
+                          <ContextMenuItem key={option} onSelect={() => apply({ color: option })}>
+                            <ColorDot color={option} className="size-4 rounded-sm" />
+                            <span className="capitalize">{option}</span>
+                            {color === option && <Check className="ml-auto" aria-label="Current" />}
+                          </ContextMenuItem>
+                        ))}
+                      </ContextMenuGroup>
+                    ))}
+                  </div>
                   <ContextMenuSeparator />
                   <ContextMenuItem onSelect={() => setDialog("color")}>
                     <Pipette aria-hidden />

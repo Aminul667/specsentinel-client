@@ -78,6 +78,16 @@
   --color-mark-cyan: var(--mark-cyan);
   --color-mark-teal: var(--mark-teal);
   --color-mark-plum: var(--mark-plum);
+  --color-mark-lagoon: var(--mark-lagoon);
+  --color-mark-ocean: var(--mark-ocean);
+  --color-mark-denim: var(--mark-denim);
+  --color-mark-cobalt: var(--mark-cobalt);
+  --color-mark-navy: var(--mark-navy);
+  --color-mark-royal: var(--mark-royal);
+  --color-mark-amethyst: var(--mark-amethyst);
+  --color-mark-grape: var(--mark-grape);
+  --color-mark-orchid: var(--mark-orchid);
+  --color-mark-magenta: var(--mark-magenta);
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -168,6 +178,17 @@
   --mark-cyan: oklch(0.72 0.12 205);
   --mark-teal: oklch(0.62 0.1 185);
   --mark-plum: oklch(0.45 0.12 330);
+  /* Bold */
+  --mark-lagoon: oklch(0.5 0.12 195);
+  --mark-ocean: oklch(0.48 0.14 225);
+  --mark-denim: oklch(0.48 0.11 250);
+  --mark-cobalt: oklch(0.48 0.21 262);
+  --mark-navy: oklch(0.36 0.15 265);
+  --mark-royal: oklch(0.45 0.25 285);
+  --mark-amethyst: oklch(0.5 0.22 298);
+  --mark-grape: oklch(0.4 0.19 310);
+  --mark-orchid: oklch(0.55 0.25 322);
+  --mark-magenta: oklch(0.58 0.26 340);
 
   /* Sidebar (signed-in area) */
   --sidebar: oklch(0.975 0.006 200);
@@ -233,6 +254,17 @@
   --mark-cyan: oklch(0.78 0.11 205);
   --mark-teal: oklch(0.72 0.1 185);
   --mark-plum: oklch(0.65 0.11 330);
+  /* Bold */
+  --mark-lagoon: oklch(0.7 0.13 195);
+  --mark-ocean: oklch(0.7 0.14 225);
+  --mark-denim: oklch(0.7 0.1 250);
+  --mark-cobalt: oklch(0.68 0.18 262);
+  --mark-navy: oklch(0.62 0.14 265);
+  --mark-royal: oklch(0.66 0.2 285);
+  --mark-amethyst: oklch(0.7 0.17 298);
+  --mark-grape: oklch(0.64 0.17 310);
+  --mark-orchid: oklch(0.72 0.19 322);
+  --mark-magenta: oklch(0.72 0.2 340);
 
   --sidebar: oklch(0.19 0.016 220);
   --sidebar-foreground: oklch(0.95 0.008 200);
