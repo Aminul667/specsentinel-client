@@ -48,5 +48,6 @@ export function zoomAround(offset: Offset, image: Size, view: number, from: numb
 /** The square of the original picture that the view shows, in its own pixels. */
 export function cropArea(offset: Offset, image: Size, view: number, zoom: number) {
   const scale = coverScale(image, view) * zoom;
-  return { x: -offset.x / scale, y: -offset.y / scale, size: view / scale };
+  // 0 - offset, not -offset: an offset of 0 must give 0, not -0
+  return { x: (0 - offset.x) / scale, y: (0 - offset.y) / scale, size: view / scale };
 }
