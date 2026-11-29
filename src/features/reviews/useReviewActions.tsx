@@ -50,7 +50,7 @@ export function useReviewActions({ specId, version, ready }: UseReviewProps): Re
               decision="approve"
               openThreads={openThreads}
               trigger={
-                <Button>
+                <Button variant="tint" className="btn-approve">
                   <CircleCheck aria-hidden />
                   Approve
                 </Button>
@@ -61,13 +61,18 @@ export function useReviewActions({ specId, version, ready }: UseReviewProps): Re
               version={version}
               decision="request_changes"
               openThreads={openThreads}
-              trigger={<Button variant="outline">Request changes</Button>}
+              trigger={
+                <Button variant="tint" className="btn-request-changes">
+                  Request changes
+                </Button>
+              }
             />
           </>
         )}
         {canWithdraw && (
           <Button
-            variant="outline"
+            variant="tint"
+            className="btn-withdraw"
             disabled={withdraw.isPending}
             onClick={async () => {
               try {

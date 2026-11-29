@@ -13,7 +13,6 @@ import { LoadError } from "@/components/shared/LoadError";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { CompletedNotice, StudyStatusToggle } from "./StatusToggle";
 import { PageSkeleton } from "@/components/shared/PageSkeleton";
-import { ACTION_TINTS } from "@/components/shared/actionTints";
 import { Button } from "@/components/ui/button";
 import { ShareButton } from "@/features/sharing/components/ShareDialog";
 import { RoleBadge, SpecStatusBadge } from "@/features/specs/components/Badges";
@@ -84,7 +83,7 @@ function StudyDetails({ study }: { study: StudyRead }) {
               <EditStudyDialog
                 study={study}
                 trigger={
-                  <Button variant="outline" className={ACTION_TINTS.edit}>
+                  <Button variant="tint" className="btn-edit">
                     <Pencil aria-hidden />
                     Edit
                   </Button>

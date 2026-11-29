@@ -357,12 +357,13 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
 
   const buttons = (
     <>
-      <Button onClick={() => void addColumn()}>
+      <Button variant="tint" className="btn-add-column" onClick={() => void addColumn()}>
         <Columns3 aria-hidden />
         Add column
       </Button>
       <Button
-        variant="outline"
+        variant="tint"
+        className="btn-add-row"
         onClick={() => void addRow()}
         disabled={columns.length === 0}
         title={columns.length === 0 ? "Add a column first" : undefined}
@@ -371,7 +372,7 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
         Add row
       </Button>
       {rows.length > 0 && (
-        <CommentsButton variant="ghost" openThreads={comments.openThreads} onClick={() => comments.openPanel(null)} />
+        <CommentsButton openThreads={comments.openThreads} onClick={() => comments.openPanel(null)} />
       )}
     </>
   );

@@ -11,7 +11,6 @@ import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
 import { LoadError } from "@/components/shared/LoadError";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { PageSkeleton } from "@/components/shared/PageSkeleton";
-import { ACTION_TINTS } from "@/components/shared/actionTints";
 import { Button } from "@/components/ui/button";
 import { ShareButton } from "@/features/sharing/components/ShareDialog";
 import { RoleBadge } from "@/features/specs/components/Badges";
@@ -77,7 +76,7 @@ function ProjectDetails({ project }: { project: ProjectRead }) {
               <EditProjectDialog
                 project={project}
                 trigger={
-                  <Button variant="outline" className={ACTION_TINTS.edit}>
+                  <Button variant="tint" className="btn-edit">
                     <Pencil aria-hidden />
                     Edit
                   </Button>

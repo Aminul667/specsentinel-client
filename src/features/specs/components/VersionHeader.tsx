@@ -4,7 +4,6 @@ import { ArrowRight, Pencil, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 
 import type { SpecVersionRead } from "@/api/generated/models";
-import { ACTION_TINTS } from "@/components/shared/actionTints";
 import { Button } from "@/components/ui/button";
 import { ProgrammingActions } from "@/features/programming/components/ProgrammersPanel";
 import { useReviewActions } from "@/features/reviews/useReviewActions";
@@ -30,8 +29,6 @@ type VersionHeaderProps = {
  */
 export function VersionHeader({ version, openThreads, setup, editHref }: VersionHeaderProps) {
   const reviewActions = useReviewActions({ specId: version.spec.id, version, ready: setup === null });
-  // One main button: continuing setup or a review action if there is one, otherwise Export
-  const exportIsMain = !setup?.href && !reviewActions;
 
   return (
     <section
@@ -86,7 +83,7 @@ export function VersionHeader({ version, openThreads, setup, editHref }: Version
             )}
             {reviewActions}
             {editHref && (
-              <Button variant="outline" className={ACTION_TINTS.edit} asChild>
+              <Button variant="tint" className="btn-edit" asChild>
                 <Link href={editHref}>
                   <Pencil aria-hidden />
                   Edit
@@ -94,16 +91,14 @@ export function VersionHeader({ version, openThreads, setup, editHref }: Version
               </Button>
             )}
             <CompareLink
-              variant="outline"
-              className={ACTION_TINTS.compare}
+              variant="tint"
+              className="btn-compare"
               specId={version.spec.id}
               number={version.number}
               startVersion={version.spec.startVersion}
             />
             {version.status === "approved" && <ProgrammingActions version={version} />}
-            {version.permissions.includes("export") && (
-              <ExportButton specId={version.spec.id} version={version} primary={exportIsMain} />
-            )}
+            {version.permissions.includes("export") && <ExportButton specId={version.spec.id} version={version} />}
             <SpecActionsMenu spec={version.spec} />
           </div>
           {version.status === "approved" && <ProgrammingProgress version={version} />}

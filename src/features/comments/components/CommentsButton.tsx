@@ -10,9 +10,9 @@ type CommentsButtonProps = Omit<React.ComponentProps<typeof Button>, "children">
 };
 
 /** Opens the comments panel on every thread, with the number still open. */
-export function CommentsButton({ openThreads, ...props }: CommentsButtonProps) {
+export function CommentsButton({ openThreads, className, ...props }: CommentsButtonProps) {
   return (
-    <Button {...props}>
+    <Button variant="tint" className={cn("btn-comments", className)} {...props}>
       <MessageSquare aria-hidden />
       Comments
       {openThreads > 0 && (

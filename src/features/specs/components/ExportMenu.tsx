@@ -60,15 +60,12 @@ export function ExportMenuItems(props: ExportTarget) {
   );
 }
 
-/**
- * The version page's Export button, with the formats in a menu. `primary` makes it the page's
- * main button (when there's no review action to take instead).
- */
-export function ExportButton({ primary, ...props }: ExportTarget & { primary?: boolean }) {
+/** The version page's Export button (always the default teal one), with the formats in a menu. */
+export function ExportButton(props: ExportTarget) {
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant={primary ? "default" : "outline"}>
+        <Button>
           <Download aria-hidden />
           Export
           <ChevronDown aria-hidden />

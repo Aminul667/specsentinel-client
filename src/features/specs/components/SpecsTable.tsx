@@ -88,7 +88,8 @@ export function SpecsTable({ study }: { study: StudyRead }) {
   const actions = canCreate ? (
     <>
       <Button
-        variant="outline"
+        variant="tint"
+        className="btn-new-version"
         disabled={noSpecs}
         title={noSpecs ? "Create a specification first" : undefined}
         onClick={() => setNewVersion(true)}

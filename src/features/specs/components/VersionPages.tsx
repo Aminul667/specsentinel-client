@@ -300,12 +300,7 @@ function VersionDetails({ version }: { version: SpecVersionRead }) {
             title="Specification"
             actions={
               rows.length > 0 && (
-                <CommentsButton
-                  variant="ghost"
-                  size="sm"
-                  openThreads={comments.openThreads}
-                  onClick={() => comments.openPanel(null)}
-                />
+                <CommentsButton size="sm" openThreads={comments.openThreads} onClick={() => comments.openPanel(null)} />
               )
             }
           />

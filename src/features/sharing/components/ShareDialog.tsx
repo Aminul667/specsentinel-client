@@ -27,7 +27,6 @@ import {
 import type { InvitationRead, MemberRead, MemberRole, SharePath } from "@/api/generated/models";
 import { SharingInviteBody } from "@/api/generated/zod/sharing/sharing.zod";
 import { AppForm, AppInputField, AppSelectField, AppSubmitButton } from "@/components/app-form";
-import { ACTION_TINTS } from "@/components/shared/actionTints";
 import { IconSelect, type IconSelectOption } from "@/components/shared/IconSelect";
 import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
 import { FormDialog } from "@/components/shared/FormDialog";
@@ -390,7 +389,7 @@ export function ShareButton({
       {...props}
       canShare={canShare}
       trigger={
-        <Button variant="outline" className={ACTION_TINTS.share}>
+        <Button variant="tint" className="btn-share">
           <Users aria-hidden />
           {canShare ? "Share" : "People"}
         </Button>

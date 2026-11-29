@@ -74,6 +74,13 @@
   --color-action-edit: var(--action-edit);
   --color-action-share: var(--action-share);
   --color-action-menu: var(--action-menu);
+  --color-action-approve: var(--action-approve);
+  --color-action-request-changes: var(--action-request-changes);
+  --color-action-withdraw: var(--action-withdraw);
+  --color-action-new-version: var(--action-new-version);
+  --color-action-add-column: var(--action-add-column);
+  --color-action-add-row: var(--action-add-row);
+  --color-action-comments: var(--action-comments);
   --color-role-owner: var(--role-owner);
   --color-role-editor: var(--role-editor);
   --color-role-reviewer: var(--role-reviewer);
@@ -186,6 +193,13 @@
   --action-edit: oklch(0.5 0.1 220);
   --action-share: oklch(0.5 0.11 165);
   --action-menu: oklch(0.52 0.16 330);
+  --action-approve: oklch(0.55 0.19 130);
+  --action-request-changes: oklch(0.55 0.2 25);
+  --action-withdraw: oklch(0.52 0.1 60);
+  --action-new-version: oklch(0.5 0.16 275);
+  --action-add-column: oklch(0.5 0.11 195);
+  --action-add-row: oklch(0.52 0.12 100);
+  --action-comments: oklch(0.52 0.15 5);
 
   /* Member roles (role badges): kept clear of the review status hues (green, amber, red) */
   --role-owner: oklch(0.5 0.17 300);
@@ -301,6 +315,13 @@
   --action-edit: oklch(0.75 0.09 220);
   --action-share: oklch(0.76 0.11 165);
   --action-menu: oklch(0.76 0.12 330);
+  --action-approve: oklch(0.82 0.18 130);
+  --action-request-changes: oklch(0.74 0.15 25);
+  --action-withdraw: oklch(0.78 0.09 65);
+  --action-new-version: oklch(0.76 0.12 275);
+  --action-add-column: oklch(0.78 0.1 195);
+  --action-add-row: oklch(0.8 0.12 100);
+  --action-comments: oklch(0.76 0.12 5);
 
   --role-owner: oklch(0.78 0.12 300);
   --role-editor: oklch(0.76 0.12 255);
@@ -335,6 +356,17 @@
   --sidebar-accent-foreground: oklch(0.9 0.06 195);
   --sidebar-border: oklch(0.3 0.02 215);
   --sidebar-ring: oklch(0.7 0.11 195);
+}
+
+/*
+ * Action buttons with their own colour: <Button variant="tint" className="btn-<action>">
+ * (btn-edit, btn-approve…), one for each --action-<action> token above; the same on every
+ * page. `btn-<action>` only picks the colour; the Button's "tint" variant applies it (a soft
+ * tint behind, the icon, text and border in the colour). The next step (Continue setup,
+ * Submit, Export…) is the default teal button instead.
+ */
+@utility btn-* {
+  --btn-tint: --value(--color-action-*);
 }
 
 @layer base {
