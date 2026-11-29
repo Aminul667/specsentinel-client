@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { useSpecsDeleteSpec, useSpecsGetSpec } from "@/api/generated/endpoints/specs/specs";
 import type { SpecSummary } from "@/api/generated/models";
 import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
+import { ACTION_TINTS } from "@/components/shared/actionTints";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -41,7 +42,7 @@ export function SpecActionsMenu({ spec }: { spec: SpecSummary }) {
     <>
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline">
+          <Button variant="outline" className={ACTION_TINTS.menu}>
             Actions
             <ChevronDown aria-hidden />
           </Button>
