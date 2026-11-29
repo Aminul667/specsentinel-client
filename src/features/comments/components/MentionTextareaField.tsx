@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useController, useFormContext } from "react-hook-form";
 
 import type { PersonRead } from "@/api/generated/models";
@@ -43,6 +43,12 @@ export function MentionTextareaField({
   const id = useId();
   const listId = `${id}-people`;
   const errorId = `${id}-error`;
+
+  // Opened for typing (e.g. a reply starting with "@Name "): the caret goes after what's there
+  useEffect(() => {
+    const element = ref.current;
+    if (autoFocus && element) element.setSelectionRange(element.value.length, element.value.length);
+  }, [autoFocus]);
 
   const value = typeof text.field.value === "string" ? text.field.value : "";
   const picked: string[] = Array.isArray(mentions.field.value) ? (mentions.field.value as string[]) : [];

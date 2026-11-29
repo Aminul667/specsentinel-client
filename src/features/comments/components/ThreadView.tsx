@@ -13,7 +13,7 @@ import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { splitMentions } from "../mentions";
 import { OPEN_THREAD } from "../styles";
-import { isOpen } from "../threads";
+import { isOpen, replyTo } from "../threads";
 import type { useThreadActions } from "../useThreadActions";
 import { CommentForm } from "./CommentForm";
 
@@ -34,6 +34,8 @@ type ThreadViewProps = {
 export function ThreadView({ thread, actions, canComment, heading, highlighted }: ThreadViewProps) {
   const [replying, setReplying] = useState(false);
   const open = isOpen(thread);
+  // A reply starts by @mentioning the person it answers
+  const answering = replyTo(thread, useMe().data?.id);
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     if (highlighted) ref.current?.scrollIntoView({ block: "nearest" });
@@ -89,6 +91,8 @@ export function ThreadView({ thread, actions, canComment, heading, highlighted }
                 label="Reply"
                 submitLabel="Reply"
                 people={actions.people}
+                defaultBody={answering ? `@${answering.name} ` : ""}
+                defaultMentions={answering ? [answering] : []}
                 onSubmit={async (reply) => {
                   await actions.reply(thread.id, reply);
                   setReplying(false);
