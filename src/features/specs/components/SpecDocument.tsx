@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+
 import type { SpecColumn, SpecVersionRead } from "@/api/generated/models";
 import { CommentMarker } from "@/features/comments/components/CommentMarker";
 import { type CommentTarget, targetKey, targetLabel } from "@/features/comments/threads";
@@ -17,7 +19,10 @@ const AUTOMATIC_WIDTH = 200;
  * the table, the table, the text after, in reading order. The table fits the page width:
  * columns share it and long text wraps in its cell (nothing is cut off, no side scrolling).
  */
-type DocumentComments = Pick<ReturnType<typeof useVersionComments>, "counts" | "canComment" | "selected" | "openPanel">;
+type DocumentComments = Pick<
+  ReturnType<typeof useVersionComments>,
+  "counts" | "canComment" | "selected" | "linked" | "openPanel"
+>;
 
 export function SpecDocument({ version, comments }: { version: SpecVersionRead; comments?: DocumentComments }) {
   const { columns, rows, textBefore, textAfter } = version;
@@ -26,10 +31,26 @@ export function SpecDocument({ version, comments }: { version: SpecVersionRead; 
   const weights = columns.map((column) => column.width ?? AUTOMATIC_WIDTH);
   const total = weights.reduce((sum, weight) => sum + weight, 0);
   const columnShare = (column: SpecColumn) => ((column.width ?? AUTOMATIC_WIDTH) / total) * (100 - ROW_NUMBER_SHARE);
-  // With comments: room for the marker in each cell's corner, and the selected cell highlighted
+  // With comments: room for the marker in each cell's corner, the selected cell highlighted,
+  // and a linked thread's cell (a notification's) outlined too
+  const is = (other: CommentTarget | null | undefined, target: CommentTarget) =>
+    Boolean(other && targetKey(other) === targetKey(target));
   const commentCell = (target: CommentTarget) =>
     comments &&
-    cn("group relative pr-6", comments.selected && targetKey(comments.selected) === targetKey(target) && "bg-accent");
+    cn(
+      "group relative scroll-mt-24 pr-6",
+      is(comments.selected, target) && "bg-accent",
+      is(comments.linked, target) && "ring-2 ring-primary ring-inset",
+    );
+  // A linked thread: bring its cell into view (once per link)
+  const linkedKey = comments?.linked ? targetKey(comments.linked) : null;
+  useEffect(() => {
+    if (!linkedKey) return;
+    document.querySelector(`[data-comment-target="${CSS.escape(linkedKey)}"]`)?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
+  }, [linkedKey]);
   const marker = (target: CommentTarget) =>
     comments && (
       <CommentMarker
@@ -80,6 +101,7 @@ export function SpecDocument({ version, comments }: { version: SpecVersionRead; 
               rows.map((row, index) => (
                 <tr key={row.id}>
                   <td
+                    data-comment-target={targetKey({ rowId: row.id, columnId: null })}
                     className={cn(
                       DOCUMENT_CELL,
                       "text-muted-foreground tabular-nums",
@@ -92,6 +114,7 @@ export function SpecDocument({ version, comments }: { version: SpecVersionRead; 
                   {columns.map((column) => (
                     <td
                       key={column.id}
+                      data-comment-target={targetKey({ rowId: row.id, columnId: column.id })}
                       className={cn(DOCUMENT_CELL, commentCell({ rowId: row.id, columnId: column.id }))}
                     >
                       <DocumentValue column={column} value={row.values[column.id] ?? ""} />
