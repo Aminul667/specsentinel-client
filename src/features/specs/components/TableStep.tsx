@@ -229,7 +229,15 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
     commit(cell, value);
     setEditing((current) => (current?.cell.row === cell.row && current.cell.col === cell.col ? null : current));
     if (move === "down") setActive(clampCell(cell.row + 1, cell.col));
-    else if (move) setActive(step(cell, move === "forward") ?? cell);
+    else if (move) tabFrom(cell, move === "forward");
+  };
+
+  /** Tab: the next cell in reading order; from the very last cell, a new row (its first cell). */
+  const tabFrom = (cell: Cell, forward: boolean) => {
+    const next = step(cell, forward);
+    if (next) setActive(next);
+    else if (forward) void addRow();
+    else setActive(cell);
   };
 
   const onCellKeyDown = (event: React.KeyboardEvent, cell: Cell) => {
@@ -252,10 +260,10 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
       event.preventDefault();
       commit(cell, "");
     } else if (event.key === "Tab") {
-      const next = step(cell, !event.shiftKey);
-      if (next) {
+      // Shift+Tab from the first cell leaves the table as usual
+      if (step(cell, !event.shiftKey) || !event.shiftKey) {
         event.preventDefault();
-        setActive(next);
+        tabFrom(cell, !event.shiftKey);
       }
     } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
       // Typing starts editing, replacing the value (as in a spreadsheet); a rich-text cell
