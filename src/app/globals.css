@@ -74,6 +74,10 @@
   --color-action-edit: var(--action-edit);
   --color-action-share: var(--action-share);
   --color-action-menu: var(--action-menu);
+  --color-role-owner: var(--role-owner);
+  --color-role-editor: var(--role-editor);
+  --color-role-reviewer: var(--role-reviewer);
+  --color-role-viewer: var(--role-viewer);
   --color-mark-sky: var(--mark-sky);
   --color-mark-blue: var(--mark-blue);
   --color-mark-indigo: var(--mark-indigo);
@@ -182,6 +186,12 @@
   --action-edit: oklch(0.5 0.1 220);
   --action-share: oklch(0.5 0.11 165);
   --action-menu: oklch(0.52 0.16 330);
+
+  /* Member roles (role badges): kept clear of the review status hues (green, amber, red) */
+  --role-owner: oklch(0.5 0.17 300);
+  --role-editor: oklch(0.5 0.15 255);
+  --role-reviewer: oklch(0.52 0.16 345);
+  --role-viewer: oklch(0.5 0.03 250);
   /*
    * Row and group colours people pick in their workspace (status colours are reserved for
    * statuses). --mark-<name>-picked is the colour as picked, never changed by a theme (a
@@ -291,6 +301,11 @@
   --action-edit: oklch(0.75 0.09 220);
   --action-share: oklch(0.76 0.11 165);
   --action-menu: oklch(0.76 0.12 330);
+
+  --role-owner: oklch(0.78 0.12 300);
+  --role-editor: oklch(0.76 0.12 255);
+  --role-reviewer: oklch(0.78 0.12 345);
+  --role-viewer: oklch(0.75 0.03 250);
   --mark-sky: oklch(0.75 0.11 230);
   --mark-blue: oklch(0.7 0.14 260);
   --mark-indigo: oklch(0.67 0.14 275);

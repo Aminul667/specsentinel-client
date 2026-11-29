@@ -2,7 +2,7 @@ import type { InnerAccessRead, MemberRole, SpecVersionStatus } from "@/api/gener
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { MEMBER_ROLES, NOT_STARTED, VERSION_STATUSES } from "../labels";
+import { MEMBER_ROLE_TINTS, MEMBER_ROLES, NOT_STARTED, VERSION_STATUSES } from "../labels";
 
 /** Review status of a specification version, in its status colour ("Not started" before v1). */
 export function SpecStatusBadge({ status, className }: { status: SpecVersionStatus | null; className?: string }) {
@@ -42,13 +42,25 @@ type RoleBadgeProps = {
 /** The user's role on a project, study or specification. Without a role of their own, the role
  * they have inside it, with a note on hover (and keyboard focus) saying where. */
 export function RoleBadge({ role, innerAccess, level = "project" }: RoleBadgeProps) {
-  if (role || !innerAccess) return <Badge variant="outline">{role ? MEMBER_ROLES[role] : "Limited access"}</Badge>;
+  if (role) {
+    return (
+      <Badge variant="outline" className={MEMBER_ROLE_TINTS[role]}>
+        {MEMBER_ROLES[role]}
+      </Badge>
+    );
+  }
+  if (!innerAccess) return <Badge variant="outline">Limited access</Badge>;
   const label = MEMBER_ROLES[innerAccess.role];
   const note = innerAccessNote(innerAccess, level);
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Badge variant="outline" tabIndex={0} aria-label={`${label}: ${note}`} className="cursor-help border-dashed">
+        <Badge
+          variant="outline"
+          tabIndex={0}
+          aria-label={`${label}: ${note}`}
+          className={cn("cursor-help border-dashed", MEMBER_ROLE_TINTS[innerAccess.role])}
+        >
           {label}
         </Badge>
       </TooltipTrigger>
