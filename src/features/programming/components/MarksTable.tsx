@@ -1,6 +1,6 @@
 "use client";
 
-import { Layers, StickyNote } from "lucide-react";
+import { Layers, NotebookPen } from "lucide-react";
 
 import type { RowGroupRead, RowMarkRead, RowStatus, SpecColumn, SpecRow } from "@/api/generated/models";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -172,7 +172,7 @@ function RowInfo({ number, status, note }: RowInfoProps) {
           className="flex items-center gap-1 rounded-sm p-0.5 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
         >
           {status !== "todo" && <span className={cn("size-2.5 rounded-full", STATUSES[status].bar)} aria-hidden />}
-          {note && <StickyNote className="size-3.5 text-row-note" fill="currentColor" aria-hidden />}
+          {note && <NotebookPen className="size-3.5 fill-row-note/25 text-row-note" aria-hidden />}
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="grid w-72 gap-2" onClick={(event) => event.stopPropagation()}>

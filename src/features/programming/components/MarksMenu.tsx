@@ -9,7 +9,7 @@ import {
   Layers,
   Palette,
   Pipette,
-  StickyNote,
+  NotebookPen,
   Trash2,
   X,
 } from "lucide-react";
@@ -141,7 +141,7 @@ export function MarksMenu({
                 </ContextMenuSubContent>
               </ContextMenuSub>
               <ContextMenuItem onSelect={() => setDialog("note")}>
-                <StickyNote aria-hidden />
+                <NotebookPen aria-hidden />
                 {marks.some((mark) => mark.note) ? "Edit note…" : "Add note…"}
               </ContextMenuItem>
               {marks.some((mark) => mark.note) && (
