@@ -4,7 +4,6 @@
  * SpecSentinel API
  * OpenAPI spec version: 0.1.0
  */
-import type { DatasetType } from './datasetType';
 import type { MemberRole } from './memberRole';
 import type { ProjectRef } from './projectRef';
 import type { SpecVersionStatus } from './specVersionStatus';
@@ -14,8 +13,7 @@ export interface SpecSummary {
   id: string;
   identifier: string;
   versionLabel: string;
-  datasetType: DatasetType;
-  customName: string | null;
+  startVersion: number;
   currentVersion: number | null;
   currentStatus: SpecVersionStatus | null;
   study: StudyRef;

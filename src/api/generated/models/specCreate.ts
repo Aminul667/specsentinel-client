@@ -4,9 +4,21 @@
  * SpecSentinel API
  * OpenAPI spec version: 0.1.0
  */
-import type { DatasetType } from './datasetType';
 
+/**
+ * A new specification: its name and its first version's number (spec-1001 and 1 make
+ * spec-1001-v1). Its versions' names must be unique in the study.
+ */
 export interface SpecCreate {
-  datasetType: DatasetType;
-  customName?: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     * @pattern ^[A-Za-z0-9._-]+$
+     */
+  name: string;
+  /**
+     * @minimum 1
+     * @maximum 999
+     */
+  startVersion?: number;
 }

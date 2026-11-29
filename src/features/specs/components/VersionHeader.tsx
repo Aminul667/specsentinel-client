@@ -12,6 +12,7 @@ import { formatDateTime } from "@/lib/format";
 import { SpecStatusBadge } from "./Badges";
 import { CompareLink } from "./CompareLink";
 import { ExportButton } from "./ExportMenu";
+import { SpecActionsMenu } from "./SpecActionsMenu";
 import { ProgrammingProgress, VersionStats } from "./VersionStats";
 
 type VersionHeaderProps = {
@@ -97,11 +98,13 @@ export function VersionHeader({ version, openThreads, setup, editHref }: Version
               className={ACTION_TINTS.compare}
               specId={version.spec.id}
               number={version.number}
+              startVersion={version.spec.startVersion}
             />
             {version.status === "approved" && <ProgrammingActions version={version} />}
             {version.permissions.includes("export") && (
               <ExportButton specId={version.spec.id} version={version} primary={exportIsMain} />
             )}
+            <SpecActionsMenu spec={version.spec} />
           </div>
           {version.status === "approved" && <ProgrammingProgress version={version} />}
         </div>

@@ -1,12 +1,4 @@
-import type { DatasetType, MemberRole, SpecVersionStatus } from "@/api/generated/models";
-
-/** How each dataset type is named in the UI (the code appears in identifiers: SPEC-1001-PPK). */
-export const DATASET_TYPES: Record<DatasetType, { label: string; description: string }> = {
-  PPK: { label: "PopPK", description: "Population pharmacokinetic analysis dataset" },
-  PKPD: { label: "PK/PD", description: "Pharmacokinetic/pharmacodynamic analysis dataset" },
-  ER: { label: "Exposure–response", description: "Exposure–response (efficacy or safety) analysis dataset" },
-  OTH: { label: "Other", description: "Any other NONMEM analysis dataset" },
-};
+import type { MemberRole, SpecVersionStatus } from "@/api/generated/models";
 
 /** Review status of a version: label and its status colour tokens (globals.css). */
 export const VERSION_STATUSES: Record<SpecVersionStatus, { label: string; className: string }> = {

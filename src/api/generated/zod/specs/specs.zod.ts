@@ -8,7 +8,7 @@ import * as zod from 'zod';
 
 
 /**
- * The specifications you can see in a study.
+ * The specifications you can see in a study, each with its versions (newest first).
  * @summary List Specs
  */
 export const SpecsListSpecsParams = zod.object({
@@ -19,8 +19,7 @@ export const SpecsListSpecsResponseItem = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
@@ -38,33 +37,55 @@ export const SpecsListSpecsResponseItem = zod.object({
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),
   "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "profile": zod.string(),
+  "versions": zod.array(zod.object({
+  "number": zod.int(),
+  "label": zod.string(),
+  "status": zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),
+  "datasetName": zod.union([zod.string(),zod.null()]),
+  "datasetFormat": zod.union([zod.string(),zod.null()]),
+  "sourceCount": zod.int(),
+  "columnCount": zod.int(),
+  "rowCount": zod.int(),
+  "createdBy": zod.union([zod.string(),zod.null()]),
+  "changeNote": zod.union([zod.string(),zod.null()]).optional(),
+  "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true})
+})),
+  "newVersionBlocked": zod.union([zod.string(),zod.null()])
 })
 export const SpecsListSpecsResponse = zod.array(SpecsListSpecsResponseItem)
 
 /**
- * Create a specification in a study: one per dataset type. It has no versions yet.
+ * Create a specification in a study: its name and first version's number (spec-1001, 1).
+ *
+ * It has no versions yet; its versions' names (spec-1001-v1) must be unique in the study.
  * @summary Create Spec
  */
 export const SpecsCreateSpecParams = zod.object({
   "study_id": zod.uuid()
 })
 
-export const specsCreateSpecBodyCustomNameOneMax = 200;
+export const specsCreateSpecBodyNameMax = 80;
+
+
+export const specsCreateSpecBodyNameRegExp = new RegExp('^[A-Za-z0-9._-]+$');
+export const specsCreateSpecBodyStartVersionDefault = 1;
+export const specsCreateSpecBodyStartVersionMax = 999;
 
 
 
 export const SpecsCreateSpecBody = zod.object({
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string().max(specsCreateSpecBodyCustomNameOneMax),zod.null()]).optional()
-})
+  "name": zod.string().min(1).max(specsCreateSpecBodyNameMax).regex(specsCreateSpecBodyNameRegExp),
+  "startVersion": zod.int().min(1).max(specsCreateSpecBodyStartVersionMax).default(specsCreateSpecBodyStartVersionDefault)
+}).describe('A new specification: its name and its first version\'s number (spec-1001 and 1 make\nspec-1001-v1). Its versions\' names must be unique in the study.')
 
 export const SpecsCreateSpecResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
@@ -118,8 +139,7 @@ export const SpecsRecentSpecsResponseItem = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
@@ -153,8 +173,7 @@ export const SpecsGetSpecResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
@@ -192,27 +211,28 @@ export const SpecsGetSpecResponse = zod.object({
 })
 
 /**
- * Change a specification's custom name (needs edit permission).
+ * Rename a specification (needs edit permission); its versions' names follow.
  * @summary Update Spec
  */
 export const SpecsUpdateSpecParams = zod.object({
   "spec_id": zod.uuid()
 })
 
-export const specsUpdateSpecBodyCustomNameOneMax = 200;
+export const specsUpdateSpecBodyNameOneMax = 80;
 
+
+export const specsUpdateSpecBodyNameOneRegExp = new RegExp('^[A-Za-z0-9._-]+$');
 
 
 export const SpecsUpdateSpecBody = zod.object({
-  "customName": zod.union([zod.string().max(specsUpdateSpecBodyCustomNameOneMax),zod.null()]).optional()
-}).describe('Send null or "" to remove the custom name. The dataset type can\'t change.')
+  "name": zod.union([zod.string().min(1).max(specsUpdateSpecBodyNameOneMax).regex(specsUpdateSpecBodyNameOneRegExp),zod.null()]).optional()
+}).describe('Rename it (every version\'s name follows).')
 
 export const SpecsUpdateSpecResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
@@ -362,8 +382,7 @@ export const SpecsCreateVersionResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
@@ -496,8 +515,7 @@ export const SpecsStartNextVersionResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
@@ -648,8 +666,7 @@ export const SpecsGetVersionResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
@@ -918,8 +935,7 @@ export const SpecsUpdateOutputResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
@@ -1075,8 +1091,7 @@ export const SpecsUpdateSourcesResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
@@ -1241,8 +1256,7 @@ export const SpecsUpdateColumnsResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
@@ -1392,8 +1406,7 @@ export const SpecsAddRowResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
@@ -1549,8 +1562,7 @@ export const SpecsUpdateRowsResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
@@ -1725,8 +1737,7 @@ export const SpecsDeleteRowResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
@@ -1873,8 +1884,7 @@ export const SpecsMoveRowResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
@@ -2022,8 +2032,7 @@ export const SpecsUpdateTextsResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({

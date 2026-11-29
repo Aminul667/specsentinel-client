@@ -3,28 +3,31 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { z } from "zod";
 
 import { useSpecsCreateSpec, useSpecsUpdateSpec } from "@/api/generated/endpoints/specs/specs";
-import { type DatasetType, DatasetType as DatasetTypes, type SpecSummary } from "@/api/generated/models";
+import type { SpecSummary } from "@/api/generated/models";
 import { SpecsCreateSpecBody, SpecsUpdateSpecBody } from "@/api/generated/zod/specs/specs.zod";
-import { AppForm, AppInputField, AppRadioCardsField, AppSubmitButton } from "@/components/app-form";
+import { AppForm, AppInputField, AppSubmitButton } from "@/components/app-form";
 import { FormDialog } from "@/components/shared/FormDialog";
 import { useRefreshProjectData } from "@/features/projects/hooks/useRefreshProjectData";
-import { DATASET_TYPES } from "../labels";
+import { createPath } from "../versionLinks";
 
-const CUSTOM_NAME_HINT = "Optional. Shown next to the automatic name, e.g. “PopPK Phase 1 dose escalation”.";
+const NAME_HINT = "Letters, digits, dots, dashes and underscores. Each version is named <name>-v<number>.";
 
-/** "New specification" button and dialog. Opens the specification after creating it. */
+/** The number field gives text; the API wants a whole number from 1. */
+const CreateSpecForm = SpecsCreateSpecBody.extend({
+  startVersion: z.coerce.number<string | number>().int().min(1).max(999),
+});
+
+/** "New specification" button and dialog: a name and the first version's number, then its setup. */
 export function CreateSpecDialog({
   studyId,
   studyNumber,
-  existingTypes,
   trigger,
 }: {
   studyId: string;
   studyNumber: string;
-  /** Types this study already has (one specification per type). */
-  existingTypes: DatasetType[];
   trigger: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -32,52 +35,52 @@ export function CreateSpecDialog({
   const refresh = useRefreshProjectData();
   const create = useSpecsCreateSpec();
 
-  const options = Object.values(DatasetTypes).map((type) => ({
-    value: type,
-    label: `${DATASET_TYPES[type].label} · SPEC-${studyNumber}-${type}`,
-    description: DATASET_TYPES[type].description,
-    disabledReason: existingTypes.includes(type) ? "This study already has one." : undefined,
-  }));
-  const firstFree = options.find((option) => !option.disabledReason)?.value;
-
   return (
     <FormDialog
       title={`New specification for study ${studyNumber}`}
-      description="Each dataset type gets one specification, named automatically. Next you fill in its dataset basics to create v1."
+      description="Next you set up its first version: the output dataset, its sources and the specification table."
       trigger={trigger}
       open={open}
       onOpenChange={setOpen}
     >
       <AppForm
         key={open ? "open" : "closed"}
-        schema={SpecsCreateSpecBody}
-        defaultValues={{ datasetType: firstFree, customName: "" }}
+        schema={CreateSpecForm}
+        defaultValues={{ name: `spec-${studyNumber}`, startVersion: 1 }}
         onSubmit={async (values) => {
           const spec = await create.mutateAsync({ studyId, data: values });
           await refresh();
-          toast.success(`${spec.versionLabel} created`);
+          toast.success(`${spec.versionLabel} created: set it up next`);
           setOpen(false);
-          router.push(`/specs/${spec.id}`);
+          router.push(createPath(spec.id));
         }}
       >
-        <AppRadioCardsField name="datasetType" label="Dataset type" options={options} />
-        <AppInputField name="customName" label="Custom name" description={CUSTOM_NAME_HINT} />
-        <AppSubmitButton className="justify-self-start" disabled={!firstFree}>
-          Create specification
-        </AppSubmitButton>
+        <AppInputField name="name" label="Name" description={NAME_HINT} autoComplete="off" className="font-mono" />
+        <AppInputField
+          name="startVersion"
+          label="Version"
+          description="The first version's number, usually 1. Later versions count up from it."
+          type="number"
+          min={1}
+          max={999}
+          step={1}
+          inputMode="numeric"
+          className="w-28 tabular-nums"
+        />
+        <AppSubmitButton className="justify-self-start">Create specification</AppSubmitButton>
       </AppForm>
     </FormDialog>
   );
 }
 
-/** "Rename" button and dialog: change or remove the custom name. */
+/** Rename a specification: every version's name follows (spec-1001-v2 becomes new-name-v2). */
 export function RenameSpecDialog({
   spec,
   trigger,
   open: controlledOpen,
   onOpenChange,
 }: {
-  spec: Pick<SpecSummary, "id" | "identifier" | "customName">;
+  spec: Pick<SpecSummary, "id" | "identifier">;
   trigger?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -91,15 +94,15 @@ export function RenameSpecDialog({
   return (
     <FormDialog
       title={`Rename ${spec.identifier}`}
-      description="The automatic name never changes; the custom name is shown next to it."
+      description="Every version's name follows the new name."
       trigger={trigger}
       open={open}
       onOpenChange={setOpen}
     >
       <AppForm
         key={open ? "open" : "closed"}
-        schema={SpecsUpdateSpecBody}
-        defaultValues={{ customName: spec.customName ?? "" }}
+        schema={SpecsUpdateSpecBody.required()}
+        defaultValues={{ name: spec.identifier }}
         onSubmit={async (values) => {
           await update.mutateAsync({ specId: spec.id, data: values });
           await refresh();
@@ -107,7 +110,7 @@ export function RenameSpecDialog({
           setOpen(false);
         }}
       >
-        <AppInputField name="customName" label="Custom name" description="Leave empty to remove it." />
+        <AppInputField name="name" label="Name" description={NAME_HINT} autoComplete="off" className="font-mono" />
         <AppSubmitButton className="justify-self-start">Save name</AppSubmitButton>
       </AppForm>
     </FormDialog>

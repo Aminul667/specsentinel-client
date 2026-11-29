@@ -16,8 +16,7 @@ export const ReviewsListWaitingReviewsResponseItem = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
@@ -172,8 +171,7 @@ export const ReviewsSubmitForReviewResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
@@ -310,8 +308,7 @@ export const ReviewsWithdrawReviewResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
@@ -457,8 +454,7 @@ export const ReviewsDecideReviewResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({

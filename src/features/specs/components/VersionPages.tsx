@@ -32,7 +32,6 @@ import { ApiError } from "@/lib/api/fetcher";
 import { cn } from "@/lib/utils";
 import { outputToForm, sourcesToForm } from "../content";
 import { specCrumbs } from "../crumbs";
-import { DATASET_TYPES } from "../labels";
 import { currentTab, tabQuery, tabUnavailableReason, VERSION_TABS, type VersionTab } from "../versionTabs";
 import { SpecStatusBadge } from "./Badges";
 import { ReviewHistory } from "@/features/reviews/components/ReviewHistory";
@@ -103,7 +102,7 @@ function VersionEyebrow({ version }: { version: SpecVersionRead }) {
 }
 
 /** Shown instead of a form the user can't use, with the reason and a way back. */
-function NotAllowed({ title, text, backHref }: { title: string; text: string; backHref: string }) {
+function NotAllowed({ title, text, back }: { title: string; text: string; back: { href: string; label: string } }) {
   return (
     <EmptyState
       icon={Lock}
@@ -111,7 +110,7 @@ function NotAllowed({ title, text, backHref }: { title: string; text: string; ba
       text={text}
       action={
         <Button variant="outline" asChild>
-          <Link href={backHref}>Back to the specification</Link>
+          <Link href={back.href}>{back.label}</Link>
         </Button>
       }
     />
@@ -152,17 +151,17 @@ export function NewVersionView() {
   }
 
   const data = spec.data;
-  const backHref = `/specs/${data.id}`;
+  // The specification's own link would bring them back here: go back to its study
+  const back = { href: `/studies/${data.study.id}`, label: `Back to study ${data.study.number}` };
 
   return (
     <div className="mx-auto grid w-full max-w-4xl gap-6">
-      <AppBreadcrumbs items={specCrumbs(data, { label: "Create" })} />
+      <AppBreadcrumbs items={specCrumbs(data, { label: data.versionLabel }, { label: "Set up" })} />
       <PageHeader
-        eyebrow={<span>{DATASET_TYPES[data.datasetType].label} specification</span>}
         title="Create specification"
         description={
           <>
-            Saving this step creates <span className="font-mono">{data.identifier}-v1</span> as a draft. Each step is
+            Saving this step creates <span className="font-mono">{data.versionLabel}</span> as a draft. Each step is
             saved as you go, so you can stop and continue later.
           </>
         }
@@ -171,13 +170,13 @@ export function NewVersionView() {
         <NotAllowed
           title="You can't create versions of this specification"
           text="Only its owners and editors can. Ask the specification owner for edit access."
-          backHref={backHref}
+          back={back}
         />
       ) : data.versions.length > 0 ? (
         <NotAllowed
           title={`${data.identifier} has already been created`}
-          text="Later versions start as a copy of the latest approved one: use New version on the specification page."
-          backHref={backHref}
+          text="Later versions start as a copy of the latest approved one: use New version on the study page."
+          back={back}
         />
       ) : (
         <>
@@ -187,7 +186,7 @@ export function NewVersionView() {
             onDirtyChange={setDirty}
             defaultValues={outputToForm(null)}
             submitLabel="Save and continue"
-            back={{ href: backHref, label: "Cancel" }}
+            back={{ href: back.href, label: "Cancel" }}
             onSubmit={async (values) => {
               const version = await create.mutateAsync({ specId: data.id, data: values });
               await refresh();
@@ -248,7 +247,7 @@ function VersionDetails({ version }: { version: SpecVersionRead }) {
 
   return (
     <div className={cn("grid w-full gap-6", comments.roomForPanel)}>
-      <AppBreadcrumbs items={specCrumbs(spec, { label: `v${version.number}` })} />
+      <AppBreadcrumbs items={specCrumbs(spec, { label: version.label })} />
       <CompletedNotice project={version.spec.project} study={version.spec.study} />
       <VersionHeader
         version={version}
@@ -452,7 +451,7 @@ function EditVersion({ version }: { version: SpecVersionRead }) {
     // Forms read best narrow; the table step uses the full width so more columns fit
     <div className={cn("mx-auto grid w-full gap-6", step === "table" ? "max-w-none" : "max-w-4xl")}>
       <AppBreadcrumbs
-        items={specCrumbs(version.spec, { label: `v${version.number}`, href: versionHref(version) }, { label })}
+        items={specCrumbs(version.spec, { label: version.label, href: versionHref(version) }, { label })}
       />
       <PageHeader
         eyebrow={<VersionEyebrow version={version} />}
@@ -467,7 +466,7 @@ function EditVersion({ version }: { version: SpecVersionRead }) {
               ? "Only drafts can change. Its content stays as it was reviewed."
               : "Only the specification's owners and editors can change it."
           }
-          backHref={`/specs/${version.spec.id}`}
+          back={{ href: versionHref(version), label: "Back to the version" }}
         />
       ) : (
         <>

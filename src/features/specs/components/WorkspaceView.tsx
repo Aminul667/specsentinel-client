@@ -39,7 +39,7 @@ function Workspace({ version }: { version: SpecVersionRead }) {
   return (
     <div className="mx-auto grid w-full max-w-none gap-6">
       <AppBreadcrumbs
-        items={specCrumbs(version.spec, { label: `v${version.number}`, href: versionHref }, { label: "Workspace" })}
+        items={specCrumbs(version.spec, { label: version.label, href: versionHref }, { label: "Workspace" })}
       />
       {approved ? (
         <MyWorkspace version={version} />

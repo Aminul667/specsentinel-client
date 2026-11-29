@@ -97,12 +97,12 @@ export const getSpecsListSpecsUrl = (studyId: string,) => {
 }
 
 /**
- * The specifications you can see in a study.
+ * The specifications you can see in a study, each with its versions (newest first).
  * @summary List Specs
  */
-export const specsListSpecs = async (studyId: string, options?: Parameters<typeof apiFetch>[1]): Promise<SpecSummary[]> => {
+export const specsListSpecs = async (studyId: string, options?: Parameters<typeof apiFetch>[1]): Promise<SpecRead[]> => {
 
-  return apiFetch<SpecSummary[]>(getSpecsListSpecsUrl(studyId),
+  return apiFetch<SpecRead[]>(getSpecsListSpecsUrl(studyId),
   {
     ...options,
     method: 'GET'
@@ -145,7 +145,7 @@ export type SpecsListSpecsQueryError = ErrorType<ErrorResponse>
 
 
 /**
- * The specifications you can see in a study.
+ * The specifications you can see in a study, each with its versions (newest first).
  * @summary List Specs
  */
 export function useSpecsListSpecs<TData = Awaited<ReturnType<typeof specsListSpecs>>, TError = ErrorType<ErrorResponse>>(
@@ -159,7 +159,7 @@ export function useSpecsListSpecs<TData = Awaited<ReturnType<typeof specsListSpe
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * The specifications you can see in a study.
+ * The specifications you can see in a study, each with its versions (newest first).
  * @summary List Specs
  */
 export function useSpecsListSpecs<TData = Awaited<ReturnType<typeof specsListSpecs>>, TError = ErrorType<ErrorResponse>>(
@@ -173,7 +173,7 @@ export function useSpecsListSpecs<TData = Awaited<ReturnType<typeof specsListSpe
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * The specifications you can see in a study.
+ * The specifications you can see in a study, each with its versions (newest first).
  * @summary List Specs
  */
 export function useSpecsListSpecs<TData = Awaited<ReturnType<typeof specsListSpecs>>, TError = ErrorType<ErrorResponse>>(
@@ -181,7 +181,7 @@ export function useSpecsListSpecs<TData = Awaited<ReturnType<typeof specsListSpe
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * The specifications you can see in a study.
+ * The specifications you can see in a study, each with its versions (newest first).
  * @summary List Specs
  */
 export function useSpecsListSpecs<TData = Awaited<ReturnType<typeof specsListSpecs>>, TError = ErrorType<ErrorResponse>>(
@@ -210,7 +210,9 @@ export const getSpecsCreateSpecUrl = (studyId: string,) => {
 }
 
 /**
- * Create a specification in a study: one per dataset type. It has no versions yet.
+ * Create a specification in a study: its name and first version's number (spec-1001, 1).
+ *
+ * It has no versions yet; its versions' names (spec-1001-v1) must be unique in the study.
  * @summary Create Spec
  */
 export const specsCreateSpec = async (studyId: string,
@@ -264,7 +266,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SpecsCreateSpecMutationVariables = {studyId: string;data: SpecCreate}
 
     /**
- * Create a specification in a study: one per dataset type. It has no versions yet.
+ * Create a specification in a study: its name and first version's number (spec-1001, 1).
+ *
+ * It has no versions yet; its versions' names (spec-1001-v1) must be unique in the study.
  * @summary Create Spec
  */
 export const useSpecsCreateSpec = <TError = ErrorType<ErrorResponse>,
@@ -519,7 +523,7 @@ export const getSpecsUpdateSpecUrl = (specId: string,) => {
 }
 
 /**
- * Change a specification's custom name (needs edit permission).
+ * Rename a specification (needs edit permission); its versions' names follow.
  * @summary Update Spec
  */
 export const specsUpdateSpec = async (specId: string,
@@ -573,7 +577,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SpecsUpdateSpecMutationVariables = {specId: string;data: SpecUpdate}
 
     /**
- * Change a specification's custom name (needs edit permission).
+ * Rename a specification (needs edit permission); its versions' names follow.
  * @summary Update Spec
  */
 export const useSpecsUpdateSpec = <TError = ErrorType<ErrorResponse>,

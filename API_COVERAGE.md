@@ -1,6 +1,6 @@
 # API coverage
 
-Which SpecSentinel API endpoints the frontend uses. Generated on 2026-11-28 by `pnpm api:coverage`; don't edit by hand.
+Which SpecSentinel API endpoints the frontend uses. Generated on 2026-11-29 by `pnpm api:coverage`; don't edit by hand.
 
 **84 of 85** endpoints meant for the UI are used. 2 are backend-only. Paths under "Used in" are relative to `src/`.
 
@@ -72,15 +72,15 @@ For each endpoint's inputs and outputs, see the backend's interactive docs (`/do
 
 | Endpoint | What it does | Status | Used in |
 | --- | --- | --- | --- |
-| `GET /v1/studies/{study_id}/specs` | The specifications you can see in a study. | ✅ Used | `features/specs/components/SpecsTable.tsx` |
-| `POST /v1/studies/{study_id}/specs` | Create a specification in a study: one per dataset type. | ✅ Used | `features/specs/components/SpecFormDialog.tsx` |
+| `GET /v1/studies/{study_id}/specs` | The specifications you can see in a study, each with its versions (newest first). | ✅ Used | `features/specs/components/SpecsTable.tsx` |
+| `POST /v1/studies/{study_id}/specs` | Create a specification in a study: its name and first version's number (spec-1001, 1). | ✅ Used | `features/specs/components/SpecFormDialog.tsx` |
 | `GET /v1/specs/recent` | Recently updated specifications you can see, across all projects (for the dashboard). | ✅ Used | `features/dashboard/components/DashboardView.tsx` |
-| `GET /v1/specs/{spec_id}` | A specification with its versions, study and project, and your role on it. | ✅ Used | `features/specs/components/CompareView.test.tsx`<br>`features/specs/components/CompareView.tsx`<br>`features/specs/components/SpecView.tsx`<br>`features/specs/components/VersionPages.tsx` |
-| `PATCH /v1/specs/{spec_id}` | Change a specification's custom name (needs edit permission). | ✅ Used | `features/specs/components/SpecFormDialog.tsx` |
-| `DELETE /v1/specs/{spec_id}` | Delete a specification and its versions (owners only). | ✅ Used | `features/specs/components/SpecsTable.tsx`<br>`features/specs/components/SpecView.tsx` |
+| `GET /v1/specs/{spec_id}` | A specification with its versions, study and project, and your role on it. | ✅ Used | `features/specs/components/CompareView.test.tsx`<br>`features/specs/components/CompareView.tsx`<br>`features/specs/components/SpecActionsMenu.tsx`<br>`features/specs/components/SpecRedirect.tsx`<br>`features/specs/components/VersionPages.tsx` |
+| `PATCH /v1/specs/{spec_id}` | Rename a specification (needs edit permission); its versions' names follow. | ✅ Used | `features/specs/components/SpecFormDialog.tsx` |
+| `DELETE /v1/specs/{spec_id}` | Delete a specification and its versions (owners only). | ✅ Used | `features/specs/components/SpecActionsMenu.tsx`<br>`features/specs/components/SpecsTable.tsx` |
 | `POST /v1/specs/{spec_id}/versions` | Create a specification's v1 as a draft, from its output dataset (setup step 1). | ✅ Used | `features/specs/components/VersionPages.tsx`<br>`features/specs/content.ts` |
-| `POST /v1/specs/{spec_id}/versions/next` | Start the next version as a draft copy of the latest one, once that is approved. | ✅ Used | `features/specs/components/SpecView.tsx` |
-| `DELETE /v1/specs/{spec_id}/versions/{number}` | Delete the latest version while it's a draft or has changes requested (owners only). | ✅ Used | `features/specs/components/SpecView.tsx` |
+| `POST /v1/specs/{spec_id}/versions/next` | Start the next version as a draft copy of the latest one, once that is approved. | ✅ Used | `features/specs/components/NewVersionDialog.tsx` |
+| `DELETE /v1/specs/{spec_id}/versions/{number}` | Delete the latest version while it's a draft or has changes requested (owners only). | ✅ Used | `features/specs/components/SpecsTable.tsx` |
 | `GET /v1/specs/{spec_id}/versions/{number}` | One version of a specification with its content. | ✅ Used | `features/specs/components/TableStep.tsx`<br>`features/specs/components/VersionPages.tsx`<br>`features/specs/components/WorkspaceView.test.tsx`<br>`features/specs/components/WorkspaceView.tsx` |
 | `GET /v1/specs/{spec_id}/versions/{number}/compare` | What changed between two versions: output, sources, columns, rows and cells, texts. | ✅ Used | `features/specs/components/CompareView.test.tsx`<br>`features/specs/components/CompareView.tsx` |
 | `PUT /v1/specs/{spec_id}/versions/{number}/output` | Replace a draft version's output dataset. | ✅ Used | `features/specs/components/VersionPages.tsx` |

@@ -22,7 +22,6 @@ export * from './commentBody';
 export * from './commentRead';
 export * from './comparisonSummary';
 export * from './currentUser';
-export * from './datasetType';
 export * from './decision';
 export * from './delivery';
 export * from './emailRequest';
