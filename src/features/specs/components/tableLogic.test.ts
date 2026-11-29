@@ -10,6 +10,8 @@ const column = (id: string, extra: Partial<SpecColumn> = {}): SpecColumn => ({
   name: id,
   type: "text",
   options: [],
+  valuesFrom: "own",
+  valuesColumn: null,
   locked: false,
   width: null,
   ...extra,

@@ -13,6 +13,6 @@ export type ColumnType = typeof ColumnType[keyof typeof ColumnType];
 
 export const ColumnType = {
   text: 'text',
-  status: 'status',
+  list: 'list',
   rich_text: 'rich_text',
 } as const;

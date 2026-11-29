@@ -4,17 +4,7 @@ import { useId } from "react";
 import { useController, useFormContext } from "react-hook-form";
 
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { cn } from "@/lib/utils";
-import { choiceCardClass } from "./choiceCard";
-
-type RadioCardOption = {
-  value: string;
-  label: string;
-  description?: string;
-  /** Shown but not selectable, with the reason. */
-  disabledReason?: string;
-};
+import { type RadioCardOption, RadioCards } from "./RadioCards";
 
 type AppRadioCardsFieldProps = {
   name: string;
@@ -23,7 +13,7 @@ type AppRadioCardsFieldProps = {
   className?: string;
 };
 
-/** A choice between a few options shown as selectable cards (keyboard: arrow keys). */
+/** Radio cards (`RadioCards`) connected to the surrounding AppForm by `name`. */
 export function AppRadioCardsField({ name, label, options, className }: AppRadioCardsFieldProps) {
   const { control } = useFormContext();
   const { field, fieldState } = useController({ name, control });
@@ -33,30 +23,15 @@ export function AppRadioCardsField({ name, label, options, className }: AppRadio
   return (
     <div className="grid gap-2">
       <Label id={`${groupId}-label`}>{label}</Label>
-      <RadioGroup
+      <RadioCards
         aria-labelledby={`${groupId}-label`}
         aria-describedby={errorId}
         aria-invalid={fieldState.error ? true : undefined}
         value={typeof field.value === "string" ? field.value : ""}
         onValueChange={field.onChange}
-        className={cn("grid gap-2", className)}
-      >
-        {options.map((option) => {
-          const optionId = `${groupId}-${option.value}`;
-          const disabled = Boolean(option.disabledReason);
-          return (
-            <label key={option.value} htmlFor={optionId} className={choiceCardClass(disabled)}>
-              <RadioGroupItem id={optionId} value={option.value} disabled={disabled} className="mt-0.5" />
-              <span className="grid gap-0.5">
-                <span className="text-sm font-medium">{option.label}</span>
-                {(option.disabledReason ?? option.description) && (
-                  <span className="text-sm text-muted-foreground">{option.disabledReason ?? option.description}</span>
-                )}
-              </span>
-            </label>
-          );
-        })}
-      </RadioGroup>
+        options={options}
+        className={className}
+      />
       {fieldState.error && (
         <p id={errorId} role="alert" className="text-sm text-destructive">
           {fieldState.error.message}

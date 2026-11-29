@@ -21,9 +21,9 @@ type ColumnMenuProps = {
   columnCount: number;
   /** The first `lockedCount` columns are locked (frozen); nothing moves in among them. */
   lockedCount: number;
-  /** Text or rich text (status opens its values dialog through `onEditStatus`). */
-  onChangeType: (type: Exclude<ColumnType, "status">) => void;
-  onEditStatus: () => void;
+  /** Text or rich text (a list opens its dialog through `onEditList`). */
+  onChangeType: (type: Exclude<ColumnType, "list">) => void;
+  onEditList: () => void;
   onRename: () => void;
   onMove: (to: number) => void;
   onLock: (locked: boolean) => void;
@@ -37,7 +37,7 @@ export function ColumnMenu({
   columnCount,
   lockedCount,
   onChangeType,
-  onEditStatus,
+  onEditList,
   onRename,
   onMove,
   onLock,
@@ -63,7 +63,7 @@ export function ColumnMenu({
             <DropdownMenuItem
               key={type}
               className="items-start gap-3 py-2"
-              onSelect={() => (type === "status" ? onEditStatus() : onChangeType(type))}
+              onSelect={() => (type === "list" ? onEditList() : onChangeType(type))}
             >
               <FieldTypeOption info={COLUMN_TYPES[type]} />
               {column.type === type && (
@@ -78,10 +78,10 @@ export function ColumnMenu({
           <Pencil aria-hidden />
           Rename
         </DropdownMenuItem>
-        {column.type === "status" && (
-          <DropdownMenuItem onSelect={onEditStatus}>
+        {column.type === "list" && (
+          <DropdownMenuItem onSelect={onEditList}>
             <ListChecks aria-hidden />
-            Edit status values
+            Edit list
           </DropdownMenuItem>
         )}
         <DropdownMenuItem disabled={column.locked || index <= lockedCount} onSelect={() => onMove(index - 1)}>
