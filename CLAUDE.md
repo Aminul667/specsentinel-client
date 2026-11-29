@@ -59,6 +59,7 @@ Run `pnpm lint`, `pnpm typecheck` and `pnpm test` before considering work done. 
 
   Add a group only together with its layout. Page sections go in `src/components/marketing/`; components shared across groups go in `src/components/shared/`.
 - **Env:** add variables to [src/env.ts](src/env.ts) and `.env.example`; import `env`, never `process.env`.
+- **Deployment** (now Vercel's free plan, for trials; the record is the server repo's `docs/deployment.md`): with `API_PROXY_TARGET` set, the site forwards `/v1/*` and `/health` to the API project (`apiRewrites` in `src/lib/api/rewrites.ts`, used by `next.config.ts`), so the API's cookies belong to this site's domain; `NEXT_PUBLIC_API_URL` is then the site's own address. Unset locally. Commits for it start with `Vercel:`.
 
 ## Design
 
