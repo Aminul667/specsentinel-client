@@ -132,7 +132,10 @@ export function MarksTable({
   );
 }
 
-/** Beside a grouped row's status dot: the group icon, filled in the group's colour; hover or focus shows its name. */
+/** The markers by a row's number (group, note): the outline in the colour, the inside a light fill of it. */
+const ICON_FILL = 0.25;
+
+/** Beside a grouped row's status dot: the group icon in the group's colour; hover or focus shows its name. */
 function GroupMarker({ group }: { group: RowGroupRead }) {
   return (
     <Tooltip>
@@ -144,7 +147,7 @@ function GroupMarker({ group }: { group: RowGroupRead }) {
           style={{ color: colorValue(group.color) }}
           className="inline-flex cursor-help rounded-sm p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Layers className="size-3.5" fill="currentColor" aria-hidden />
+          <Layers className="size-3.5" fill="currentColor" fillOpacity={ICON_FILL} aria-hidden />
         </span>
       </TooltipTrigger>
       <TooltipContent>{group.name}</TooltipContent>
@@ -172,7 +175,9 @@ function RowInfo({ number, status, note }: RowInfoProps) {
           className="flex items-center gap-1 rounded-sm p-0.5 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
         >
           {status !== "todo" && <span className={cn("size-2.5 rounded-full", STATUSES[status].bar)} aria-hidden />}
-          {note && <NotebookPen className="size-3.5 fill-row-note/25 text-row-note" aria-hidden />}
+          {note && (
+            <NotebookPen className="size-3.5 text-row-note" fill="currentColor" fillOpacity={ICON_FILL} aria-hidden />
+          )}
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="grid w-72 gap-2" onClick={(event) => event.stopPropagation()}>
