@@ -6,7 +6,7 @@ import {
   CircleDot,
   FolderMinus,
   FolderPlus,
-  Layers,
+  Folder,
   Palette,
   Pipette,
   NotebookPen,
@@ -152,7 +152,7 @@ export function MarksMenu({
               )}
               <ContextMenuSub>
                 <ContextMenuSubTrigger>
-                  <Layers aria-hidden />
+                  <Folder aria-hidden />
                   Group
                 </ContextMenuSubTrigger>
                 <ContextMenuSubContent className="w-56">
