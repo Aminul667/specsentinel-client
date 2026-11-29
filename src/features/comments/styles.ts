@@ -4,5 +4,5 @@
  */
 export const OPEN_BADGE = "bg-status-changes text-status-changes-foreground";
 export const RESOLVED_BADGE = "bg-info text-info-foreground";
-/** An open thread's card: the same light red as the open-comment badges. */
-export const OPEN_THREAD = "border-status-changes-foreground/25 bg-status-changes";
+/** An open thread's card: the open-comment badges' light red, lighter (60%) behind text. */
+export const OPEN_THREAD = "border-status-changes-foreground/25 bg-status-changes/60";
