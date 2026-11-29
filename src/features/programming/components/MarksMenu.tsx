@@ -4,12 +4,12 @@ import {
   Ban,
   Check,
   CircleDot,
-  FolderMinus,
-  FolderPlus,
-  Folders,
+  Layers,
+  LayersMinus,
+  LayersPlus,
+  NotebookPen,
   Palette,
   Pipette,
-  NotebookPen,
   Trash2,
   X,
 } from "lucide-react";
@@ -152,7 +152,7 @@ export function MarksMenu({
               )}
               <ContextMenuSub>
                 <ContextMenuSubTrigger>
-                  <Folders aria-hidden />
+                  <Layers aria-hidden />
                   Group
                 </ContextMenuSubTrigger>
                 <ContextMenuSubContent className="w-56">
@@ -165,12 +165,12 @@ export function MarksMenu({
                   ))}
                   {groups.length > 0 && <ContextMenuSeparator />}
                   <ContextMenuItem onSelect={() => setDialog("group")}>
-                    <FolderPlus aria-hidden />
+                    <LayersPlus aria-hidden />
                     New group…
                   </ContextMenuItem>
                   {marks.some((mark) => mark.groupId) && (
                     <ContextMenuItem onSelect={() => apply({ groupId: null })}>
-                      <FolderMinus aria-hidden />
+                      <LayersMinus aria-hidden />
                       Remove from group
                     </ContextMenuItem>
                   )}

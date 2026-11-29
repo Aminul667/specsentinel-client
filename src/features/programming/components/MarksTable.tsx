@@ -1,6 +1,6 @@
 "use client";
 
-import { Folders, NotebookPen } from "lucide-react";
+import { Layers, NotebookPen } from "lucide-react";
 
 import type { RowGroupRead, RowMarkRead, RowStatus, SpecColumn, SpecRow } from "@/api/generated/models";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -144,7 +144,7 @@ function GroupMarker({ group }: { group: RowGroupRead }) {
           style={{ color: colorValue(group.color) }}
           className="inline-flex cursor-help rounded-sm p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Folders className="size-3.5" fill="currentColor" aria-hidden />
+          <Layers className="size-3.5" fill="currentColor" aria-hidden />
         </span>
       </TooltipTrigger>
       <TooltipContent>{group.name}</TooltipContent>
