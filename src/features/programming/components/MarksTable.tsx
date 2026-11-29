@@ -1,6 +1,6 @@
 "use client";
 
-import { Layers, NotebookPen } from "lucide-react";
+import { Layers, NotebookPen, SquareActivity } from "lucide-react";
 
 import type { RowGroupRead, RowMarkRead, RowStatus, SpecColumn, SpecRow } from "@/api/generated/models";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -132,7 +132,7 @@ export function MarksTable({
   );
 }
 
-/** The markers by a row's number (group, note): the outline in the colour, the inside a light fill of it. */
+/** The markers by a row's number (status, note, group): the outline in the colour, the inside a light fill of it. */
 const ICON_FILL = 0.25;
 
 /** Beside a grouped row's status dot: the group icon in the group's colour; hover or focus shows its name. */
@@ -158,7 +158,7 @@ function GroupMarker({ group }: { group: RowGroupRead }) {
 type RowInfoProps = { number: number; status: RowStatus; note: string | null };
 
 /**
- * Beside a row's number: a dot in its status's colour and a note icon, opening its status and
+ * Beside a row's number: the status icon in its status's colour and a note icon, opening its status and
  * note. Nothing for a row that's To do without a note. Clicking it doesn't select the row.
  */
 function RowInfo({ number, status, note }: RowInfoProps) {
@@ -174,7 +174,14 @@ function RowInfo({ number, status, note }: RowInfoProps) {
           onClick={(event) => event.stopPropagation()}
           className="flex items-center gap-1 rounded-sm p-0.5 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
         >
-          {status !== "todo" && <span className={cn("size-2.5 rounded-full", STATUSES[status].bar)} aria-hidden />}
+          {status !== "todo" && (
+            <SquareActivity
+              className={cn("size-3.5", STATUSES[status].icon)}
+              fill="currentColor"
+              fillOpacity={ICON_FILL}
+              aria-hidden
+            />
+          )}
           {note && (
             <NotebookPen className="size-3.5 text-row-note" fill="currentColor" fillOpacity={ICON_FILL} aria-hidden />
           )}

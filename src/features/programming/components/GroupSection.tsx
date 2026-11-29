@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleDot, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { MoreHorizontal, Pencil, SquareActivity, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import type { RowGroupRead, RowStatus } from "@/api/generated/models";
@@ -58,7 +58,7 @@ export function GroupSection({ group, rowCount, status, children, onStatus, onEd
             <DropdownMenuContent align="end">
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger disabled={rowCount === 0}>
-                  <CircleDot aria-hidden />
+                  <SquareActivity aria-hidden />
                   Status of all its rows
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>

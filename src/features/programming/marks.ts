@@ -2,31 +2,36 @@ import type { RowStatus } from "@/api/generated/models";
 
 /**
  * Each status has one fixed colour, reserved for it (picked row colours can't look like one): its
- * badge's text colour, also used for the row's edge, the dot and the progress bar.
+ * badge's text colour, also used for the row's edge, the status icon by its number (`icon`) and
+ * the progress bar.
  */
-export const STATUSES: Record<RowStatus, { label: string; badge: string; edge: string; bar: string }> = {
+export const STATUSES: Record<RowStatus, { label: string; badge: string; edge: string; icon: string; bar: string }> = {
   todo: {
     label: "To do",
     badge: "bg-muted text-muted-foreground",
     edge: "border-l-transparent",
+    icon: "text-muted-foreground",
     bar: "bg-muted",
   },
   in_progress: {
     label: "In progress",
     badge: "bg-status-review text-status-review-foreground",
     edge: "border-l-status-review-foreground",
+    icon: "text-status-review-foreground",
     bar: "bg-status-review-foreground",
   },
   done: {
     label: "Done",
     badge: "bg-status-approved text-status-approved-foreground",
     edge: "border-l-status-approved-foreground",
+    icon: "text-status-approved-foreground",
     bar: "bg-status-approved-foreground",
   },
   blocked: {
     label: "Blocked",
     badge: "bg-status-changes text-status-changes-foreground",
     edge: "border-l-status-changes-foreground",
+    icon: "text-status-changes-foreground",
     bar: "bg-status-changes-foreground",
   },
 };
