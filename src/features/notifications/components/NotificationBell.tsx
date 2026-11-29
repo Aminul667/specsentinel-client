@@ -35,16 +35,19 @@ export function NotificationBell() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={label} title={label} className="relative">
-          <Bell aria-hidden />
-          {unread > 0 && (
-            <span
-              aria-hidden
-              className="absolute top-1 right-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[0.625rem] leading-none font-semibold text-primary-foreground tabular-nums"
-            >
-              {unread > 99 ? "99+" : unread}
-            </span>
-          )}
+        <Button variant="ghost" size="icon" aria-label={label} title={label}>
+          {/* The count sits on the bell's top-right corner, clear of the icon */}
+          <span className="relative">
+            <Bell className="size-5" aria-hidden />
+            {unread > 0 && (
+              <span
+                aria-hidden
+                className="absolute -top-2 -right-2.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[0.625rem] leading-none font-semibold text-primary-foreground tabular-nums ring-2 ring-background"
+              >
+                {unread > 99 ? "99+" : unread}
+              </span>
+            )}
+          </span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" aria-label="Notifications" className="w-[min(24rem,calc(100vw-2rem))] p-0">
