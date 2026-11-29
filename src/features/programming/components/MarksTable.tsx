@@ -55,7 +55,7 @@ export function MarksTable({
     <table className="w-full border-collapse text-sm">
       <caption className="sr-only">{caption}</caption>
       {/* Sticky cells lose collapsed borders, so the shadow draws the line under the header */}
-      <thead className="sticky top-16 z-10 shadow-[0_1px_0_var(--color-border)]">
+      <thead className="sticky top-(--topbar-height) z-10 shadow-[0_1px_0_var(--color-border)]">
         <tr>
           <th scope="col" className={cn(DOCUMENT_CELL, "w-10 bg-muted")}>
             <Checkbox

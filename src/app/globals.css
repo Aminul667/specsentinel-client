@@ -116,6 +116,8 @@
 /* ---------------------------------------------------------------- Light */
 :root {
   --radius: 0.625rem;
+  /* The signed-in top bar: its height, also used by the sidebar header and sticky table headers */
+  --topbar-height: 3rem;
 
   /* Surfaces & text: cool greys with a slight teal tint */
   --background: oklch(0.99 0.004 200);

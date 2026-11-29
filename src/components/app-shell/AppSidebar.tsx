@@ -52,7 +52,7 @@ export function AppSidebar({ user }: { user?: CurrentUser }) {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="h-16 justify-center border-b">
+      <SidebarHeader className="h-(--topbar-height) justify-center border-b">
         <Logo className="px-1 group-data-[collapsible=icon]:px-0 [&>span]:group-data-[collapsible=icon]:hidden" />
       </SidebarHeader>
 
