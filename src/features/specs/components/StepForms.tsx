@@ -2,7 +2,7 @@
 
 import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useFieldArray, useFormContext, useFormState } from "react-hook-form";
+import { useFieldArray, useFormContext, useFormState, useWatch } from "react-hook-form";
 
 import { AppComboboxField, AppForm, AppInputField, AppSubmitButton } from "@/components/app-form";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import {
   type OutputValues,
   SOURCE_DATASETS,
   SOURCE_MODELS,
+  sourceSuggestions,
   sourcesSchema,
   type SourcesValues,
 } from "../content";
@@ -145,6 +146,8 @@ function SourceRows() {
   const { control, getValues, setValue } = useFormContext<SourcesValues>();
   const { fields, append, remove } = useFieldArray({ control, name: "sources" });
   const { errors } = useFormState({ control, name: "sources" });
+  // Each row suggests only datasets no other row has
+  const names = useWatch({ control, name: "sources" }).map((source) => source?.name);
   // An error on the whole list ("at least one", or from the API), not on one row
   const listError = errors.sources?.message ?? errors.sources?.root?.message;
 
@@ -161,7 +164,7 @@ function SourceRows() {
                 name={`sources.${index}.name`}
                 label="Name"
                 labelClassName={index > 0 ? "sm:sr-only" : undefined}
-                options={SOURCE_DATASETS}
+                options={sourceSuggestions(names, index)}
                 placeholder="ADPC"
                 className="font-mono"
                 onPick={(option) => {

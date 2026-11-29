@@ -95,6 +95,15 @@ export function modelOfSuggestion(option: ComboboxOption): string | undefined {
   return option.group ? GROUP_MODEL[option.group] : undefined;
 }
 
+/**
+ * The suggestions for one source row: those no other row has already (names compare without
+ * case), so a dataset can't be picked twice.
+ */
+export function sourceSuggestions(names: readonly (string | undefined)[], row: number): ComboboxOption[] {
+  const taken = new Set(names.filter((_, index) => index !== row).map((name) => name?.trim().toLowerCase()));
+  return SOURCE_DATASETS.filter((option) => !taken.has(option.value.toLowerCase()));
+}
+
 /** Common source dataset names (SDTM domains and ADaM datasets); any other name is allowed too. */
 export const SOURCE_DATASETS: ComboboxOption[] = [
   { value: "DM", label: "Demographics", group: "SDTM domains" },
