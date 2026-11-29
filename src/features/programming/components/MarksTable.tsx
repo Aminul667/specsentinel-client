@@ -1,6 +1,6 @@
 "use client";
 
-import { Layers, NotebookPen, SquareActivity } from "lucide-react";
+import { CircleDot, Layers, NotebookPen } from "lucide-react";
 
 import type { RowGroupRead, RowMarkRead, RowStatus, SpecColumn, SpecRow } from "@/api/generated/models";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -175,7 +175,7 @@ function RowInfo({ number, status, note }: RowInfoProps) {
           className="flex items-center gap-1 rounded-sm p-0.5 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
         >
           {status !== "todo" && (
-            <SquareActivity
+            <CircleDot
               className={cn("size-3.5", STATUSES[status].icon)}
               fill="currentColor"
               fillOpacity={ICON_FILL}

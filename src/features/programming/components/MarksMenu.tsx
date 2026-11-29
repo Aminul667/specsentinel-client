@@ -3,13 +3,13 @@
 import {
   Ban,
   Check,
+  CircleDot,
   Layers,
   LayersMinus,
   LayersPlus,
   NotebookPen,
   Palette,
   Pipette,
-  SquareActivity,
   Trash2,
   X,
 } from "lucide-react";
@@ -97,7 +97,7 @@ export function MarksMenu({
               <ContextMenuSeparator />
               <ContextMenuSub>
                 <ContextMenuSubTrigger>
-                  <SquareActivity aria-hidden />
+                  <CircleDot aria-hidden />
                   Status
                 </ContextMenuSubTrigger>
                 <ContextMenuSubContent>
