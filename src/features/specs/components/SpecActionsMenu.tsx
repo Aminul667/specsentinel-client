@@ -1,6 +1,6 @@
 "use client";
 
-import { FileStack, Pencil, Trash2, Users } from "lucide-react";
+import { ChevronDown, FileStack, Pencil, Trash2, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -8,8 +8,14 @@ import { toast } from "sonner";
 import { useSpecsDeleteSpec, useSpecsGetSpec } from "@/api/generated/endpoints/specs/specs";
 import type { SpecSummary } from "@/api/generated/models";
 import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
-import { RowActionsMenu } from "@/components/shared/data-table/RowActionsMenu";
-import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useRefreshProjectData } from "@/features/projects/hooks/useRefreshProjectData";
 import { ShareDialog } from "@/features/sharing/components/ShareDialog";
 import { newVersionBlockedReason, versionPath } from "../versionLinks";
@@ -18,7 +24,7 @@ import { RenameSpecDialog } from "./SpecFormDialog";
 
 type Open = "new-version" | "rename" | "share" | "delete" | null;
 
-/** The version page's "…" menu, for the whole specification: new version, rename, share, delete. */
+/** The version page's "Actions" button, for the whole specification: new version, rename, share, delete. */
 export function SpecActionsMenu({ spec }: { spec: SpecSummary }) {
   const router = useRouter();
   const refresh = useRefreshProjectData();
@@ -33,37 +39,45 @@ export function SpecActionsMenu({ spec }: { spec: SpecSummary }) {
   if (!can("view")) return null;
   return (
     <>
-      <RowActionsMenu label={`More actions for ${spec.identifier}`}>
-        {can("edit") && (
-          <>
-            <DropdownMenuItem
-              disabled={blocked !== null}
-              title={blocked ?? undefined}
-              onSelect={() => setOpen("new-version")}
-            >
-              <FileStack aria-hidden />
-              New version
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => setOpen("rename")}>
-              <Pencil aria-hidden />
-              Rename specification
-            </DropdownMenuItem>
-          </>
-        )}
-        <DropdownMenuItem onSelect={() => setOpen("share")}>
-          <Users aria-hidden />
-          {can("share") ? "Share specification" : "People with access"}
-        </DropdownMenuItem>
-        {can("delete") && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" onSelect={() => setOpen("delete")}>
-              <Trash2 aria-hidden />
-              Delete specification
-            </DropdownMenuItem>
-          </>
-        )}
-      </RowActionsMenu>
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline">
+            Actions
+            <ChevronDown aria-hidden />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {can("edit") && (
+            <>
+              <DropdownMenuItem
+                disabled={blocked !== null}
+                title={blocked ?? undefined}
+                onSelect={() => setOpen("new-version")}
+              >
+                <FileStack aria-hidden />
+                New version
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setOpen("rename")}>
+                <Pencil aria-hidden />
+                Rename specification
+              </DropdownMenuItem>
+            </>
+          )}
+          <DropdownMenuItem onSelect={() => setOpen("share")}>
+            <Users aria-hidden />
+            {can("share") ? "Share specification" : "People with access"}
+          </DropdownMenuItem>
+          {can("delete") && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onSelect={() => setOpen("delete")}>
+                <Trash2 aria-hidden />
+                Delete specification
+              </DropdownMenuItem>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
 
       {full.data && (
         <NewVersionDialog
