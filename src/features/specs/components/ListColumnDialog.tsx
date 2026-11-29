@@ -1,15 +1,14 @@
 "use client";
 
-import { LoaderCircle, Plus, X } from "lucide-react";
+import { LoaderCircle, Plus, Type, X } from "lucide-react";
 import { useId, useState } from "react";
 
 import type { ListSource, SpecColumn } from "@/api/generated/models";
-import { RadioCards } from "@/components/app-form/RadioCards";
 import { FormDialog } from "@/components/shared/FormDialog";
+import { IconSelect } from "@/components/shared/IconSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
 import { LIST_SOURCES } from "../lists";
 
@@ -41,14 +40,15 @@ export function ListColumnDialog({ column, columns, onClose, onSave }: ListColum
   const [draft, setDraft] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const sourceLabelId = useId();
+  const sourceId = useId();
   const inputId = useId();
-  const columnLabelId = useId();
+  const columnId = useId();
 
   const options = LIST_SOURCES.map((source) => ({
     value: source.id,
     label: source.label,
     description: source.description,
+    icon: source.icon,
     soon: source.soon,
     disabledReason:
       source.id === "column" && linkable.length === 0 ? "No other text column to take values from yet." : undefined,
@@ -101,9 +101,9 @@ export function ListColumnDialog({ column, columns, onClose, onSave }: ListColum
     >
       <div className="grid gap-4">
         <div className="grid gap-2">
-          <Label id={sourceLabelId}>Values from</Label>
-          <RadioCards
-            aria-labelledby={sourceLabelId}
+          <Label htmlFor={sourceId}>Values from</Label>
+          <IconSelect
+            id={sourceId}
             value={valuesFrom}
             onValueChange={(next) => {
               setValuesFrom(next as ListSource);
@@ -115,19 +115,14 @@ export function ListColumnDialog({ column, columns, onClose, onSave }: ListColum
 
         {valuesFrom === "column" && linkable.length > 0 && (
           <div className="grid gap-2">
-            <Label id={columnLabelId}>Column</Label>
-            <Select value={valuesColumn} onValueChange={setValuesColumn}>
-              <SelectTrigger aria-labelledby={columnLabelId} className="w-full sm:w-64">
-                <SelectValue placeholder="Pick a column" />
-              </SelectTrigger>
-              <SelectContent>
-                {linkable.map((other) => (
-                  <SelectItem key={other.id} value={other.id}>
-                    {other.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Label htmlFor={columnId}>Column</Label>
+            <IconSelect
+              id={columnId}
+              value={valuesColumn || undefined}
+              onValueChange={setValuesColumn}
+              placeholder="Pick a column"
+              options={linkable.map((other) => ({ value: other.id, label: other.name, icon: Type }))}
+            />
           </div>
         )}
 
@@ -138,6 +133,7 @@ export function ListColumnDialog({ column, columns, onClose, onSave }: ListColum
               <div className="flex gap-2">
                 <Input
                   id={inputId}
+                  className="flex-1"
                   value={draft}
                   maxLength={MAX_LENGTH}
                   placeholder="e.g. Draft"

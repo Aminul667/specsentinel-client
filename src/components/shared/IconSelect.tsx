@@ -12,6 +12,10 @@ export type IconSelectOption<T extends string> = {
   /** Shown under the label in the list (not in the closed field). */
   description?: string;
   icon?: LucideIcon;
+  /** Shown but not selectable, with the reason in place of the description. */
+  disabledReason?: string;
+  /** Shown but not selectable, marked "Soon". */
+  soon?: boolean;
 };
 
 type IconSelectProps<T extends string> = {
@@ -67,14 +71,24 @@ export function IconSelect<T extends string>({
           <SelectPrimitive.Item
             key={option.value}
             value={option.value}
+            disabled={Boolean(option.disabledReason) || option.soon}
             className="relative flex cursor-default items-start gap-2.5 rounded-md py-2 pr-8 pl-2 outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50"
           >
             {option.icon && <option.icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />}
             <span className="grid gap-0.5">
-              <SelectPrimitive.ItemText>
-                <span className="text-sm font-medium">{option.label}</span>
-              </SelectPrimitive.ItemText>
-              {option.description && <span className="text-xs text-muted-foreground">{option.description}</span>}
+              <span className="flex items-center gap-2">
+                <SelectPrimitive.ItemText>
+                  <span className="text-sm font-medium">{option.label}</span>
+                </SelectPrimitive.ItemText>
+                {option.soon && (
+                  <span className="rounded-md bg-secondary px-1.5 py-px text-xs font-medium text-secondary-foreground">
+                    Soon
+                  </span>
+                )}
+              </span>
+              {(option.disabledReason ?? option.description) && (
+                <span className="text-xs text-muted-foreground">{option.disabledReason ?? option.description}</span>
+              )}
             </span>
             <span className="absolute top-2.5 right-2 flex size-4 items-center justify-center">
               <SelectPrimitive.ItemIndicator>

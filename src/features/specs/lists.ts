@@ -1,3 +1,5 @@
+import { BookText, Columns3, Database, type LucideIcon, PenLine, Users } from "lucide-react";
+
 import type { ListSource, SourceDatasetOutput, SpecColumn, SpecRow } from "@/api/generated/models";
 
 /** How several values share one cell (mirrors LIST_SEPARATOR in the API): "DM, EX". */
@@ -50,23 +52,33 @@ export const LIST_SOURCES: {
   id: ListSource | "codelist" | "people";
   label: string;
   description: string;
+  icon: LucideIcon;
   soon?: true;
 }[] = [
   {
     id: "own",
     label: "Your own values",
     description: "A fixed list you set here, e.g. Draft, To check, Done. One per cell.",
+    icon: PenLine,
   },
   {
     id: "sources",
     label: "Source datasets",
     description: "The datasets of step 2; follows them as they change. Several per cell.",
+    icon: Database,
   },
   {
     id: "column",
     label: "Another column",
     description: "The values in a text column of this table, e.g. Variable. Several per cell.",
+    icon: Columns3,
   },
-  { id: "codelist", label: "A codelist", description: "Values from a codelist.", soon: true },
-  { id: "people", label: "People", description: "People with access, e.g. the programmer of a variable.", soon: true },
+  { id: "codelist", label: "A codelist", description: "Values from a codelist.", icon: BookText, soon: true },
+  {
+    id: "people",
+    label: "People",
+    description: "People with access, e.g. the programmer of a variable.",
+    icon: Users,
+    soon: true,
+  },
 ];
