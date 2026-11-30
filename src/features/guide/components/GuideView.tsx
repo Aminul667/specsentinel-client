@@ -1,41 +1,22 @@
 import { Lightbulb } from "lucide-react";
 import Image from "next/image";
-import { Fragment } from "react";
 
-import { Badge } from "@/components/ui/badge";
+import { Bold } from "@/components/shared/Bold";
+import { PageIntro } from "@/components/shared/PageIntro";
+import { SectionToc } from "@/components/shared/SectionToc";
 import { GUIDE_STEPS, type GuideShot, type GuideStep, SHOT_SIZE } from "../steps";
-import { GuideToc } from "./GuideToc";
-
-/** Text with **bold** parts. */
-export function Bold({ text }: { text: string }) {
-  return text.split("**").map((part, index) =>
-    index % 2 === 1 ? (
-      <strong key={index} className="font-semibold text-foreground">
-        {part}
-      </strong>
-    ) : (
-      <Fragment key={index}>{part}</Fragment>
-    ),
-  );
-}
 
 /** /guide: how to use SpecSentinel, step by step, each with screenshots of the app. */
 export function GuideView() {
   return (
     <main className="mx-auto grid w-full max-w-6xl gap-10 px-4 pt-12 pb-24">
-      <header className="grid max-w-2xl gap-3">
-        <Badge variant="secondary" className="w-fit">
-          Guide
-        </Badge>
-        <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">How to use SpecSentinel</h1>
-        <p className="text-lg text-pretty text-muted-foreground">
-          From your first project to a reviewed, approved specification and the programmers&apos; workspace: every step,
-          with screenshots.
-        </p>
-      </header>
+      <PageIntro badge="Guide" title="How to use SpecSentinel">
+        From your first project to a reviewed, approved specification and the programmers&apos; workspace: every step,
+        with screenshots.
+      </PageIntro>
 
       <div className="grid items-start gap-10 lg:grid-cols-[14rem_minmax(0,1fr)]">
-        <GuideToc steps={GUIDE_STEPS.map(({ id, title }) => ({ id, title }))} />
+        <SectionToc label="Steps" sections={GUIDE_STEPS.map(({ id, title }) => ({ id, title }))} />
         <div className="grid gap-16">
           {GUIDE_STEPS.map((step, index) => (
             <StepSection key={step.id} step={step} number={index + 1} />
