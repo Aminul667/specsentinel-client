@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 import { useAuthResendVerification } from "@/api/generated/endpoints/auth/auth";
 import type { CurrentUser } from "@/api/generated/models";
-import { SectionHeader } from "@/components/shared/SectionHeader";
+import { AppBreadcrumbs } from "@/components/shared/AppBreadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMe } from "@/features/auth/hooks/useMe";
@@ -32,31 +32,19 @@ export function DashboardView() {
 
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-6">
-      <div className="grid gap-1">
-        <h2 className="text-2xl font-semibold tracking-tight">Welcome, {firstNameOf(user.name)}</h2>
-        <p className="text-muted-foreground">
-          {platform.length > 0 ? "The platform at a glance, then your own work." : "Pick up where you left off."}
-        </p>
-      </div>
-
+      {/* The greeting is the top bar's title; the cards carry their own */}
+      <AppBreadcrumbs items={[{ label: `Welcome back, ${firstNameOf(user.name)}` }]} />
       {!user.emailVerified && <VerifyEmailReminder user={user} />}
-
-      {platform.length > 0 && (
-        <>
-          <CardGrid id="platform-heading" title="Platform" cards={platform} />
-          <CardGrid id="work-heading" title="My work" cards={work} />
-        </>
-      )}
-      {platform.length === 0 && <CardGrid cards={work} />}
+      {platform.length > 0 && <CardGrid label="Platform" cards={platform} />}
+      <CardGrid label="Your work" cards={work} />
     </div>
   );
 }
 
-/** A section of cards (with its heading when the dashboard has more than one). */
-function CardGrid({ id, title, cards }: { id?: string; title?: string; cards: DashboardCardDef[] }) {
+/** A section of cards (named for screen readers; the cards have visible titles). */
+function CardGrid({ label, cards }: { label: string; cards: DashboardCardDef[] }) {
   return (
-    <section className="grid gap-4" aria-labelledby={id} aria-label={title ? undefined : "Your work"}>
-      {title && <SectionHeader id={id} title={title} />}
+    <section aria-label={label}>
       <div className="grid gap-6 lg:grid-cols-3">
         {cards.map(({ id: cardId, width, Card }) => (
           // A card with nothing to show (e.g. no invitations) renders nothing: its cell goes too
@@ -73,10 +61,6 @@ function CardGrid({ id, title, cards }: { id?: string; title?: string; cards: Da
 function DashboardSkeleton() {
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-6" aria-busy="true" aria-label="Loading your dashboard">
-      <div className="grid gap-2">
-        <Skeleton className="h-8 w-56" />
-        <Skeleton className="h-5 w-80 max-w-full" />
-      </div>
       <Skeleton className="h-28 w-full rounded-xl" />
       <div className="grid gap-6 lg:grid-cols-3">
         <Skeleton className="h-72 w-full rounded-xl lg:col-span-2" />
