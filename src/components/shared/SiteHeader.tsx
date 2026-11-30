@@ -1,10 +1,9 @@
-import Link from "next/link";
-
 import { Button } from "@/components/ui/button";
 import { Logo } from "./Logo";
 import { MobileNav } from "./MobileNav";
 import { NavbarAccount } from "./NavbarAccount";
 import { PUBLIC_NAV_LINKS } from "./navigation";
+import { PublicNavLink } from "./PublicNavLink";
 import { ThemeToggle } from "./ThemeToggle";
 
 /** Navbar for public pages. Collapses into a side menu below the md breakpoint. */
@@ -17,9 +16,9 @@ export function SiteHeader() {
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
           {PUBLIC_NAV_LINKS.map((link) => (
             <Button key={link.href} variant="ghost" size="sm" asChild>
-              <Link href={link.href} className="text-muted-foreground hover:text-foreground">
+              <PublicNavLink href={link.href} className="text-muted-foreground hover:text-foreground">
                 {link.label}
-              </Link>
+              </PublicNavLink>
             </Button>
           ))}
         </nav>
