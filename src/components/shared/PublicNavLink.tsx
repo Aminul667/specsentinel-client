@@ -24,7 +24,7 @@ function ActiveLink({ href, className, ...props }: PublicNavLinkProps) {
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={cn(className, active && "font-semibold text-foreground")}
+      className={cn(className, active && "font-semibold text-primary hover:text-primary")}
       {...props}
     />
   );
