@@ -129,10 +129,10 @@ test("the programmer marks rows in their own workspace", async () => {
   const indicator = page.getByRole("button", { name: "Row 1: Done, with a note" });
   await indicator.click();
   await expect(page.getByRole("dialog")).toContainText("Check the units");
-  // The status dot is drawn in the Done badge's text colour
-  const dot = indicator.locator("span").first();
+  // The status icon is drawn in the Done badge's text colour
+  const icon = indicator.locator("svg").first();
   const badge = page.getByRole("dialog").getByText("Done", { exact: true });
-  expect(await dot.evaluate((node) => getComputedStyle(node).backgroundColor)).toBe(
+  expect(await icon.evaluate((node) => getComputedStyle(node).color)).toBe(
     await badge.evaluate((node) => getComputedStyle(node).color),
   );
   await page.keyboard.press("Escape");
@@ -176,12 +176,12 @@ test("the programmer marks rows in their own workspace", async () => {
   await expect(group.locator("tbody td").first()).toHaveClass(/border-l-status-approved-foreground/);
   await shot(page, "ws-03-workspace");
 
-  // The page scrolls (no scroll box inside), and the header row stays under the top bar (64px)
+  // The page scrolls (no scroll box inside), and the header row stays under the top bar (48px)
   await page.setViewportSize({ width: 1280, height: 320 });
   await page.mouse.wheel(0, 120);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(50);
   const header = page.getByRole("region", { name: "All variables" }).locator("thead");
-  await expect.poll(async () => Math.round((await header.boundingBox())?.y ?? 0)).toBe(64);
+  await expect.poll(async () => Math.round((await header.boundingBox())?.y ?? 0)).toBe(48);
   await shot(page, "ws-03b-sticky");
   await page.setViewportSize({ width: 1440, height: 900 });
 });
