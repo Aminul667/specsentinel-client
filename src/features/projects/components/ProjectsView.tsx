@@ -3,8 +3,8 @@
 import { keepPreviousData } from "@tanstack/react-query";
 import { Archive, ExternalLink, FolderKanban, FolderPlus, Pencil, Search, Trash2, Users } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { useProjectsDeleteProject, useProjectsListProjects } from "@/api/generated/endpoints/projects/projects";
@@ -20,6 +20,8 @@ import {
 } from "@/components/shared/data-table/DataTable";
 import { SortableTableHead } from "@/components/shared/data-table/SortableTableHead";
 import { TablePagination } from "@/components/shared/data-table/TablePagination";
+import { SearchBox } from "@/components/shared/data-table/SearchBox";
+import { useUrlList } from "@/components/shared/data-table/useUrlList";
 import { useUrlSort } from "@/components/shared/data-table/useUrlSort";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { FilterTabs } from "@/components/shared/FilterTabs";
@@ -28,11 +30,9 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ShareDialog } from "@/features/sharing/components/ShareDialog";
 import { RoleBadge } from "@/features/specs/components/Badges";
-import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { formatDate } from "@/lib/format";
 import { useRefreshProjectData } from "../hooks/useRefreshProjectData";
 import { PROJECT_STATUS_ORDER, PROJECT_STATUSES } from "../status";
@@ -61,44 +61,10 @@ const COLUMNS = {
  */
 export function ProjectsView() {
   const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const q = searchParams.get("q") ?? "";
-  const page = Math.max(1, Number(searchParams.get("page")) || 1);
-  const statusParam = searchParams.get("status");
-  const status = PROJECT_STATUS_ORDER.find((value) => value === statusParam) ?? "all";
+  const { q, page, search, setSearch, filter, setFilter, goToPage, reset } = useUrlList();
+  const status = PROJECT_STATUS_ORDER.find((value) => value === filter("status")) ?? "all";
+  const filterStatus = (value: ProjectStatus | "all") => setFilter("status", value === "all" ? null : value);
   const { sortBy, sortOrder, sortProps } = useUrlSort(SORTS, "updatedAt");
-
-  const [search, setSearch] = useState(q);
-  const debouncedSearch = useDebouncedValue(search.trim());
-
-  const filterStatus = (value: ProjectStatus | "all") => {
-    const next = new URLSearchParams(searchParams.toString());
-    if (value === "all") next.delete("status");
-    else next.set("status", value);
-    next.delete("page");
-    const query = next.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-  };
-
-  const goToPage = (target: number) => {
-    const next = new URLSearchParams(searchParams.toString());
-    if (target > 1) next.set("page", String(target));
-    else next.delete("page");
-    const query = next.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname);
-  };
-
-  // Push the debounced search into the URL (back to page 1), so the view can be shared
-  useEffect(() => {
-    if (debouncedSearch === q) return;
-    const next = new URLSearchParams(searchParams.toString());
-    if (debouncedSearch) next.set("q", debouncedSearch);
-    else next.delete("q");
-    next.delete("page");
-    const query = next.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-  }, [debouncedSearch, q, pathname, router, searchParams]);
 
   const projects = useProjectsListProjects(
     {
@@ -152,20 +118,12 @@ export function ProjectsView() {
       />
 
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative w-full sm:max-w-sm">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
-          <Input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search by code, title or compound"
-            aria-label="Search projects"
-            className="pl-8"
-          />
-        </div>
+        <SearchBox
+          value={search}
+          onChange={setSearch}
+          placeholder="Search by code, title or compound"
+          label="Search projects"
+        />
         <FilterTabs
           label="Show projects"
           value={status}
@@ -197,13 +155,7 @@ export function ProjectsView() {
             }
             text={q ? "Try another code, title or compound." : "Try another status."}
             action={
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setSearch("");
-                  filterStatus("all");
-                }}
-              >
+              <Button variant="outline" onClick={() => reset("status")}>
                 Show all projects
               </Button>
             }

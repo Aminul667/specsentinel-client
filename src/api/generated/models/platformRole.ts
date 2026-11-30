@@ -6,12 +6,14 @@
  */
 
 /**
- * Account-wide role. Access to specs is controlled per spec, not by this.
+ * Account-wide role (what each may do: PLATFORM_ROLE_PERMISSIONS). Access to projects,
+ * studies and specifications is per item, never from this.
  */
 export type PlatformRole = typeof PlatformRole[keyof typeof PlatformRole];
 
 
 export const PlatformRole = {
+  super_admin: 'super_admin',
   admin: 'admin',
   user: 'user',
 } as const;

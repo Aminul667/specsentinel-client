@@ -1,6 +1,6 @@
 "use client";
 
-import { LoaderCircle, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -8,17 +8,7 @@ import { useProjectsSetProjectStatus } from "@/api/generated/endpoints/projects/
 import { useStudiesSetStudyStatus } from "@/api/generated/endpoints/studies/studies";
 import type { ProjectRef, ProjectStatus, StudyRef } from "@/api/generated/models";
 import { Notice } from "@/components/shared/Notice";
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { cn } from "@/lib/utils";
 import { useRefreshProjectData } from "../hooks/useRefreshProjectData";
 import { nextStatus, PROJECT_STATUSES, statusChangeText, type StatusOf } from "../status";
@@ -49,7 +39,6 @@ type StatusToggleProps = {
  */
 function StatusToggle({ name, what, status, canChange, onChange }: StatusToggleProps) {
   const [open, setOpen] = useState(false);
-  const [saving, setSaving] = useState(false);
   if (!canChange) return <StatusBadge status={status} />;
 
   const to = nextStatus(status);
@@ -74,35 +63,17 @@ function StatusToggle({ name, what, status, canChange, onChange }: StatusToggleP
       >
         {PROJECT_STATUSES[status].label}
       </button>
-      <AlertDialog open={open} onOpenChange={(next) => !saving && setOpen(next)}>
-        <AlertDialogContent onClick={(event) => event.stopPropagation()}>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{text.title}</AlertDialogTitle>
-            <AlertDialogDescription>{text.text}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={saving}>Cancel</AlertDialogCancel>
-            <Button
-              disabled={saving}
-              onClick={async () => {
-                setSaving(true);
-                try {
-                  await onChange(to);
-                  toast.success(to === "completed" ? `${name} is completed` : `${name} is re-opened`);
-                  setOpen(false);
-                } catch (error) {
-                  toast.error(getApiErrorMessage(error));
-                } finally {
-                  setSaving(false);
-                }
-              }}
-            >
-              {saving && <LoaderCircle className="animate-spin" aria-hidden />}
-              {text.action}
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        title={text.title}
+        text={text.text}
+        confirmLabel={text.action}
+        open={open}
+        onOpenChange={setOpen}
+        onConfirm={async () => {
+          await onChange(to);
+          toast.success(to === "completed" ? `${name} is completed` : `${name} is re-opened`);
+        }}
+      />
     </>
   );
 }

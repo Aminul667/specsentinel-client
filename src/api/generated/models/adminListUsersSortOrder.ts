@@ -5,10 +5,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type UsersListUsersSortOrder = typeof UsersListUsersSortOrder[keyof typeof UsersListUsersSortOrder];
+export type AdminListUsersSortOrder = typeof AdminListUsersSortOrder[keyof typeof AdminListUsersSortOrder];
 
 
-export const UsersListUsersSortOrder = {
+export const AdminListUsersSortOrder = {
   asc: 'asc',
   desc: 'desc',
 } as const;

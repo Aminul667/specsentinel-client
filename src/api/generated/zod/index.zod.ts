@@ -1,5 +1,7 @@
+export * from './admin/admin.zod';
 export * from './auth/auth.zod';
 export * from './comments/comments.zod';
+export * from './dashboard/dashboard.zod';
 export * from './exports/exports.zod';
 export * from './health/health.zod';
 export * from './notifications/notifications.zod';

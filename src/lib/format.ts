@@ -12,6 +12,13 @@ export function formatDate(iso: string): string {
   return DATE.format(new Date(iso));
 }
 
+const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+
+/** A calendar day ("2026-11-30") as "30 Nov", the same wherever you are. */
+export function formatDay(isoDate: string): string {
+  return DAY.format(new Date(`${isoDate}T00:00:00Z`));
+}
+
 /** "19 Nov 2026, 16:20" */
 export function formatDateTime(iso: string): string {
   return DATE_TIME.format(new Date(iso));

@@ -4,11 +4,13 @@
  * SpecSentinel API
  * OpenAPI spec version: 0.1.0
  */
-import type { UsersListUsersSortOrder } from './usersListUsersSortOrder';
+import type { AdminListUsersSortOrder } from './adminListUsersSortOrder';
+import type { PlatformRole } from './platformRole';
 import type { UserStatus } from './userStatus';
 
-export type UsersListUsersParams = {
+export type AdminListUsersParams = {
   status?: UserStatus | null;
+  role?: PlatformRole | null;
   searchTerm?: string | null;
   /** @minimum 1 */
   page?: number;
@@ -18,5 +20,5 @@ export type UsersListUsersParams = {
    */
   limit?: number;
   sortBy?: string | null;
-  sortOrder?: UsersListUsersSortOrder;
+  sortOrder?: AdminListUsersSortOrder;
 };

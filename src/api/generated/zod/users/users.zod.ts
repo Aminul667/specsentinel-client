@@ -30,7 +30,7 @@ export const UsersUpdateMeResponse = zod.object({
   "phone": zod.union([zod.string(),zod.null()]),
   "emailVerified": zod.boolean(),
   "hasPassword": zod.boolean(),
-  "platformRole": zod.enum(['admin', 'user']).describe('Account-wide role. Access to specs is controlled per spec, not by this.'),
+  "platformRole": zod.enum(['super_admin', 'admin', 'user']).describe('Account-wide role (what each may do: PLATFORM_ROLE_PERMISSIONS). Access to projects,\nstudies and specifications is per item, never from this.'),
   "linkedProviders": zod.array(zod.enum(['google'])),
   "permissions": zod.array(zod.string())
 }).describe('The signed-in user: returned by /auth/me and injected into routes.')
@@ -53,7 +53,7 @@ export const UsersUploadMyImageResponse = zod.object({
   "phone": zod.union([zod.string(),zod.null()]),
   "emailVerified": zod.boolean(),
   "hasPassword": zod.boolean(),
-  "platformRole": zod.enum(['admin', 'user']).describe('Account-wide role. Access to specs is controlled per spec, not by this.'),
+  "platformRole": zod.enum(['super_admin', 'admin', 'user']).describe('Account-wide role (what each may do: PLATFORM_ROLE_PERMISSIONS). Access to projects,\nstudies and specifications is per item, never from this.'),
   "linkedProviders": zod.array(zod.enum(['google'])),
   "permissions": zod.array(zod.string())
 }).describe('The signed-in user: returned by /auth/me and injected into routes.')
@@ -70,53 +70,8 @@ export const UsersRemoveMyImageResponse = zod.object({
   "phone": zod.union([zod.string(),zod.null()]),
   "emailVerified": zod.boolean(),
   "hasPassword": zod.boolean(),
-  "platformRole": zod.enum(['admin', 'user']).describe('Account-wide role. Access to specs is controlled per spec, not by this.'),
+  "platformRole": zod.enum(['super_admin', 'admin', 'user']).describe('Account-wide role (what each may do: PLATFORM_ROLE_PERMISSIONS). Access to projects,\nstudies and specifications is per item, never from this.'),
   "linkedProviders": zod.array(zod.enum(['google'])),
   "permissions": zod.array(zod.string())
 }).describe('The signed-in user: returned by /auth/me and injected into routes.')
-
-/**
- * All users (platform admins only). Search by name/email, filter by status.
- * @summary List Users
- */
-export const usersListUsersQuerySearchTermOneMax = 200;
-
-export const usersListUsersQueryPageDefault = 1;
-
-export const usersListUsersQueryLimitDefault = 20;
-export const usersListUsersQueryLimitMax = 100;
-
-export const usersListUsersQuerySortByOneMax = 64;
-
-export const usersListUsersQuerySortOrderDefault = `desc`;
-
-export const UsersListUsersQueryParams = zod.object({
-  "status": zod.union([zod.enum(['active', 'blocked']),zod.null()]).optional(),
-  "searchTerm": zod.union([zod.string().max(usersListUsersQuerySearchTermOneMax),zod.null()]).optional(),
-  "page": zod.int().min(1).default(usersListUsersQueryPageDefault),
-  "limit": zod.int().min(1).max(usersListUsersQueryLimitMax).default(usersListUsersQueryLimitDefault),
-  "sortBy": zod.union([zod.string().max(usersListUsersQuerySortByOneMax),zod.null()]).optional(),
-  "sortOrder": zod.enum(['asc', 'desc']).default(usersListUsersQuerySortOrderDefault)
-})
-
-export const UsersListUsersResponse = zod.object({
-  "data": zod.array(zod.object({
-  "id": zod.uuid(),
-  "email": zod.string(),
-  "name": zod.string(),
-  "imageUrl": zod.union([zod.string(),zod.null()]),
-  "emailVerified": zod.boolean(),
-  "hasPassword": zod.boolean(),
-  "platformRole": zod.enum(['admin', 'user']).describe('Account-wide role. Access to specs is controlled per spec, not by this.'),
-  "status": zod.enum(['active', 'blocked']),
-  "lastLoginAt": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
-  "createdAt": zod.iso.datetime({"offset":true})
-}).describe('A user as seen by platform admins.')),
-  "meta": zod.object({
-  "page": zod.int(),
-  "limit": zod.int(),
-  "total": zod.int(),
-  "totalPages": zod.int()
-})
-})
 

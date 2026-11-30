@@ -2,26 +2,22 @@
 
 import { Bell, BellOff, CheckCheck, Settings } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import {
   useNotificationsCountUnreadNotifications,
   useNotificationsListNotifications,
   useNotificationsMarkAllNotificationsRead,
-  useNotificationsMarkNotificationRead,
 } from "@/api/generated/endpoints/notifications/notifications";
-import type { NotificationRead, NotificationsListNotificationsShow } from "@/api/generated/models";
+import type { NotificationsListNotificationsShow } from "@/api/generated/models";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
-import { safeRedirectPath } from "@/lib/auth/redirect";
-import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useRefreshNotifications } from "../hooks/useRefreshNotifications";
+import { NotificationRow, useOpenNotification } from "./NotificationRow";
 
 /** How often the unread count is checked while the app is open. */
 const POLL_MS = 60_000;
@@ -58,24 +54,11 @@ export function NotificationBell() {
 }
 
 function NotificationList({ onClose }: { onClose: () => void }) {
-  const router = useRouter();
   const [show, setShow] = useState<NotificationsListNotificationsShow>("all");
   const list = useNotificationsListNotifications({ show });
-  const markRead = useNotificationsMarkNotificationRead();
   const markAll = useNotificationsMarkAllNotificationsRead();
   const refresh = useRefreshNotifications();
-
-  const openItem = async (item: NotificationRead) => {
-    onClose();
-    router.push(safeRedirectPath(item.path, "/dashboard"));
-    if (item.readAt) return;
-    try {
-      await markRead.mutateAsync({ notificationId: item.id });
-      await refresh();
-    } catch (error) {
-      toast.error(getApiErrorMessage(error));
-    }
-  };
+  const open = useOpenNotification();
 
   const unread = list.data?.unreadCount ?? 0;
   const total = list.data?.totalCount ?? 0;
@@ -128,29 +111,13 @@ function NotificationList({ onClose }: { onClose: () => void }) {
         <ul className="grid max-h-[min(28rem,70vh)] divide-y overflow-y-auto">
           {list.data.items.map((item) => (
             <li key={item.id}>
-              <button
-                type="button"
-                onClick={() => void openItem(item)}
-                className={cn(
-                  "grid w-full gap-0.5 px-3 py-2.5 text-left outline-none hover:bg-muted focus-visible:bg-muted",
-                  !item.readAt && "bg-accent/40",
-                )}
-              >
-                <span className="flex items-start gap-2">
-                  <span
-                    className={cn("mt-1.5 size-2 shrink-0 rounded-full", item.readAt ? "bg-transparent" : "bg-primary")}
-                    aria-hidden
-                  />
-                  <span className="grid min-w-0 gap-0.5">
-                    <span className={cn("text-sm", !item.readAt && "font-medium")}>
-                      {item.title}
-                      {!item.readAt && <span className="sr-only"> (unread)</span>}
-                    </span>
-                    {item.body && <span className="line-clamp-2 text-sm text-muted-foreground">{item.body}</span>}
-                    <span className="text-xs text-muted-foreground tabular-nums">{formatDateTime(item.createdAt)}</span>
-                  </span>
-                </span>
-              </button>
+              <NotificationRow
+                item={item}
+                onOpen={() => {
+                  onClose();
+                  void open(item);
+                }}
+              />
             </li>
           ))}
         </ul>
