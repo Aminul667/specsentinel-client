@@ -36,8 +36,9 @@ export function DashboardView() {
       <AppBreadcrumbs
         items={[
           {
-            label: `Welcome back, ${firstNameOf(user.name)}`,
-            className: "max-w-none text-lg font-semibold tracking-tight text-primary",
+            lead: "Welcome back,",
+            label: firstNameOf(user.name),
+            className: "max-w-none text-lg font-semibold tracking-tight",
           },
         ]}
       />

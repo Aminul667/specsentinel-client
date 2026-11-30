@@ -26,6 +26,8 @@ export type Crumb = {
   href?: string;
   /** The page's own look for its title (the last crumb), e.g. the dashboard's greeting. */
   className?: string;
+  /** Words before the title's label, in the brand colour (the label keeps the text colour). */
+  lead?: string;
 };
 
 // The page's trail, shown in the top bar. Two contexts: pages only set it (and don't
@@ -105,7 +107,11 @@ function Trail({ crumbs, fold, className }: { crumbs: Crumb[]; fold: boolean; cl
       ))}
       {current && (
         <BreadcrumbItem className="min-w-0">
-          <BreadcrumbPage className={cn(LABEL, "font-medium", current.className)} title={current.label}>
+          <BreadcrumbPage
+            className={cn(LABEL, "font-medium", current.className)}
+            title={current.lead ? `${current.lead} ${current.label}` : current.label}
+          >
+            {current.lead && <span className="text-primary">{current.lead} </span>}
             {current.label}
           </BreadcrumbPage>
         </BreadcrumbItem>
