@@ -53,8 +53,8 @@ export const APP_NAV: AppNavGroup[] = [
     ],
   },
   {
-    label: "Admin",
-    items: [{ label: "Users", href: "/admin/users", icon: Users, soon: true, permission: "users:manage" }],
+    label: "Administration",
+    items: [{ label: "Users", href: "/admin/users", icon: Users, permission: "users:manage" }],
   },
 ];
 

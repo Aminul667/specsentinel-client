@@ -45,7 +45,7 @@ export const AuthSignupResponse = zod.object({
   "phone": zod.union([zod.string(),zod.null()]),
   "emailVerified": zod.boolean(),
   "hasPassword": zod.boolean(),
-  "platformRole": zod.enum(['admin', 'user']).describe('Account-wide role. Access to specs is controlled per spec, not by this.'),
+  "platformRole": zod.enum(['super_admin', 'admin', 'user']).describe('Account-wide role (what each may do: PLATFORM_ROLE_PERMISSIONS). Access to projects,\nstudies and specifications is per item, never from this.'),
   "linkedProviders": zod.array(zod.enum(['google'])),
   "permissions": zod.array(zod.string())
 }).describe('The signed-in user: returned by /auth/me and injected into routes.'),zod.null()]).optional()
@@ -72,7 +72,7 @@ export const AuthVerifyEmailResponse = zod.object({
   "phone": zod.union([zod.string(),zod.null()]),
   "emailVerified": zod.boolean(),
   "hasPassword": zod.boolean(),
-  "platformRole": zod.enum(['admin', 'user']).describe('Account-wide role. Access to specs is controlled per spec, not by this.'),
+  "platformRole": zod.enum(['super_admin', 'admin', 'user']).describe('Account-wide role (what each may do: PLATFORM_ROLE_PERMISSIONS). Access to projects,\nstudies and specifications is per item, never from this.'),
   "linkedProviders": zod.array(zod.enum(['google'])),
   "permissions": zod.array(zod.string())
 }).describe('The signed-in user: returned by /auth/me and injected into routes.')
@@ -119,7 +119,7 @@ export const AuthLoginResponse = zod.object({
   "phone": zod.union([zod.string(),zod.null()]),
   "emailVerified": zod.boolean(),
   "hasPassword": zod.boolean(),
-  "platformRole": zod.enum(['admin', 'user']).describe('Account-wide role. Access to specs is controlled per spec, not by this.'),
+  "platformRole": zod.enum(['super_admin', 'admin', 'user']).describe('Account-wide role (what each may do: PLATFORM_ROLE_PERMISSIONS). Access to projects,\nstudies and specifications is per item, never from this.'),
   "linkedProviders": zod.array(zod.enum(['google'])),
   "permissions": zod.array(zod.string())
 }).describe('The signed-in user: returned by /auth/me and injected into routes.')
@@ -179,7 +179,7 @@ export const AuthChangePasswordResponse = zod.object({
   "phone": zod.union([zod.string(),zod.null()]),
   "emailVerified": zod.boolean(),
   "hasPassword": zod.boolean(),
-  "platformRole": zod.enum(['admin', 'user']).describe('Account-wide role. Access to specs is controlled per spec, not by this.'),
+  "platformRole": zod.enum(['super_admin', 'admin', 'user']).describe('Account-wide role (what each may do: PLATFORM_ROLE_PERMISSIONS). Access to projects,\nstudies and specifications is per item, never from this.'),
   "linkedProviders": zod.array(zod.enum(['google'])),
   "permissions": zod.array(zod.string())
 }).describe('The signed-in user: returned by /auth/me and injected into routes.')
@@ -205,7 +205,7 @@ export const AuthSetPasswordResponse = zod.object({
   "phone": zod.union([zod.string(),zod.null()]),
   "emailVerified": zod.boolean(),
   "hasPassword": zod.boolean(),
-  "platformRole": zod.enum(['admin', 'user']).describe('Account-wide role. Access to specs is controlled per spec, not by this.'),
+  "platformRole": zod.enum(['super_admin', 'admin', 'user']).describe('Account-wide role (what each may do: PLATFORM_ROLE_PERMISSIONS). Access to projects,\nstudies and specifications is per item, never from this.'),
   "linkedProviders": zod.array(zod.enum(['google'])),
   "permissions": zod.array(zod.string())
 }).describe('The signed-in user: returned by /auth/me and injected into routes.')
@@ -225,7 +225,7 @@ export const AuthRefreshResponse = zod.object({
   "phone": zod.union([zod.string(),zod.null()]),
   "emailVerified": zod.boolean(),
   "hasPassword": zod.boolean(),
-  "platformRole": zod.enum(['admin', 'user']).describe('Account-wide role. Access to specs is controlled per spec, not by this.'),
+  "platformRole": zod.enum(['super_admin', 'admin', 'user']).describe('Account-wide role (what each may do: PLATFORM_ROLE_PERMISSIONS). Access to projects,\nstudies and specifications is per item, never from this.'),
   "linkedProviders": zod.array(zod.enum(['google'])),
   "permissions": zod.array(zod.string())
 }).describe('The signed-in user: returned by /auth/me and injected into routes.')
@@ -248,7 +248,7 @@ export const AuthMeResponse = zod.object({
   "phone": zod.union([zod.string(),zod.null()]),
   "emailVerified": zod.boolean(),
   "hasPassword": zod.boolean(),
-  "platformRole": zod.enum(['admin', 'user']).describe('Account-wide role. Access to specs is controlled per spec, not by this.'),
+  "platformRole": zod.enum(['super_admin', 'admin', 'user']).describe('Account-wide role (what each may do: PLATFORM_ROLE_PERMISSIONS). Access to projects,\nstudies and specifications is per item, never from this.'),
   "linkedProviders": zod.array(zod.enum(['google'])),
   "permissions": zod.array(zod.string())
 }).describe('The signed-in user: returned by /auth/me and injected into routes.')
@@ -280,7 +280,7 @@ export const AuthUnlinkGoogleResponse = zod.object({
   "phone": zod.union([zod.string(),zod.null()]),
   "emailVerified": zod.boolean(),
   "hasPassword": zod.boolean(),
-  "platformRole": zod.enum(['admin', 'user']).describe('Account-wide role. Access to specs is controlled per spec, not by this.'),
+  "platformRole": zod.enum(['super_admin', 'admin', 'user']).describe('Account-wide role (what each may do: PLATFORM_ROLE_PERMISSIONS). Access to projects,\nstudies and specifications is per item, never from this.'),
   "linkedProviders": zod.array(zod.enum(['google'])),
   "permissions": zod.array(zod.string())
 }).describe('The signed-in user: returned by /auth/me and injected into routes.')

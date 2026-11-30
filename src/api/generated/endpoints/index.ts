@@ -1,5 +1,7 @@
+export * from './admin/admin';
 export * from './auth/auth';
 export * from './comments/comments';
+export * from './dashboard/dashboard';
 export * from './exports/exports';
 export * from './health/health';
 export * from './notifications/notifications';
