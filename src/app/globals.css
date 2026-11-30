@@ -65,6 +65,47 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-greeting-morning: var(--greeting-morning);
+  --color-greeting-afternoon: var(--greeting-afternoon);
+  --color-greeting-evening: var(--greeting-evening);
+  --color-action-compare: var(--action-compare);
+  --color-action-workspace: var(--action-workspace);
+  --color-action-assign: var(--action-assign);
+  --color-action-edit: var(--action-edit);
+  --color-action-share: var(--action-share);
+  --color-action-menu: var(--action-menu);
+  --color-action-approve: var(--action-approve);
+  --color-action-request-changes: var(--action-request-changes);
+  --color-action-withdraw: var(--action-withdraw);
+  --color-action-new-version: var(--action-new-version);
+  --color-action-add-column: var(--action-add-column);
+  --color-action-add-row: var(--action-add-row);
+  --color-action-comments: var(--action-comments);
+  --color-role-owner: var(--role-owner);
+  --color-role-editor: var(--role-editor);
+  --color-role-reviewer: var(--role-reviewer);
+  --color-role-viewer: var(--role-viewer);
+  --color-row-note: var(--row-note);
+  --color-mark-sky: var(--mark-sky);
+  --color-mark-blue: var(--mark-blue);
+  --color-mark-indigo: var(--mark-indigo);
+  --color-mark-violet: var(--mark-violet);
+  --color-mark-purple: var(--mark-purple);
+  --color-mark-fuchsia: var(--mark-fuchsia);
+  --color-mark-pink: var(--mark-pink);
+  --color-mark-cyan: var(--mark-cyan);
+  --color-mark-teal: var(--mark-teal);
+  --color-mark-plum: var(--mark-plum);
+  --color-mark-red: var(--mark-red);
+  --color-mark-orange: var(--mark-orange);
+  --color-mark-yellow: var(--mark-yellow);
+  --color-mark-seagreen: var(--mark-seagreen);
+  --color-mark-cerulean: var(--mark-cerulean);
+  --color-mark-olive: var(--mark-olive);
+  --color-mark-steel: var(--mark-steel);
+  --color-mark-azure: var(--mark-azure);
+  --color-mark-maroon: var(--mark-maroon);
+  --color-mark-denim: var(--mark-denim);
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -87,6 +128,8 @@
 /* ---------------------------------------------------------------- Light */
 :root {
   --radius: 0.625rem;
+  /* The signed-in top bar: its height, also used by the sidebar header and sticky table headers */
+  --topbar-height: 3rem;
 
   /* Surfaces & text: cool greys with a slight teal tint */
   --background: oklch(0.99 0.004 200);
@@ -140,6 +183,81 @@
   --chart-3: oklch(0.55 0.14 260);
   --chart-4: oklch(0.62 0.15 15);
   --chart-5: oklch(0.55 0.03 220);
+  /* The top bar's greeting: warm amber in the morning, teal in the afternoon, indigo in the evening */
+  --greeting-morning: oklch(0.55 0.13 60);
+  --greeting-afternoon: oklch(0.52 0.1 200);
+  --greeting-evening: oklch(0.5 0.15 275);
+  /* Quick links in a version's header: each its own colour, shown as a soft tint */
+  --action-compare: oklch(0.5 0.15 255);
+  --action-workspace: oklch(0.5 0.17 295);
+  --action-assign: oklch(0.55 0.15 40);
+  --action-edit: oklch(0.5 0.1 220);
+  --action-share: oklch(0.5 0.11 165);
+  --action-menu: oklch(0.52 0.16 330);
+  --action-approve: oklch(0.55 0.19 130);
+  --action-request-changes: oklch(0.55 0.2 25);
+  --action-withdraw: oklch(0.52 0.1 60);
+  --action-new-version: oklch(0.5 0.16 275);
+  --action-add-column: oklch(0.5 0.11 195);
+  --action-add-row: oklch(0.52 0.12 100);
+  --action-comments: oklch(0.52 0.15 5);
+
+  /* Member roles (role badges): kept clear of the review status hues (green, amber, red) */
+  --role-owner: oklch(0.5 0.17 300);
+  --role-editor: oklch(0.5 0.15 255);
+  --role-reviewer: oklch(0.52 0.16 345);
+  --role-viewer: oklch(0.5 0.03 250);
+
+  /* The note icon by a workspace row's number: clear of the status colours */
+  --row-note: oklch(0.52 0.18 265);
+  /*
+   * Row and group colours people pick in their workspace (status colours are reserved for
+   * statuses). --mark-<name>-picked is the colour as picked, never changed by a theme (a
+   * coloured row uses it); --mark-<name> is how it's drawn elsewhere, lighter in the dark theme.
+   */
+  --mark-sky-picked: oklch(0.7 0.12 230);
+  --mark-sky: var(--mark-sky-picked);
+  --mark-blue-picked: oklch(0.6 0.16 260);
+  --mark-blue: var(--mark-blue-picked);
+  --mark-indigo-picked: oklch(0.53 0.17 275);
+  --mark-indigo: var(--mark-indigo-picked);
+  --mark-violet-picked: oklch(0.57 0.19 295);
+  --mark-violet: var(--mark-violet-picked);
+  --mark-purple-picked: oklch(0.55 0.2 312);
+  --mark-purple: var(--mark-purple-picked);
+  --mark-fuchsia-picked: oklch(0.62 0.22 330);
+  --mark-fuchsia: var(--mark-fuchsia-picked);
+  --mark-pink-picked: oklch(0.7 0.15 350);
+  --mark-pink: var(--mark-pink-picked);
+  --mark-cyan-picked: oklch(0.72 0.12 205);
+  --mark-cyan: var(--mark-cyan-picked);
+  --mark-teal-picked: oklch(0.62 0.1 185);
+  --mark-teal: var(--mark-teal-picked);
+  --mark-plum-picked: oklch(0.45 0.12 330);
+  --mark-plum: var(--mark-plum-picked);
+  --mark-red-picked: #f94144;
+  --mark-red: var(--mark-red-picked);
+  --mark-orange-picked: #f3722c;
+  --mark-orange: var(--mark-orange-picked);
+  --mark-yellow-picked: #ffd500;
+  --mark-yellow: var(--mark-yellow-picked);
+  --mark-seagreen-picked: #43aa8b;
+  --mark-seagreen: var(--mark-seagreen-picked);
+  --mark-cerulean-picked: #219ebc;
+  --mark-cerulean: var(--mark-cerulean-picked);
+  --mark-olive-picked: #70960c;
+  --mark-olive: var(--mark-olive-picked);
+  --mark-steel-picked: #588b8b;
+  --mark-steel: var(--mark-steel-picked);
+  --mark-azure-picked: #007bff;
+  --mark-azure: var(--mark-azure-picked);
+  --mark-maroon-picked: #76030f;
+  --mark-maroon: var(--mark-maroon-picked);
+  --mark-denim-picked: #3e5fa0;
+  --mark-denim: var(--mark-denim-picked);
+  /* A coloured row: the colour mixed into this paper, with this ink, in both themes */
+  --mark-paper: oklch(1 0 0);
+  --mark-ink: oklch(0.21 0.02 220);
 
   /* Sidebar (signed-in area) */
   --sidebar: oklch(0.975 0.006 200);
@@ -192,6 +310,49 @@
   --chart-3: oklch(0.68 0.13 260);
   --chart-4: oklch(0.72 0.13 15);
   --chart-5: oklch(0.7 0.03 220);
+  --greeting-morning: oklch(0.82 0.13 80);
+  --greeting-afternoon: oklch(0.7 0.11 195);
+  --greeting-evening: oklch(0.76 0.12 275);
+  --action-compare: oklch(0.74 0.13 255);
+  --action-workspace: oklch(0.76 0.13 295);
+  --action-assign: oklch(0.77 0.13 45);
+  --action-edit: oklch(0.75 0.09 220);
+  --action-share: oklch(0.76 0.11 165);
+  --action-menu: oklch(0.76 0.12 330);
+  --action-approve: oklch(0.82 0.18 130);
+  --action-request-changes: oklch(0.74 0.15 25);
+  --action-withdraw: oklch(0.78 0.09 65);
+  --action-new-version: oklch(0.76 0.12 275);
+  --action-add-column: oklch(0.78 0.1 195);
+  --action-add-row: oklch(0.8 0.12 100);
+  --action-comments: oklch(0.76 0.12 5);
+
+  --role-owner: oklch(0.78 0.12 300);
+  --role-editor: oklch(0.76 0.12 255);
+  --role-reviewer: oklch(0.78 0.12 345);
+  --role-viewer: oklch(0.75 0.03 250);
+
+  --row-note: oklch(0.76 0.13 265);
+  --mark-sky: oklch(0.75 0.11 230);
+  --mark-blue: oklch(0.7 0.14 260);
+  --mark-indigo: oklch(0.67 0.14 275);
+  --mark-violet: oklch(0.7 0.16 295);
+  --mark-purple: oklch(0.7 0.16 312);
+  --mark-fuchsia: oklch(0.74 0.17 330);
+  --mark-pink: oklch(0.78 0.12 350);
+  --mark-cyan: oklch(0.78 0.11 205);
+  --mark-teal: oklch(0.72 0.1 185);
+  --mark-plum: oklch(0.65 0.11 330);
+  --mark-red: #f94144;
+  --mark-orange: #f3722c;
+  --mark-yellow: #ffd500;
+  --mark-seagreen: #43aa8b;
+  --mark-cerulean: #219ebc;
+  --mark-olive: #70960c;
+  --mark-steel: #588b8b;
+  --mark-azure: #007bff;
+  --mark-maroon: #76030f;
+  --mark-denim: #3e5fa0;
 
   --sidebar: oklch(0.19 0.016 220);
   --sidebar-foreground: oklch(0.95 0.008 200);
@@ -201,6 +362,17 @@
   --sidebar-accent-foreground: oklch(0.9 0.06 195);
   --sidebar-border: oklch(0.3 0.02 215);
   --sidebar-ring: oklch(0.7 0.11 195);
+}
+
+/*
+ * Action buttons with their own colour: <Button variant="tint" className="btn-<action>">
+ * (btn-edit, btn-approve…), one for each --action-<action> token above; the same on every
+ * page. `btn-<action>` only picks the colour; the Button's "tint" variant applies it (a soft
+ * tint behind, the icon, text and border in the colour). The next step (Continue setup,
+ * Submit, Export…) is the default teal button instead.
+ */
+@utility btn-* {
+  --btn-tint: --value(--color-action-*);
 }
 
 @layer base {

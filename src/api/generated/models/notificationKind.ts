@@ -16,4 +16,5 @@ export const NotificationKind = {
   review_requested: 'review_requested',
   review_decided: 'review_decided',
   invitation: 'invitation',
+  assigned: 'assigned',
 } as const;

@@ -5,6 +5,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
+/**
+ * Change your profile; leave a field out to keep it.
+ */
 export interface UserUpdate {
   name?: string | null;
+  phone?: string | null;
 }

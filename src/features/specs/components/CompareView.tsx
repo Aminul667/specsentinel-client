@@ -87,7 +87,7 @@ function Comparison({ spec, comparison }: { spec: SpecRead; comparison: VersionC
       <AppBreadcrumbs
         items={specCrumbs(
           spec,
-          { label: `v${comparison.number}`, href: versionHref },
+          { label: comparison.label, href: versionHref },
           { label: `Compared with v${comparison.baseNumber}` },
         )}
       />

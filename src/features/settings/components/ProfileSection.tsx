@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
 import { profileFormSchema } from "../schema";
+import { ProfilePhoto } from "./ProfilePhoto";
 import { SettingsSection } from "./SettingsSection";
 
 export function ProfileSection({ user }: { user: CurrentUser }) {
@@ -22,17 +23,26 @@ export function ProfileSection({ user }: { user: CurrentUser }) {
   return (
     <SettingsSection title="Profile" description="How you appear to people you share specifications with.">
       <div className="grid gap-6">
+        <ProfilePhoto user={user} />
         <AppForm
           schema={profileFormSchema}
-          defaultValues={{ name: user.name }}
-          onSubmit={async ({ name }, form) => {
-            const updated = await updateMe.mutateAsync({ data: { name } });
+          defaultValues={{ name: user.name, phone: user.phone ?? "" }}
+          onSubmit={async ({ name, phone }, form) => {
+            const updated = await updateMe.mutateAsync({ data: { name, phone: phone || null } });
             queryClient.setQueryData(getAuthMeQueryKey(), updated);
-            form.reset({ name: updated.name });
+            form.reset({ name: updated.name, phone: updated.phone ?? "" });
             toast.success("Profile saved");
           }}
         >
           <AppInputField name="name" label="Full name" autoComplete="name" />
+          <AppInputField
+            name="phone"
+            label="Phone number (optional)"
+            type="tel"
+            autoComplete="tel"
+            placeholder="+880 1712 345678"
+            description="With your country code. Only you can see it."
+          />
           <AppSubmitButton className="justify-self-start">Save profile</AppSubmitButton>
         </AppForm>
 

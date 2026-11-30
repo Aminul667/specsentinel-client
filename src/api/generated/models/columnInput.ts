@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ColumnType } from './columnType';
+import type { ListSource } from './listSource';
 
 /**
  * A column as sent by the client: without an id it's new and gets one.
@@ -23,6 +24,8 @@ export interface ColumnInput {
      * @items.maxLength 40
      */
   options?: string[];
+  valuesFrom?: ListSource;
+  valuesColumn?: string | null;
   locked?: boolean;
   width?: number | null;
 }

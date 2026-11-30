@@ -14,6 +14,7 @@ import { PageSkeleton } from "@/components/shared/PageSkeleton";
 import { Button } from "@/components/ui/button";
 import { ShareButton } from "@/features/sharing/components/ShareDialog";
 import { RoleBadge } from "@/features/specs/components/Badges";
+import { CompletedNotice, ProjectStatusToggle } from "./StatusToggle";
 import { useRefreshProjectData } from "../hooks/useRefreshProjectData";
 import { EditProjectDialog } from "./ProjectFormDialog";
 import { StudiesTable } from "./StudiesTable";
@@ -56,6 +57,7 @@ function ProjectDetails({ project }: { project: ProjectRead }) {
         eyebrow={
           <>
             <span>Project</span>
+            <ProjectStatusToggle project={project} canChange={project.myRole === "owner"} />
             <RoleBadge role={project.myRole} innerAccess={project.innerAccess} />
           </>
         }
@@ -74,7 +76,7 @@ function ProjectDetails({ project }: { project: ProjectRead }) {
               <EditProjectDialog
                 project={project}
                 trigger={
-                  <Button variant="outline">
+                  <Button variant="tint" className="btn-edit">
                     <Pencil aria-hidden />
                     Edit
                   </Button>
@@ -102,6 +104,7 @@ function ProjectDetails({ project }: { project: ProjectRead }) {
           </>
         }
       />
+      <CompletedNotice project={project} />
 
       {details.length > 0 && (
         <dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm">

@@ -4,6 +4,7 @@
  * SpecSentinel API
  * OpenAPI spec version: 0.1.0
  */
+import type { ProjectStatus } from './projectStatus';
 
 /**
  * Short form, e.g. for breadcrumbs.
@@ -12,4 +13,5 @@ export interface StudyRef {
   id: string;
   number: string;
   title: string | null;
+  status: ProjectStatus;
 }

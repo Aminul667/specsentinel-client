@@ -11,12 +11,12 @@ import { AppBreadcrumbs } from "@/components/shared/AppBreadcrumbs";
 import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
 import { LoadError } from "@/components/shared/LoadError";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { CompletedNotice, StudyStatusToggle } from "./StatusToggle";
 import { PageSkeleton } from "@/components/shared/PageSkeleton";
 import { Button } from "@/components/ui/button";
 import { ShareButton } from "@/features/sharing/components/ShareDialog";
 import { RoleBadge, SpecStatusBadge } from "@/features/specs/components/Badges";
 import { SpecsTable } from "@/features/specs/components/SpecsTable";
-import { DATASET_TYPES } from "@/features/specs/labels";
 import { formatDate } from "@/lib/format";
 import { useRefreshProjectData } from "../hooks/useRefreshProjectData";
 import { EditStudyDialog } from "./StudyFormDialog";
@@ -60,6 +60,10 @@ function StudyDetails({ study }: { study: StudyRead }) {
         eyebrow={
           <>
             <span>Study{study.phase ? ` · ${study.phase}` : ""}</span>
+            <StudyStatusToggle
+              study={study}
+              canChange={study.myRole === "owner" && study.project.status !== "completed"}
+            />
             <RoleBadge role={study.myRole} innerAccess={study.innerAccess} level="study" />
           </>
         }
@@ -79,7 +83,7 @@ function StudyDetails({ study }: { study: StudyRead }) {
               <EditStudyDialog
                 study={study}
                 trigger={
-                  <Button variant="outline">
+                  <Button variant="tint" className="btn-edit">
                     <Pencil aria-hidden />
                     Edit
                   </Button>
@@ -107,6 +111,7 @@ function StudyDetails({ study }: { study: StudyRead }) {
           </>
         }
       />
+      <CompletedNotice project={study.project} study={study} />
       <SpecsTable study={study} />
     </div>
   );
@@ -120,15 +125,11 @@ export function SpecRow({ spec, showStudy = false }: { spec: SpecSummary; showSt
     >
       <div className="grid min-w-0 flex-1 gap-0.5">
         <span className="truncate font-mono text-sm font-medium">{spec.versionLabel}</span>
-        <span className="truncate text-sm text-muted-foreground">
-          {[
-            showStudy ? `${spec.project.code} · Study ${spec.study.number}` : null,
-            DATASET_TYPES[spec.datasetType].label,
-            spec.customName,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-        </span>
+        {showStudy && (
+          <span className="truncate text-sm text-muted-foreground">
+            {spec.project.code} · Study {spec.study.number}
+          </span>
+        )}
       </div>
       <SpecStatusBadge status={spec.currentStatus} />
       <span className="text-sm text-muted-foreground tabular-nums">Updated {formatDate(spec.updatedAt)}</span>

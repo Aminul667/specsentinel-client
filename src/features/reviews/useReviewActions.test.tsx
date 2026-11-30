@@ -3,9 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { PersonRead, ReviewRead, SpecVersionRead } from "@/api/generated/models";
-import { DecisionDialog } from "./DecisionDialog";
-import { ReviewPanel } from "./ReviewPanel";
-import { reviewEvents } from "./ReviewHistory";
+import { DecisionDialog } from "./components/DecisionDialog";
+import { askedText, reviewEvents } from "./components/ReviewHistory";
+import { useReviewActions } from "./useReviewActions";
 
 let meId = "ann";
 vi.mock("@/features/auth/hooks/useMe", () => ({ useMe: () => ({ data: { id: meId } }) }));
@@ -42,61 +42,68 @@ function version(status: SpecVersionRead["status"], reviews: ReviewRead[], permi
   return { number: 1, label: "SPEC-1001-PPK-v1", status, reviews, permissions } as SpecVersionRead;
 }
 
-describe("ReviewPanel", () => {
+/** The review buttons, as the version header shows them. */
+function ReviewButtons(props: Parameters<typeof useReviewActions>[0]) {
+  return <>{useReviewActions(props)}</>;
+}
+
+describe("useReviewActions", () => {
   beforeEach(() => {
     meId = "ann";
   });
 
   it("offers a finished draft for review", () => {
-    render(<ReviewPanel specId="s1" version={version("draft", [])} ready />);
+    render(<ReviewButtons specId="s1" version={version("draft", [])} ready />);
     expect(screen.getByRole("button", { name: "Submit for review" })).toBeInTheDocument();
   });
 
   it("offers nothing while setup isn't finished", () => {
-    const { container } = render(<ReviewPanel specId="s1" version={version("draft", [])} ready={false} />);
+    const { container } = render(<ReviewButtons specId="s1" version={version("draft", [])} ready={false} />);
     expect(container).toBeEmptyDOMElement();
   });
 
   it("lets a picked reviewer decide", () => {
     meId = "ben";
-    render(<ReviewPanel specId="s1" version={version("in_review", [review()], ["view", "review"])} ready />);
-    expect(screen.getByText("Waiting for your review")).toBeInTheDocument();
+    render(<ReviewButtons specId="s1" version={version("in_review", [review()], ["view", "review"])} ready />);
     expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Request changes" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Withdraw" })).not.toBeInTheDocument();
   });
 
   it("never lets the submitter decide, but lets them withdraw", () => {
-    render(<ReviewPanel specId="s1" version={version("in_review", [review()], ["view", "review"])} ready />);
-    expect(screen.getByText("In review")).toBeInTheDocument();
+    render(<ReviewButtons specId="s1" version={version("in_review", [review()], ["view", "review"])} ready />);
     expect(screen.queryByRole("button", { name: "Approve" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Withdraw" })).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("Reviewers: Ben");
   });
 
-  it("lists reviewers invited by email who haven't accepted yet", () => {
-    render(
-      <ReviewPanel specId="s1" version={version("in_review", [review({ invited: ["new@example.com"] })])} ready />,
+  it("offers nothing in review to someone who's neither the submitter nor a reviewer", () => {
+    meId = "cleo";
+    const { container } = render(
+      <ReviewButtons specId="s1" version={version("in_review", [review()], ["view", "comment"])} ready />,
     );
-    expect(screen.getByRole("status")).toHaveTextContent("Reviewers: Ben · Invited, not accepted yet: new@example.com");
+    expect(container).toBeEmptyDOMElement();
   });
 
-  it("says so when nobody is left to decide", () => {
-    render(<ReviewPanel specId="s1" version={version("in_review", [review({ reviewers: [] })])} ready />);
-    expect(screen.getByText(/Withdraw it and submit it again/)).toBeInTheDocument();
-  });
-
-  it("shows the requested changes and offers to submit again", () => {
-    const sentBack = review({
-      outcome: "changes_requested",
-      decidedBy: ben,
-      decidedAt: "2026-11-21T10:00:00Z",
-      comment: "Fix EVID",
-    });
-    render(<ReviewPanel specId="s1" version={version("changes_requested", [sentBack])} ready />);
-    expect(screen.getByText("Changes requested by Ben")).toBeInTheDocument();
-    expect(screen.getByText("Fix EVID")).toBeInTheDocument();
+  it("offers to submit again once changes were requested", () => {
+    const sentBack = review({ outcome: "changes_requested", decidedBy: ben, decidedAt: "2026-11-21T10:00:00Z" });
+    render(<ReviewButtons specId="s1" version={version("changes_requested", [sentBack])} ready />);
     expect(screen.getByRole("button", { name: "Submit again" })).toBeInTheDocument();
+  });
+
+  it("offers nothing once approved", () => {
+    const approved = review({ outcome: "approved", decidedBy: ben, decidedAt: "2026-11-21T10:00:00Z" });
+    const { container } = render(<ReviewButtons specId="s1" version={version("approved", [approved])} ready />);
+    expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe("askedText", () => {
+  it("names the reviewers, and anyone invited by email who hadn't accepted", () => {
+    expect(askedText(review())).toBe("Reviewers: Ben");
+    expect(askedText(review({ invited: ["new@example.com"] }))).toBe(
+      "Reviewers: Ben · Invited, not accepted yet: new@example.com",
+    );
+    expect(askedText(review({ reviewers: [] }))).toBe("");
   });
 });
 

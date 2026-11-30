@@ -1,4 +1,4 @@
-import type { SpecVersionRead, ThreadRead } from "@/api/generated/models";
+import type { PersonRead, SpecVersionRead, ThreadRead } from "@/api/generated/models";
 
 /** What a thread is about: a cell (`columnId` set) or a whole row. */
 export type CommentTarget = { rowId: string; columnId: string | null };
@@ -33,7 +33,7 @@ export function filterThreads(threads: ThreadRead[], filter: ThreadFilter): Thre
 type TableParts = Pick<SpecVersionRead, "rows" | "columns">;
 
 /** e.g. "Row 3 (EVID)": its number, and its first column's value to recognise it. */
-export function rowLabel(version: TableParts, rowId: string): string {
+function rowLabel(version: TableParts, rowId: string): string {
   const index = version.rows.findIndex((row) => row.id === rowId);
   if (index === -1) return "Deleted row";
   const first = version.columns[0];
@@ -47,4 +47,13 @@ export function targetLabel(version: TableParts, target: CommentTarget): string 
   if (target.columnId === null) return row;
   const column = version.columns.find((item) => item.id === target.columnId);
   return `${row} · ${column?.name ?? "Deleted column"}`;
+}
+
+/**
+ * Who a reply answers, @mentioned when the reply opens: the author of the latest comment that
+ * isn't yours (null when every comment is yours, or their account is gone).
+ */
+export function replyTo(thread: ThreadRead, myId: string | undefined): PersonRead | null {
+  const theirs = thread.comments.findLast((comment) => comment.author && comment.author.userId !== myId);
+  return theirs?.author ?? null;
 }

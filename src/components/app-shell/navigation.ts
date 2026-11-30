@@ -10,7 +10,19 @@ export type AppNavItem = {
   permission?: string;
   /** Other path prefixes that belong to this item (it stays highlighted there). */
   alsoMatches?: string[];
+  /** Sub-pages, listed under it in a collapsible list. */
+  children?: { label: string; href: string }[];
 };
+
+/** The settings pages, each its own route (/settings/<slug>); /settings opens the first. */
+export const SETTINGS_PAGES = [
+  { slug: "profile", label: "Profile" },
+  { slug: "password", label: "Password" },
+  { slug: "sign-in", label: "Sign-in methods" },
+  { slug: "mention-emails", label: "Mention emails" },
+] as const;
+export type SettingsPage = (typeof SETTINGS_PAGES)[number]["slug"];
+export const settingsHref = (page: SettingsPage) => `/settings/${page}`;
 
 export type AppNavGroup = { label: string; items: AppNavItem[] };
 
@@ -31,7 +43,14 @@ export const APP_NAV: AppNavGroup[] = [
   },
   {
     label: "Account",
-    items: [{ label: "Settings", href: "/settings", icon: Settings }],
+    items: [
+      {
+        label: "Settings",
+        href: "/settings",
+        icon: Settings,
+        children: SETTINGS_PAGES.map(({ slug, label }) => ({ label, href: settingsHref(slug) })),
+      },
+    ],
   },
   {
     label: "Admin",
@@ -39,8 +58,7 @@ export const APP_NAV: AppNavGroup[] = [
   },
 ];
 
-const underPath = (pathname: string, prefix: string) =>
-  pathname === prefix || pathname.startsWith(`${prefix}/`);
+const underPath = (pathname: string, prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
 
 /** Whether a nav item is the current section (its own path or one it also covers). */
 export function isNavItemActive(item: AppNavItem, pathname: string): boolean {

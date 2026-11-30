@@ -31,15 +31,16 @@ import { COLUMN_TYPES } from "../columnTypes";
 import { nextColumnName, ROW_NUMBER_COLUMN } from "../content";
 import { SaveStatus, useSaveQueue } from "../hooks/useSaveQueue";
 import { useTableDnd } from "../hooks/useTableDnd";
+import { listChoices } from "../lists";
 import { parseClipboardTable, planPaste } from "../paste";
 import { ColumnMenu } from "./ColumnMenu";
 import { ColumnName } from "./ColumnName";
 import { ColumnResizeHandle } from "./ColumnResizeHandle";
 import { type CellMove, EditableCell } from "./EditableCell";
+import { ListColumnDialog, type ListSettings } from "./ListColumnDialog";
 import { RichTextDialog } from "./RichTextDialog";
 import { RowMenu } from "./RowMenu";
 import { ColumnHeader, RowNumberHeader, tableLayout, ZoomableTableFrame } from "./specTableLayout";
-import { StatusValuesDialog } from "./StatusValuesDialog";
 import { DragHandle, DropTh, DropTr } from "./tableDnd";
 import { TextBlock } from "./TextBlock";
 
@@ -62,6 +63,8 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
   const number = version.number;
   const { columns, rows } = version;
   const comments = useVersionComments(version);
+  // What each list column's cells pick from (its own values, the sources or another column's)
+  const choices = Object.fromEntries(columns.map((column) => [column.id, listChoices(column, version)]));
 
   // --- Editing state (also pauses the live refresh while something is being typed) ---
   const [active, setActive] = useState<Cell | null>(null);
@@ -69,7 +72,7 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
   // A rich-text cell open in the large editor, with what was typed so far
   const [expanded, setExpanded] = useState<{ cell: Cell; draft: string } | null>(null);
   const [renamingId, setRenamingId] = useState<string | null>(null);
-  const [statusColumn, setStatusColumn] = useState<SpecColumn | null>(null);
+  const [listColumn, setListColumn] = useState<SpecColumn | null>(null);
   const [deletingColumn, setDeletingColumn] = useState<SpecColumn | null>(null);
   const [deletingRow, setDeletingRow] = useState<number | null>(null);
   const [rowMenuIndex, setRowMenuIndex] = useState<number | null>(null);
@@ -78,7 +81,7 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
   const [dragWidth, setDragWidth] = useState<{ id: string; width: number } | null>(null);
 
   const busy = Boolean(
-    editing || expanded || renamingId || statusColumn || deletingColumn || deletingRow !== null || dragWidth,
+    editing || expanded || renamingId || listColumn || deletingColumn || deletingRow !== null || dragWidth,
   );
   const { enqueue, run, latest, inFlight, failed } = useSaveQueue(getSpecsGetVersionQueryKey(specId, number), busy);
 
@@ -159,13 +162,13 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
     if (column.type === type) return;
     void updateColumn(
       column,
-      { type, options: [] },
+      { type, options: [], valuesFrom: "own", valuesColumn: null },
       `${column.name} is now a ${COLUMN_TYPES[type].label.toLowerCase()} column`,
     );
   };
-  const saveStatusValues = async (column: SpecColumn, options: string[]) => {
-    const done = column.type === "status" ? "Status values saved" : `${column.name} is now a status column`;
-    if (!(await updateColumn(column, { type: "status", options }, done))) {
+  const saveList = async (column: SpecColumn, settings: ListSettings) => {
+    const done = column.type === "list" ? "List saved" : `${column.name} is now a list column`;
+    if (!(await updateColumn(column, { type: "list", ...settings }, done))) {
       throw new Error("The column couldn't be saved. Try again.");
     }
   };
@@ -226,7 +229,15 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
     commit(cell, value);
     setEditing((current) => (current?.cell.row === cell.row && current.cell.col === cell.col ? null : current));
     if (move === "down") setActive(clampCell(cell.row + 1, cell.col));
-    else if (move) setActive(step(cell, move === "forward") ?? cell);
+    else if (move) tabFrom(cell, move === "forward");
+  };
+
+  /** Tab: the next cell in reading order; from the very last cell, a new row (its first cell). */
+  const tabFrom = (cell: Cell, forward: boolean) => {
+    const next = step(cell, forward);
+    if (next) setActive(next);
+    else if (forward) void addRow();
+    else setActive(cell);
   };
 
   const onCellKeyDown = (event: React.KeyboardEvent, cell: Cell) => {
@@ -249,10 +260,10 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
       event.preventDefault();
       commit(cell, "");
     } else if (event.key === "Tab") {
-      const next = step(cell, !event.shiftKey);
-      if (next) {
+      // Shift+Tab from the first cell leaves the table as usual
+      if (step(cell, !event.shiftKey) || !event.shiftKey) {
         event.preventDefault();
-        setActive(next);
+        tabFrom(cell, !event.shiftKey);
       }
     } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
       // Typing starts editing, replacing the value (as in a spreadsheet); a rich-text cell
@@ -346,12 +357,13 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
 
   const buttons = (
     <>
-      <Button onClick={() => void addColumn()}>
+      <Button variant="tint" className="btn-add-column" onClick={() => void addColumn()}>
         <Columns3 aria-hidden />
         Add column
       </Button>
       <Button
-        variant="outline"
+        variant="tint"
+        className="btn-add-row"
         onClick={() => void addRow()}
         disabled={columns.length === 0}
         title={columns.length === 0 ? "Add a column first" : undefined}
@@ -360,7 +372,7 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
         Add row
       </Button>
       {rows.length > 0 && (
-        <CommentsButton variant="ghost" openThreads={comments.openThreads} onClick={() => comments.openPanel(null)} />
+        <CommentsButton openThreads={comments.openThreads} onClick={() => comments.openPanel(null)} />
       )}
     </>
   );
@@ -451,7 +463,7 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
                                 columnCount={columns.length}
                                 lockedCount={lockedCount}
                                 onChangeType={(type) => changeType(column, type)}
-                                onEditStatus={() => setStatusColumn(column)}
+                                onEditList={() => setListColumn(column)}
                                 onRename={() => setRenamingId(column.id)}
                                 onMove={(to) => moveColumn(index, to)}
                                 onLock={(locked) => setLock(index, locked)}
@@ -551,6 +563,7 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
                                   key={column.id}
                                   id={cellId(cell)}
                                   column={column}
+                                  choices={choices[column.id] ?? null}
                                   rowNumber={r + 1}
                                   value={valueOf(r, c)}
                                   active={active?.row === r && active.col === c}
@@ -651,11 +664,12 @@ export function TableStep({ version, backHref, finishHref }: TableStepProps) {
           }}
         />
       )}
-      {statusColumn && (
-        <StatusValuesDialog
-          column={statusColumn}
-          onClose={() => setStatusColumn(null)}
-          onSave={(options) => saveStatusValues(statusColumn, options)}
+      {listColumn && (
+        <ListColumnDialog
+          column={listColumn}
+          columns={columns}
+          onClose={() => setListColumn(null)}
+          onSave={(settings) => saveList(listColumn, settings)}
         />
       )}
       {deletingColumn && (

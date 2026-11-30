@@ -22,7 +22,7 @@ export const notificationsListNotificationsResponseTotalCountDefault = 0;
 export const NotificationsListNotificationsResponse = zod.object({
   "items": zod.array(zod.object({
   "id": zod.uuid(),
-  "kind": zod.enum(['mention', 'review_requested', 'review_decided', 'invitation']).describe('What an in-app notification (and its email) is about. Sign-in emails have none.'),
+  "kind": zod.enum(['mention', 'review_requested', 'review_decided', 'invitation', 'assigned']).describe('What an in-app notification (and its email) is about. Sign-in emails have none.'),
   "title": zod.string(),
   "body": zod.union([zod.string(),zod.null()]),
   "path": zod.string(),

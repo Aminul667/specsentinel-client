@@ -22,7 +22,16 @@ const spec = {
   ],
 };
 const column = (id: string, name: string) =>
-  ({ id, name, type: "text", options: [], locked: false, width: null }) as SpecColumn;
+  ({
+    id,
+    name,
+    type: "text",
+    options: [],
+    valuesFrom: "own",
+    valuesColumn: null,
+    locked: false,
+    width: null,
+  }) as SpecColumn;
 
 const comparison: VersionComparison = {
   baseNumber: 1,

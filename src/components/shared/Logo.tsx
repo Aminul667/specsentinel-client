@@ -21,7 +21,7 @@ export function Logo({ withWordmark = true, className }: LogoProps) {
         className,
       )}
     >
-      <Image src={logo} alt="" width={32} height={30} priority className="size-8 object-contain" />
+      <Image src={logo} alt="" width={32} height={32} priority className="size-8 object-contain" />
       {withWordmark && (
         <span className="text-base">
           Spec<span className="text-primary">Sentinel</span>

@@ -20,8 +20,9 @@ let versionPath: string;
 const reviewerEmail = e2eEmail("reviewer");
 
 /** The review panel's notice (a status) whose text matches. */
-function notice(page: Page, title: string | RegExp) {
-  return page.getByRole("status").filter({ hasText: title });
+/** The version's header card (its status badge shows where it stands in review). */
+function header(page: Page) {
+  return page.getByRole("region", { name: /SPEC-1001-PPK-v1/ });
 }
 
 async function shot(page: Page, name: string) {
@@ -45,7 +46,7 @@ test.afterAll(async () => {
 test("the owner submits for review, inviting a reviewer by email", async () => {
   const { page } = owner;
   await page.goto(versionPath);
-  await expect(page.getByText("Ready for review?")).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByRole("button", { name: "Submit for review" })).toBeVisible({ timeout: 90_000 });
   await page.getByRole("button", { name: "Submit for review" }).click();
 
   const dialog = page.getByRole("dialog");
@@ -57,7 +58,10 @@ test("the owner submits for review, inviting a reviewer by email", async () => {
   await shot(page, "01-submit-dialog");
   await dialog.getByRole("button", { name: "Submit for review" }).click();
 
-  await expect(notice(page, "In review")).toContainText(`Invited, not accepted yet: ${reviewerEmail}`);
+  await expect(header(page)).toContainText("In review");
+  // Who was asked is in the review history
+  await page.getByRole("tab", { name: "Review history" }).click();
+  await expect(page.getByRole("tabpanel")).toContainText(`Invited, not accepted yet: ${reviewerEmail}`);
   await shot(page, "02-in-review");
 });
 
@@ -71,7 +75,7 @@ test("the reviewer signs up, accepts on the dashboard and lands on the version",
   await invitations.getByRole("button", { name: "Accept" }).click();
 
   await expect(page).toHaveURL((url) => url.pathname === versionPath);
-  await expect(notice(page, "Waiting for your review")).toBeVisible();
+  await expect(header(page).getByRole("button", { name: "Approve" })).toBeVisible();
 });
 
 test("the reviewer comments on a cell, mentioning the owner, and requests changes", async () => {
@@ -97,7 +101,7 @@ test("the reviewer comments on a cell, mentioning the owner, and requests change
   const dialog = page.getByRole("dialog", { name: /Request changes to/ });
   await expect(dialog.getByText(/1 open comment on the table/)).toBeVisible();
   await dialog.getByRole("button", { name: "Request changes" }).click();
-  await expect(notice(page, "Changes requested by E2E Reviewer")).toBeVisible();
+  await expect(header(page)).toContainText("Changes requested");
 });
 
 test("the owner opens the bell, replies, resolves and submits again", async () => {
@@ -126,7 +130,7 @@ test("the owner opens the bell, replies, resolves and submits again", async () =
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("checkbox", { name: /E2E Reviewer/ })).toBeChecked();
   await dialog.getByRole("button", { name: "Submit for review" }).click();
-  await expect(notice(page, "In review")).toBeVisible();
+  await expect(header(page)).toContainText("In review");
 });
 
 test("the reviewer approves, and the owner downloads the PDF", async () => {
@@ -137,11 +141,11 @@ test("the reviewer approves, and the owner downloads the PDF", async () => {
   await page.getByRole("link", { name: "Review", exact: true }).click();
   await page.getByRole("button", { name: "Approve" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Approve" }).click();
-  await expect(notice(page, "Approved")).toBeVisible();
+  await expect(header(page)).toContainText("Approved");
 
   const ownerPage = owner.page;
   await ownerPage.goto(versionPath);
-  await expect(notice(ownerPage, "Approved")).toBeVisible({ timeout: 90_000 });
+  await expect(header(ownerPage)).toContainText("Approved", { timeout: 90_000 });
   await shot(ownerPage, "09-approved");
   await ownerPage.getByRole("button", { name: "Export" }).click();
   const download = ownerPage.waitForEvent("download");

@@ -6,9 +6,9 @@ import { type APIRequestContext, type APIResponse, type Browser, expect, type Pa
  */
 
 export const API = process.env.E2E_API_URL ?? "http://localhost:8000/v1";
-export const FRONTEND = process.env.E2E_BASE_URL ?? "http://localhost:3000";
+const FRONTEND = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 // Mailpit, where the dev API sends its emails (docker compose)
-export const MAILPIT = process.env.E2E_MAILPIT_URL ?? "http://localhost:8026/api/v1";
+const MAILPIT = process.env.E2E_MAILPIT_URL ?? "http://localhost:8026/api/v1";
 // The API only accepts changes coming from the frontend's origin
 export const headers = { Origin: FRONTEND };
 
@@ -60,7 +60,7 @@ export async function buildSpec(request: APIRequestContext) {
     await request.post(`${API}/projects/${project.id}/studies`, { headers, data: { number: "1001" } }),
   );
   const spec = await ok(
-    await request.post(`${API}/studies/${study.id}/specs`, { headers, data: { datasetType: "PPK" } }),
+    await request.post(`${API}/studies/${study.id}/specs`, { headers, data: { name: "SPEC-1001-PPK" } }),
   );
   const version = `${API}/specs/${spec.id}/versions/1`;
   await ok(await request.post(`${API}/specs/${spec.id}/versions`, { headers, data: { datasetName: "e2e_ppk" } }));
@@ -78,5 +78,5 @@ export async function buildSpec(request: APIRequestContext) {
       data: { newRows: [{ [variable]: "ID" }, { [variable]: "TIME" }] },
     }),
   );
-  return { projectId: project.id as string, specId: spec.id as string };
+  return { projectId: project.id as string, studyId: study.id as string, specId: spec.id as string };
 }

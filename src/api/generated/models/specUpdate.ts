@@ -6,8 +6,8 @@
  */
 
 /**
- * Send null or "" to remove the custom name. The dataset type can't change.
+ * Rename it (every version's name follows).
  */
 export interface SpecUpdate {
-  customName?: string | null;
+  name?: string | null;
 }

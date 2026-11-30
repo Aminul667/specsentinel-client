@@ -67,7 +67,7 @@ function LinkGoogle({ email }: { email: string }) {
       <p className="text-sm text-muted-foreground">
         Sign in with the Google account for <span className="font-medium text-foreground">{email}</span> to link it.
       </p>
-      <GoogleButton next="/settings" label="Link Google account" />
+      <GoogleButton next="/settings/sign-in" label="Link Google account" />
     </div>
   );
 }

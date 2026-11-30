@@ -45,37 +45,35 @@ export function NotificationsSection() {
   const refresh = useRefreshNotifications();
 
   return (
-    <section id="notifications" className="scroll-mt-20">
-      <SettingsSection
-        title="Mention emails"
-        description="When someone @mentions you in a comment. Review requests, decisions and invitations are always emailed straight away, and everything also shows under the bell."
-      >
-        {settings.isPending ? (
-          <Skeleton className="h-48 w-full" />
-        ) : settings.isError ? (
-          <p role="alert" className="text-sm text-destructive">
-            {getApiErrorMessage(settings.error, "Couldn't load your notification settings.")}
-          </p>
-        ) : (
-          <AppForm
-            schema={settingsForm}
-            defaultValues={toForm(settings.data)}
-            onSubmit={async (values, form) => {
-              const saved = await update.mutateAsync({
-                data: { mention: values.mention, digestHours: Number(values.digestHours) as 1 | 4 | 24 },
-              });
-              form.reset(toForm(saved));
-              await refresh();
-              toast.success("Mention emails saved");
-            }}
-          >
-            <AppRadioCardsField name="mention" label="Email me" options={MENTION_OPTIONS} className="sm:grid-cols-3" />
-            <DigestInterval />
-            <AppSubmitButton className="justify-self-start">Save</AppSubmitButton>
-          </AppForm>
-        )}
-      </SettingsSection>
-    </section>
+    <SettingsSection
+      title="Mention emails"
+      description="When someone @mentions you in a comment. Review requests, decisions and invitations are always emailed straight away, and everything also shows under the bell."
+    >
+      {settings.isPending ? (
+        <Skeleton className="h-48 w-full" />
+      ) : settings.isError ? (
+        <p role="alert" className="text-sm text-destructive">
+          {getApiErrorMessage(settings.error, "Couldn't load your notification settings.")}
+        </p>
+      ) : (
+        <AppForm
+          schema={settingsForm}
+          defaultValues={toForm(settings.data)}
+          onSubmit={async (values, form) => {
+            const saved = await update.mutateAsync({
+              data: { mention: values.mention, digestHours: Number(values.digestHours) as 1 | 4 | 24 },
+            });
+            form.reset(toForm(saved));
+            await refresh();
+            toast.success("Mention emails saved");
+          }}
+        >
+          <AppRadioCardsField name="mention" label="Email me" options={MENTION_OPTIONS} className="sm:grid-cols-3" />
+          <DigestInterval />
+          <AppSubmitButton className="justify-self-start">Save</AppSubmitButton>
+        </AppForm>
+      )}
+    </SettingsSection>
   );
 }
 

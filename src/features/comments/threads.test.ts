@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { SpecColumn, ThreadRead } from "@/api/generated/models";
-import { countByTarget, filterThreads, targetKey, targetLabel } from "./threads";
+import { countByTarget, filterThreads, replyTo, targetKey, targetLabel } from "./threads";
 
 const thread = (id: string, rowId: string, columnId: string | null, resolved = false): ThreadRead => ({
   id,
@@ -44,5 +44,29 @@ describe("comment threads", () => {
     expect(targetLabel(version, { rowId: "r2", columnId: "der" })).toBe("Row 2 (EVID) · Derivation");
     expect(targetLabel(version, { rowId: "r1", columnId: null })).toBe("Row 1 (ID)");
     expect(targetLabel(version, { rowId: "gone", columnId: null })).toBe("Deleted row");
+  });
+});
+
+describe("replyTo", () => {
+  const person = (userId: string) => ({ userId, name: userId.toUpperCase(), email: `${userId}@example.com` });
+  const withComments = (...authors: (string | null)[]): ThreadRead => ({
+    ...thread("t", "r1", null),
+    comments: authors.map((author, index) => ({
+      id: `c${index}`,
+      author: author ? person(author) : null,
+      body: "…",
+      createdAt: "2026-11-23T10:00:00Z",
+      editedAt: null,
+    })),
+  });
+
+  it("answers the latest comment that isn't yours", () => {
+    expect(replyTo(withComments("ann", "ben", "me"), "me")?.userId).toBe("ben");
+    expect(replyTo(withComments("me", "ann"), "me")?.userId).toBe("ann");
+  });
+
+  it("mentions nobody when every comment is yours or their account is gone", () => {
+    expect(replyTo(withComments("me", "me"), "me")).toBeNull();
+    expect(replyTo(withComments(null), "me")).toBeNull();
   });
 });

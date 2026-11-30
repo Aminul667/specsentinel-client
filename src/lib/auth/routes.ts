@@ -6,23 +6,10 @@
  */
 
 /** Sign-in/sign-up pages: signed-in users are sent away from them. */
-export const AUTH_ROUTES = [
-  "/login",
-  "/register",
-  "/verify-email",
-  "/forgot-password",
-  "/reset-password",
-] as const;
+const AUTH_ROUTES = ["/login", "/register", "/verify-email", "/forgot-password", "/reset-password"] as const;
 
 /** The signed-in area: signed-out visitors are sent to /login?next=... */
-export const PROTECTED_PREFIXES = [
-  "/dashboard",
-  "/projects",
-  "/studies",
-  "/specs",
-  "/settings",
-  "/admin",
-] as const;
+const PROTECTED_PREFIXES = ["/dashboard", "/projects", "/studies", "/specs", "/settings", "/admin"] as const;
 
 export const SIGN_IN_PATH = "/login";
 
@@ -33,8 +20,7 @@ export const SIGN_IN_PATH = "/login";
  */
 export const SESSION_HINT_COOKIE = "signedIn";
 
-const matches = (pathname: string, route: string) =>
-  pathname === route || pathname.startsWith(`${route}/`);
+const matches = (pathname: string, route: string) => pathname === route || pathname.startsWith(`${route}/`);
 
 export function isAuthRoute(pathname: string): boolean {
   return AUTH_ROUTES.some((route) => matches(pathname, route));

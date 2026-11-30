@@ -24,6 +24,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  BodyUsersUploadMyImage,
   CurrentUser,
   ErrorResponse,
   PageUserRead,
@@ -148,6 +149,162 @@ export const useUsersUpdateMe = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getUsersUpdateMeMutationOptions(options), queryClient);
+    }
+    export const getUsersUploadMyImageUrl = () => {
+
+
+
+
+  return `/v1/users/me/image`
+}
+
+/**
+ * Upload your profile image (JPEG, PNG or WebP, up to 5 MB).
+ *
+ * It's cropped to a square, shrunk to 256x256 and stored; it replaces the one you had.
+ * @summary Upload My Image
+ */
+export const usersUploadMyImage = async (bodyUsersUploadMyImage: BodyUsersUploadMyImage, options?: Parameters<typeof apiFetch>[1]): Promise<CurrentUser> => {
+    const formData = new FormData();
+formData.append(`file`, bodyUsersUploadMyImage.file);
+
+  return apiFetch<CurrentUser>(getUsersUploadMyImageUrl(),
+  {
+    ...options,
+    method: 'PUT'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+
+export const getUsersUploadMyImageMutationKey = () => ['usersUploadMyImage'] as const;
+
+export const getUsersUploadMyImageMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersUploadMyImage>>, TError,UsersUploadMyImageMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof usersUploadMyImage>>, TError,UsersUploadMyImageMutationVariables, TContext> => {
+
+const mutationKey = getUsersUploadMyImageMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof usersUploadMyImage>>, UsersUploadMyImageMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  usersUploadMyImage(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UsersUploadMyImageMutationResult = NonNullable<Awaited<ReturnType<typeof usersUploadMyImage>>>
+    export type UsersUploadMyImageMutationBody = BodyUsersUploadMyImage
+    export type UsersUploadMyImageMutationError = ErrorType<ErrorResponse>
+    export type UsersUploadMyImageMutationVariables = {data: BodyUsersUploadMyImage}
+
+    /**
+ * Upload your profile image (JPEG, PNG or WebP, up to 5 MB).
+ *
+ * It's cropped to a square, shrunk to 256x256 and stored; it replaces the one you had.
+ * @summary Upload My Image
+ */
+export const useUsersUploadMyImage = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersUploadMyImage>>, TError,UsersUploadMyImageMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof usersUploadMyImage>>,
+        TError,
+        UsersUploadMyImageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUsersUploadMyImageMutationOptions(options), queryClient);
+    }
+    export const getUsersRemoveMyImageUrl = () => {
+
+
+
+
+  return `/v1/users/me/image`
+}
+
+/**
+ * Remove your profile image: your initials show instead.
+ * @summary Remove My Image
+ */
+export const usersRemoveMyImage = async ( options?: Parameters<typeof apiFetch>[1]): Promise<CurrentUser> => {
+
+  return apiFetch<CurrentUser>(getUsersRemoveMyImageUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getUsersRemoveMyImageMutationKey = () => ['usersRemoveMyImage'] as const;
+
+export const getUsersRemoveMyImageMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersRemoveMyImage>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof usersRemoveMyImage>>, TError,void, TContext> => {
+
+const mutationKey = getUsersRemoveMyImageMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof usersRemoveMyImage>>, void> = () => {
+
+
+          return  usersRemoveMyImage(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UsersRemoveMyImageMutationResult = NonNullable<Awaited<ReturnType<typeof usersRemoveMyImage>>>
+
+    export type UsersRemoveMyImageMutationError = ErrorType<ErrorResponse>
+
+
+    /**
+ * Remove your profile image: your initials show instead.
+ * @summary Remove My Image
+ */
+export const useUsersRemoveMyImage = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersRemoveMyImage>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof usersRemoveMyImage>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getUsersRemoveMyImageMutationOptions(options), queryClient);
     }
     export const getUsersListUsersUrl = (params?: UsersListUsersParams,) => {
   const normalizedParams = new URLSearchParams();

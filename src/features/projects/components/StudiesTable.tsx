@@ -1,6 +1,6 @@
 "use client";
 
-import { Archive, ExternalLink, FlaskConical, Pencil, Plus, Trash2 } from "lucide-react";
+import { Archive, ExternalLink, FlaskConical, Pencil, Plus, Trash2, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -25,9 +25,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ShareDialog } from "@/features/sharing/components/ShareDialog";
 import { RoleBadge } from "@/features/specs/components/Badges";
 import { formatDate } from "@/lib/format";
 import { useRefreshProjectData } from "../hooks/useRefreshProjectData";
+import { StudyStatusToggle } from "./StatusToggle";
 import { CreateStudyDialog, EditStudyDialog } from "./StudyFormDialog";
 
 const SORTS = { number: "asc", specCount: "desc", updatedAt: "desc" } as const;
@@ -37,6 +39,7 @@ const COLUMNS = {
   study: "w-full max-w-0 py-3 pl-4 whitespace-normal",
   phase: "hidden md:table-cell",
   specs: "hidden text-right sm:table-cell",
+  status: "hidden sm:table-cell",
   role: "hidden lg:table-cell",
   updated: "hidden sm:table-cell",
   actions: "w-12 pr-4 text-right",
@@ -51,6 +54,7 @@ export function StudiesTable({ project }: { project: ProjectRead }) {
 
   const [editing, setEditing] = useState<StudyRead | null>(null);
   const [deleting, setDeleting] = useState<StudyRead | null>(null);
+  const [sharing, setSharing] = useState<StudyRead | null>(null);
   const remove = useStudiesDeleteStudy();
   const refresh = useRefreshProjectData();
 
@@ -106,6 +110,7 @@ export function StudiesTable({ project }: { project: ProjectRead }) {
                   className={COLUMNS.specs}
                   {...sortProps}
                 />
+                <TableHead className={`${COLUMNS.status} text-muted-foreground`}>Status</TableHead>
                 <TableHead className={`${COLUMNS.role} text-muted-foreground`}>Your role</TableHead>
                 <SortableTableHead label="Updated" sortKey="updatedAt" className={COLUMNS.updated} {...sortProps} />
                 <TableHead className={COLUMNS.actions}>
@@ -123,6 +128,7 @@ export function StudiesTable({ project }: { project: ProjectRead }) {
                     study={study}
                     onOpen={() => router.push(`/studies/${study.id}`)}
                     onEdit={() => setEditing(study)}
+                    onShare={() => setSharing(study)}
                     onDelete={() => setDeleting(study)}
                   />
                 ))
@@ -133,6 +139,18 @@ export function StudiesTable({ project }: { project: ProjectRead }) {
       )}
 
       {editing && <EditStudyDialog study={editing} open onOpenChange={(open) => !open && setEditing(null)} />}
+      {sharing && (
+        <ShareDialog
+          place="studies"
+          placeId={sharing.id}
+          placeLabel={`study ${sharing.number}`}
+          inheritedNote={`People with access to project ${project.code} also have access to this study.`}
+          afterLeaveHref={`/projects/${project.id}`}
+          canShare={sharing.permissions.includes("share")}
+          open
+          onOpenChange={(open) => !open && setSharing(null)}
+        />
+      )}
       {deleting && (
         <ConfirmDeleteDialog
           thing={`study ${deleting.number}`}
@@ -150,9 +168,15 @@ export function StudiesTable({ project }: { project: ProjectRead }) {
   );
 }
 
-type StudyRowProps = { study: StudyRead; onOpen: () => void; onEdit: () => void; onDelete: () => void };
+type StudyRowProps = {
+  study: StudyRead;
+  onOpen: () => void;
+  onEdit: () => void;
+  onShare: () => void;
+  onDelete: () => void;
+};
 
-function StudyRow({ study, onOpen, onEdit, onDelete }: StudyRowProps) {
+function StudyRow({ study, onOpen, onEdit, onShare, onDelete }: StudyRowProps) {
   const can = (permission: string) => study.permissions.includes(permission);
   const specs = `${study.specCount} ${study.specCount === 1 ? "specification" : "specifications"}`;
 
@@ -173,6 +197,9 @@ function StudyRow({ study, onOpen, onEdit, onDelete }: StudyRowProps) {
         {study.phase ?? <span aria-label="No phase">—</span>}
       </TableCell>
       <TableCell className={`${COLUMNS.specs} tabular-nums`}>{study.specCount}</TableCell>
+      <TableCell className={COLUMNS.status}>
+        <StudyStatusToggle study={study} canChange={study.myRole === "owner" && study.project.status !== "completed"} />
+      </TableCell>
       <TableCell className={COLUMNS.role}>
         <RoleBadge role={study.myRole} innerAccess={study.innerAccess} level="study" />
       </TableCell>
@@ -189,6 +216,13 @@ function StudyRow({ study, onOpen, onEdit, onDelete }: StudyRowProps) {
             <DropdownMenuItem onSelect={onEdit}>
               <Pencil aria-hidden />
               Edit
+            </DropdownMenuItem>
+          )}
+          {/* Owners share; other members see who has access (as the page's button) */}
+          {can("view") && (
+            <DropdownMenuItem onSelect={onShare}>
+              <Users aria-hidden />
+              {can("share") ? "Share" : "People"}
             </DropdownMenuItem>
           )}
           <DropdownMenuItem disabled>

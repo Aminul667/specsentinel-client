@@ -16,3 +16,12 @@ export function formatDate(iso: string): string {
 export function formatDateTime(iso: string): string {
   return DATE_TIME.format(new Date(iso));
 }
+
+/**
+ * The name to greet someone by: the first word of their name, skipping a short abbreviation
+ * in front ("Md. Aminul Islam" → "Aminul", "Dr. Ann Lee" → "Ann").
+ */
+export function firstNameOf(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  return words.find((word) => !/^\p{L}{1,3}\.$/u.test(word)) ?? words[0] ?? name;
+}

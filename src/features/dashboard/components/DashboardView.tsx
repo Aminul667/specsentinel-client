@@ -16,6 +16,7 @@ import { useMe } from "@/features/auth/hooks/useMe";
 import { CreateProjectDialog } from "@/features/projects/components/ProjectFormDialog";
 import { SpecRow } from "@/features/projects/components/StudyView";
 import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
+import { firstNameOf } from "@/lib/format";
 import { InvitationsCard } from "./InvitationsCard";
 import { WaitingReviewsCard } from "./WaitingReviewsCard";
 
@@ -23,7 +24,7 @@ export function DashboardView() {
   const { data: user } = useMe();
   if (!user) return <DashboardSkeleton />;
 
-  const firstName = user.name.trim().split(/\s+/)[0] ?? user.name;
+  const firstName = firstNameOf(user.name);
 
   return (
     <div className="mx-auto grid w-full max-w-5xl gap-6">

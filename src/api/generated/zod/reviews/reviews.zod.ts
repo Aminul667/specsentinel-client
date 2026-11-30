@@ -16,19 +16,20 @@ export const ReviewsListWaitingReviewsResponseItem = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
   "id": zod.uuid(),
   "number": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),
@@ -117,6 +118,8 @@ export const reviewsSubmitForReviewResponseColumnsItemOptionsItemMax = 40;
 
 export const reviewsSubmitForReviewResponseColumnsItemOptionsMax = 30;
 
+export const reviewsSubmitForReviewResponseColumnsItemValuesFromDefault = `own`;
+export const reviewsSubmitForReviewResponseColumnsItemValuesColumnOneRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const reviewsSubmitForReviewResponseColumnsItemLockedDefault = false;
 export const reviewsSubmitForReviewResponseColumnsItemWidthOneMin = 80;
 export const reviewsSubmitForReviewResponseColumnsItemWidthOneMax = 800;
@@ -154,8 +157,10 @@ export const ReviewsSubmitForReviewResponse = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.string().regex(reviewsSubmitForReviewResponseColumnsItemIdRegExp),
   "name": zod.string().min(1).max(reviewsSubmitForReviewResponseColumnsItemNameMax),
-  "type": zod.enum(['text', 'status', 'rich_text']).default(reviewsSubmitForReviewResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "type": zod.enum(['text', 'list', 'rich_text']).default(reviewsSubmitForReviewResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
   "options": zod.array(zod.string().min(1).max(reviewsSubmitForReviewResponseColumnsItemOptionsItemMax)).max(reviewsSubmitForReviewResponseColumnsItemOptionsMax),
+  "valuesFrom": zod.enum(['own', 'sources', 'column']).default(reviewsSubmitForReviewResponseColumnsItemValuesFromDefault).describe('Where a list column\'s values come from.'),
+  "valuesColumn": zod.union([zod.string().regex(reviewsSubmitForReviewResponseColumnsItemValuesColumnOneRegExp),zod.null()]),
   "locked": zod.boolean().default(reviewsSubmitForReviewResponseColumnsItemLockedDefault),
   "width": zod.union([zod.int().min(reviewsSubmitForReviewResponseColumnsItemWidthOneMin).max(reviewsSubmitForReviewResponseColumnsItemWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
@@ -170,19 +175,20 @@ export const ReviewsSubmitForReviewResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
   "id": zod.uuid(),
   "number": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),
@@ -253,6 +259,8 @@ export const reviewsWithdrawReviewResponseColumnsItemOptionsItemMax = 40;
 
 export const reviewsWithdrawReviewResponseColumnsItemOptionsMax = 30;
 
+export const reviewsWithdrawReviewResponseColumnsItemValuesFromDefault = `own`;
+export const reviewsWithdrawReviewResponseColumnsItemValuesColumnOneRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const reviewsWithdrawReviewResponseColumnsItemLockedDefault = false;
 export const reviewsWithdrawReviewResponseColumnsItemWidthOneMin = 80;
 export const reviewsWithdrawReviewResponseColumnsItemWidthOneMax = 800;
@@ -290,8 +298,10 @@ export const ReviewsWithdrawReviewResponse = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.string().regex(reviewsWithdrawReviewResponseColumnsItemIdRegExp),
   "name": zod.string().min(1).max(reviewsWithdrawReviewResponseColumnsItemNameMax),
-  "type": zod.enum(['text', 'status', 'rich_text']).default(reviewsWithdrawReviewResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "type": zod.enum(['text', 'list', 'rich_text']).default(reviewsWithdrawReviewResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
   "options": zod.array(zod.string().min(1).max(reviewsWithdrawReviewResponseColumnsItemOptionsItemMax)).max(reviewsWithdrawReviewResponseColumnsItemOptionsMax),
+  "valuesFrom": zod.enum(['own', 'sources', 'column']).default(reviewsWithdrawReviewResponseColumnsItemValuesFromDefault).describe('Where a list column\'s values come from.'),
+  "valuesColumn": zod.union([zod.string().regex(reviewsWithdrawReviewResponseColumnsItemValuesColumnOneRegExp),zod.null()]),
   "locked": zod.boolean().default(reviewsWithdrawReviewResponseColumnsItemLockedDefault),
   "width": zod.union([zod.int().min(reviewsWithdrawReviewResponseColumnsItemWidthOneMin).max(reviewsWithdrawReviewResponseColumnsItemWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
@@ -306,19 +316,20 @@ export const ReviewsWithdrawReviewResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
   "id": zod.uuid(),
   "number": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),
@@ -398,6 +409,8 @@ export const reviewsDecideReviewResponseColumnsItemOptionsItemMax = 40;
 
 export const reviewsDecideReviewResponseColumnsItemOptionsMax = 30;
 
+export const reviewsDecideReviewResponseColumnsItemValuesFromDefault = `own`;
+export const reviewsDecideReviewResponseColumnsItemValuesColumnOneRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const reviewsDecideReviewResponseColumnsItemLockedDefault = false;
 export const reviewsDecideReviewResponseColumnsItemWidthOneMin = 80;
 export const reviewsDecideReviewResponseColumnsItemWidthOneMax = 800;
@@ -435,8 +448,10 @@ export const ReviewsDecideReviewResponse = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.string().regex(reviewsDecideReviewResponseColumnsItemIdRegExp),
   "name": zod.string().min(1).max(reviewsDecideReviewResponseColumnsItemNameMax),
-  "type": zod.enum(['text', 'status', 'rich_text']).default(reviewsDecideReviewResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "type": zod.enum(['text', 'list', 'rich_text']).default(reviewsDecideReviewResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
   "options": zod.array(zod.string().min(1).max(reviewsDecideReviewResponseColumnsItemOptionsItemMax)).max(reviewsDecideReviewResponseColumnsItemOptionsMax),
+  "valuesFrom": zod.enum(['own', 'sources', 'column']).default(reviewsDecideReviewResponseColumnsItemValuesFromDefault).describe('Where a list column\'s values come from.'),
+  "valuesColumn": zod.union([zod.string().regex(reviewsDecideReviewResponseColumnsItemValuesColumnOneRegExp),zod.null()]),
   "locked": zod.boolean().default(reviewsDecideReviewResponseColumnsItemLockedDefault),
   "width": zod.union([zod.int().min(reviewsDecideReviewResponseColumnsItemWidthOneMin).max(reviewsDecideReviewResponseColumnsItemWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
@@ -451,19 +466,20 @@ export const ReviewsDecideReviewResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
   "id": zod.uuid(),
   "number": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),

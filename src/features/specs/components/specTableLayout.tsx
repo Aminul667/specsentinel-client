@@ -8,6 +8,7 @@ import { TableZoomControls, useTableZoom } from "@/components/shared/data-table/
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { COLUMN_TYPES } from "../columnTypes";
+import { cellValues, type ListChoices } from "../lists";
 import { ROW_NUMBER_COLUMN } from "../content";
 import { RichTextView } from "../richText";
 
@@ -82,19 +83,30 @@ export function ColumnHeader({ column, title, children }: ColumnHeaderProps) {
   );
 }
 
-/** A cell's value as shown in the table: text (first line), rich text formatted, a status as a badge. */
-export function CellValue({ column, value }: { column: SpecColumn; value: string }) {
-  if (column.type === "status") {
-    if (!value) return null;
-    const known = column.options.includes(value);
+type CellValueProps = { column: SpecColumn; choices: ListChoices | null; value: string };
+
+/**
+ * A cell's value as shown in the table: text (first line), rich text formatted, a list cell's
+ * values as badges (marked when not in the list).
+ */
+export function CellValue({ column, choices, value }: CellValueProps) {
+  if (choices) {
     return (
-      <Badge
-        variant="outline"
-        className={cn("max-w-full", !known && "border-dashed border-destructive/60 text-destructive")}
-        title={known ? undefined : "Not one of this column's values"}
-      >
-        <span className="truncate">{value}</span>
-      </Badge>
+      <span className="flex flex-wrap gap-1">
+        {cellValues(value, choices.multiple).map((item) => {
+          const known = choices.values.includes(item);
+          return (
+            <Badge
+              key={item}
+              variant="outline"
+              className={cn("max-w-full", !known && "border-dashed border-destructive/60 text-destructive")}
+              title={known ? undefined : "Not in this column's list"}
+            >
+              <span className="truncate">{item}</span>
+            </Badge>
+          );
+        })}
+      </span>
     );
   }
   if (column.type === "rich_text") {

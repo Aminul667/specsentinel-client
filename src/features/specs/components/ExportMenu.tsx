@@ -17,7 +17,7 @@ import {
 import { apiDownload } from "@/lib/api/fetcher";
 import { getApiErrorMessage } from "@/lib/api/getApiErrorMessage";
 
-export const EXPORT_FORMATS: { format: ExportFormat; label: string; hint: string; icon: LucideIcon }[] = [
+const EXPORT_FORMATS: { format: ExportFormat; label: string; hint: string; icon: LucideIcon }[] = [
   { format: "xlsx", label: "Excel", hint: "The table to work from", icon: FileSpreadsheet },
   { format: "docx", label: "Word", hint: "The document to read and edit", icon: FileText },
   { format: "pdf", label: "PDF", hint: "To read, print or file as it is", icon: FileDown },
@@ -60,12 +60,12 @@ export function ExportMenuItems(props: ExportTarget) {
   );
 }
 
-/** The version page's Export button, with the formats in a menu. */
+/** The version page's Export button (always the default teal one), with the formats in a menu. */
 export function ExportButton(props: ExportTarget) {
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline">
+        <Button>
           <Download aria-hidden />
           Export
           <ChevronDown aria-hidden />

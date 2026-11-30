@@ -13,8 +13,10 @@ type PanelState = { open: boolean; target: CommentTarget | null };
 /**
  * A version's comments for a page showing its table (the version page, the editor): the
  * threads, counts per cell and row, and the side panel with what opens it.
- * Render `panel` once on the page. A link with `?thread=<id>` (e.g. from a mention email)
- * opens the panel on that thread until the panel is used. Reads the URL: use inside <Suspense>.
+ * Render `panel` once on the page. A link with `?thread=<id>` (e.g. from a notification or a
+ * mention email) opens the panel on that thread, and the table scrolls to its cell or row and
+ * outlines it, until the panel is used; following another such link does it again. Reads the
+ * URL: use inside <Suspense>.
  */
 export function useVersionComments(version: SpecVersionRead) {
   const specId = version.spec.id;
@@ -22,6 +24,12 @@ export function useVersionComments(version: SpecVersionRead) {
   // null until the panel is used: until then, a linked thread decides what it shows
   const [chosen, setChosen] = useState<PanelState | null>(null);
   const linkedId = useSearchParams().get("thread");
+  // Another linked thread (a notification clicked while on this page): it decides again
+  const [seenLinkedId, setSeenLinkedId] = useState(linkedId);
+  if (linkedId !== seenLinkedId) {
+    setSeenLinkedId(linkedId);
+    setChosen(null);
+  }
   const linked = chosen === null && linkedId ? threads?.find((thread) => thread.id === linkedId) : undefined;
   const state: PanelState =
     chosen ??
@@ -39,6 +47,8 @@ export function useVersionComments(version: SpecVersionRead) {
     canComment: version.permissions.includes("comment"),
     /** The cell or row the open panel shows (to highlight it). */
     selected: state.open ? state.target : null,
+    /** The cell or row of a linked thread (`?thread=`): scrolled to and outlined. */
+    linked: linked ? { rowId: linked.rowId, columnId: linked.columnId } : null,
     openPanel,
     /** Class for the page's main column: room for the open panel beside it (none when closed). */
     roomForPanel: state.open ? ROOM_FOR_PANEL : undefined,

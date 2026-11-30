@@ -8,6 +8,8 @@ const column = (id: string, type: SpecColumn["type"] = "text"): SpecColumn => ({
   name: id,
   type,
   options: [],
+  valuesFrom: "own",
+  valuesColumn: null,
   locked: false,
   width: null,
 });

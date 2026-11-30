@@ -13,7 +13,7 @@ type CommentFormProps = {
   /** Who can be @mentioned. */
   people: PersonRead[];
   defaultBody?: string;
-  /** Already mentioned (when editing). */
+  /** Already mentioned (when editing, or the person a reply answers). */
   defaultMentions?: PersonRead[];
   placeholder?: string;
   /** Throw to show the error; the form empties after it succeeds. */

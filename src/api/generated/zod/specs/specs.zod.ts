@@ -8,7 +8,7 @@ import * as zod from 'zod';
 
 
 /**
- * The specifications you can see in a study.
+ * The specifications you can see in a study, each with its versions (newest first).
  * @summary List Specs
  */
 export const SpecsListSpecsParams = zod.object({
@@ -19,61 +19,86 @@ export const SpecsListSpecsResponseItem = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
   "id": zod.uuid(),
   "number": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),
   "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "profile": zod.string(),
+  "versions": zod.array(zod.object({
+  "number": zod.int(),
+  "label": zod.string(),
+  "status": zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),
+  "datasetName": zod.union([zod.string(),zod.null()]),
+  "datasetFormat": zod.union([zod.string(),zod.null()]),
+  "sourceCount": zod.int(),
+  "columnCount": zod.int(),
+  "rowCount": zod.int(),
+  "createdBy": zod.union([zod.string(),zod.null()]),
+  "changeNote": zod.union([zod.string(),zod.null()]).optional(),
+  "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true})
+})),
+  "newVersionBlocked": zod.union([zod.string(),zod.null()])
 })
 export const SpecsListSpecsResponse = zod.array(SpecsListSpecsResponseItem)
 
 /**
- * Create a specification in a study: one per dataset type. It has no versions yet.
+ * Create a specification in a study: its name and first version's number (spec-1001, 1).
+ *
+ * It has no versions yet; its versions' names (spec-1001-v1) must be unique in the study.
  * @summary Create Spec
  */
 export const SpecsCreateSpecParams = zod.object({
   "study_id": zod.uuid()
 })
 
-export const specsCreateSpecBodyCustomNameOneMax = 200;
+export const specsCreateSpecBodyNameMax = 80;
+
+
+export const specsCreateSpecBodyNameRegExp = new RegExp('^[A-Za-z0-9._-]+$');
+export const specsCreateSpecBodyStartVersionDefault = 1;
+export const specsCreateSpecBodyStartVersionMax = 999;
 
 
 
 export const SpecsCreateSpecBody = zod.object({
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string().max(specsCreateSpecBodyCustomNameOneMax),zod.null()]).optional()
-})
+  "name": zod.string().min(1).max(specsCreateSpecBodyNameMax).regex(specsCreateSpecBodyNameRegExp),
+  "startVersion": zod.int().min(1).max(specsCreateSpecBodyStartVersionMax).default(specsCreateSpecBodyStartVersionDefault)
+}).describe('A new specification: its name and its first version\'s number (spec-1001 and 1 make\nspec-1001-v1). Its versions\' names must be unique in the study.')
 
 export const SpecsCreateSpecResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
   "id": zod.uuid(),
   "number": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),
@@ -114,19 +139,20 @@ export const SpecsRecentSpecsResponseItem = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
   "id": zod.uuid(),
   "number": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),
@@ -147,19 +173,20 @@ export const SpecsGetSpecResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
   "id": zod.uuid(),
   "number": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),
@@ -184,38 +211,41 @@ export const SpecsGetSpecResponse = zod.object({
 })
 
 /**
- * Change a specification's custom name (needs edit permission).
+ * Rename a specification (needs edit permission); its versions' names follow.
  * @summary Update Spec
  */
 export const SpecsUpdateSpecParams = zod.object({
   "spec_id": zod.uuid()
 })
 
-export const specsUpdateSpecBodyCustomNameOneMax = 200;
+export const specsUpdateSpecBodyNameOneMax = 80;
 
+
+export const specsUpdateSpecBodyNameOneRegExp = new RegExp('^[A-Za-z0-9._-]+$');
 
 
 export const SpecsUpdateSpecBody = zod.object({
-  "customName": zod.union([zod.string().max(specsUpdateSpecBodyCustomNameOneMax),zod.null()]).optional()
-}).describe('Send null or "" to remove the custom name. The dataset type can\'t change.')
+  "name": zod.union([zod.string().min(1).max(specsUpdateSpecBodyNameOneMax).regex(specsUpdateSpecBodyNameOneRegExp),zod.null()]).optional()
+}).describe('Rename it (every version\'s name follows).')
 
 export const SpecsUpdateSpecResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
   "id": zod.uuid(),
   "number": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),
@@ -299,6 +329,8 @@ export const specsCreateVersionResponseColumnsItemOptionsItemMax = 40;
 
 export const specsCreateVersionResponseColumnsItemOptionsMax = 30;
 
+export const specsCreateVersionResponseColumnsItemValuesFromDefault = `own`;
+export const specsCreateVersionResponseColumnsItemValuesColumnOneRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const specsCreateVersionResponseColumnsItemLockedDefault = false;
 export const specsCreateVersionResponseColumnsItemWidthOneMin = 80;
 export const specsCreateVersionResponseColumnsItemWidthOneMax = 800;
@@ -336,8 +368,10 @@ export const SpecsCreateVersionResponse = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.string().regex(specsCreateVersionResponseColumnsItemIdRegExp),
   "name": zod.string().min(1).max(specsCreateVersionResponseColumnsItemNameMax),
-  "type": zod.enum(['text', 'status', 'rich_text']).default(specsCreateVersionResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "type": zod.enum(['text', 'list', 'rich_text']).default(specsCreateVersionResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
   "options": zod.array(zod.string().min(1).max(specsCreateVersionResponseColumnsItemOptionsItemMax)).max(specsCreateVersionResponseColumnsItemOptionsMax),
+  "valuesFrom": zod.enum(['own', 'sources', 'column']).default(specsCreateVersionResponseColumnsItemValuesFromDefault).describe('Where a list column\'s values come from.'),
+  "valuesColumn": zod.union([zod.string().regex(specsCreateVersionResponseColumnsItemValuesColumnOneRegExp),zod.null()]),
   "locked": zod.boolean().default(specsCreateVersionResponseColumnsItemLockedDefault),
   "width": zod.union([zod.int().min(specsCreateVersionResponseColumnsItemWidthOneMin).max(specsCreateVersionResponseColumnsItemWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
@@ -352,19 +386,20 @@ export const SpecsCreateVersionResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
   "id": zod.uuid(),
   "number": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),
@@ -431,6 +466,8 @@ export const specsStartNextVersionResponseColumnsItemOptionsItemMax = 40;
 
 export const specsStartNextVersionResponseColumnsItemOptionsMax = 30;
 
+export const specsStartNextVersionResponseColumnsItemValuesFromDefault = `own`;
+export const specsStartNextVersionResponseColumnsItemValuesColumnOneRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const specsStartNextVersionResponseColumnsItemLockedDefault = false;
 export const specsStartNextVersionResponseColumnsItemWidthOneMin = 80;
 export const specsStartNextVersionResponseColumnsItemWidthOneMax = 800;
@@ -468,8 +505,10 @@ export const SpecsStartNextVersionResponse = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.string().regex(specsStartNextVersionResponseColumnsItemIdRegExp),
   "name": zod.string().min(1).max(specsStartNextVersionResponseColumnsItemNameMax),
-  "type": zod.enum(['text', 'status', 'rich_text']).default(specsStartNextVersionResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "type": zod.enum(['text', 'list', 'rich_text']).default(specsStartNextVersionResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
   "options": zod.array(zod.string().min(1).max(specsStartNextVersionResponseColumnsItemOptionsItemMax)).max(specsStartNextVersionResponseColumnsItemOptionsMax),
+  "valuesFrom": zod.enum(['own', 'sources', 'column']).default(specsStartNextVersionResponseColumnsItemValuesFromDefault).describe('Where a list column\'s values come from.'),
+  "valuesColumn": zod.union([zod.string().regex(specsStartNextVersionResponseColumnsItemValuesColumnOneRegExp),zod.null()]),
   "locked": zod.boolean().default(specsStartNextVersionResponseColumnsItemLockedDefault),
   "width": zod.union([zod.int().min(specsStartNextVersionResponseColumnsItemWidthOneMin).max(specsStartNextVersionResponseColumnsItemWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
@@ -484,19 +523,20 @@ export const SpecsStartNextVersionResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
   "id": zod.uuid(),
   "number": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),
@@ -581,6 +621,8 @@ export const specsGetVersionResponseColumnsItemOptionsItemMax = 40;
 
 export const specsGetVersionResponseColumnsItemOptionsMax = 30;
 
+export const specsGetVersionResponseColumnsItemValuesFromDefault = `own`;
+export const specsGetVersionResponseColumnsItemValuesColumnOneRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const specsGetVersionResponseColumnsItemLockedDefault = false;
 export const specsGetVersionResponseColumnsItemWidthOneMin = 80;
 export const specsGetVersionResponseColumnsItemWidthOneMax = 800;
@@ -618,8 +660,10 @@ export const SpecsGetVersionResponse = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.string().regex(specsGetVersionResponseColumnsItemIdRegExp),
   "name": zod.string().min(1).max(specsGetVersionResponseColumnsItemNameMax),
-  "type": zod.enum(['text', 'status', 'rich_text']).default(specsGetVersionResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "type": zod.enum(['text', 'list', 'rich_text']).default(specsGetVersionResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
   "options": zod.array(zod.string().min(1).max(specsGetVersionResponseColumnsItemOptionsItemMax)).max(specsGetVersionResponseColumnsItemOptionsMax),
+  "valuesFrom": zod.enum(['own', 'sources', 'column']).default(specsGetVersionResponseColumnsItemValuesFromDefault).describe('Where a list column\'s values come from.'),
+  "valuesColumn": zod.union([zod.string().regex(specsGetVersionResponseColumnsItemValuesColumnOneRegExp),zod.null()]),
   "locked": zod.boolean().default(specsGetVersionResponseColumnsItemLockedDefault),
   "width": zod.union([zod.int().min(specsGetVersionResponseColumnsItemWidthOneMin).max(specsGetVersionResponseColumnsItemWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
@@ -634,19 +678,20 @@ export const SpecsGetVersionResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
   "id": zod.uuid(),
   "number": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),
@@ -720,6 +765,8 @@ export const specsCompareVersionsResponseColumnsItemColumnOptionsItemMax = 40;
 
 export const specsCompareVersionsResponseColumnsItemColumnOptionsMax = 30;
 
+export const specsCompareVersionsResponseColumnsItemColumnValuesFromDefault = `own`;
+export const specsCompareVersionsResponseColumnsItemColumnValuesColumnOneRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const specsCompareVersionsResponseColumnsItemColumnLockedDefault = false;
 export const specsCompareVersionsResponseColumnsItemColumnWidthOneMin = 80;
 export const specsCompareVersionsResponseColumnsItemColumnWidthOneMax = 800;
@@ -764,8 +811,10 @@ export const SpecsCompareVersionsResponse = zod.object({
   "column": zod.object({
   "id": zod.string().regex(specsCompareVersionsResponseColumnsItemColumnIdRegExp),
   "name": zod.string().min(1).max(specsCompareVersionsResponseColumnsItemColumnNameMax),
-  "type": zod.enum(['text', 'status', 'rich_text']).default(specsCompareVersionsResponseColumnsItemColumnTypeDefault).describe('What a column holds. New columns are text.'),
+  "type": zod.enum(['text', 'list', 'rich_text']).default(specsCompareVersionsResponseColumnsItemColumnTypeDefault).describe('What a column holds. New columns are text.'),
   "options": zod.array(zod.string().min(1).max(specsCompareVersionsResponseColumnsItemColumnOptionsItemMax)).max(specsCompareVersionsResponseColumnsItemColumnOptionsMax),
+  "valuesFrom": zod.enum(['own', 'sources', 'column']).default(specsCompareVersionsResponseColumnsItemColumnValuesFromDefault).describe('Where a list column\'s values come from.'),
+  "valuesColumn": zod.union([zod.string().regex(specsCompareVersionsResponseColumnsItemColumnValuesColumnOneRegExp),zod.null()]),
   "locked": zod.boolean().default(specsCompareVersionsResponseColumnsItemColumnLockedDefault),
   "width": zod.union([zod.int().min(specsCompareVersionsResponseColumnsItemColumnWidthOneMin).max(specsCompareVersionsResponseColumnsItemColumnWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.'),
@@ -849,6 +898,8 @@ export const specsUpdateOutputResponseColumnsItemOptionsItemMax = 40;
 
 export const specsUpdateOutputResponseColumnsItemOptionsMax = 30;
 
+export const specsUpdateOutputResponseColumnsItemValuesFromDefault = `own`;
+export const specsUpdateOutputResponseColumnsItemValuesColumnOneRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const specsUpdateOutputResponseColumnsItemLockedDefault = false;
 export const specsUpdateOutputResponseColumnsItemWidthOneMin = 80;
 export const specsUpdateOutputResponseColumnsItemWidthOneMax = 800;
@@ -886,8 +937,10 @@ export const SpecsUpdateOutputResponse = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.string().regex(specsUpdateOutputResponseColumnsItemIdRegExp),
   "name": zod.string().min(1).max(specsUpdateOutputResponseColumnsItemNameMax),
-  "type": zod.enum(['text', 'status', 'rich_text']).default(specsUpdateOutputResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "type": zod.enum(['text', 'list', 'rich_text']).default(specsUpdateOutputResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
   "options": zod.array(zod.string().min(1).max(specsUpdateOutputResponseColumnsItemOptionsItemMax)).max(specsUpdateOutputResponseColumnsItemOptionsMax),
+  "valuesFrom": zod.enum(['own', 'sources', 'column']).default(specsUpdateOutputResponseColumnsItemValuesFromDefault).describe('Where a list column\'s values come from.'),
+  "valuesColumn": zod.union([zod.string().regex(specsUpdateOutputResponseColumnsItemValuesColumnOneRegExp),zod.null()]),
   "locked": zod.boolean().default(specsUpdateOutputResponseColumnsItemLockedDefault),
   "width": zod.union([zod.int().min(specsUpdateOutputResponseColumnsItemWidthOneMin).max(specsUpdateOutputResponseColumnsItemWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
@@ -902,19 +955,20 @@ export const SpecsUpdateOutputResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
   "id": zod.uuid(),
   "number": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),
@@ -1004,6 +1058,8 @@ export const specsUpdateSourcesResponseColumnsItemOptionsItemMax = 40;
 
 export const specsUpdateSourcesResponseColumnsItemOptionsMax = 30;
 
+export const specsUpdateSourcesResponseColumnsItemValuesFromDefault = `own`;
+export const specsUpdateSourcesResponseColumnsItemValuesColumnOneRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const specsUpdateSourcesResponseColumnsItemLockedDefault = false;
 export const specsUpdateSourcesResponseColumnsItemWidthOneMin = 80;
 export const specsUpdateSourcesResponseColumnsItemWidthOneMax = 800;
@@ -1041,8 +1097,10 @@ export const SpecsUpdateSourcesResponse = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.string().regex(specsUpdateSourcesResponseColumnsItemIdRegExp),
   "name": zod.string().min(1).max(specsUpdateSourcesResponseColumnsItemNameMax),
-  "type": zod.enum(['text', 'status', 'rich_text']).default(specsUpdateSourcesResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "type": zod.enum(['text', 'list', 'rich_text']).default(specsUpdateSourcesResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
   "options": zod.array(zod.string().min(1).max(specsUpdateSourcesResponseColumnsItemOptionsItemMax)).max(specsUpdateSourcesResponseColumnsItemOptionsMax),
+  "valuesFrom": zod.enum(['own', 'sources', 'column']).default(specsUpdateSourcesResponseColumnsItemValuesFromDefault).describe('Where a list column\'s values come from.'),
+  "valuesColumn": zod.union([zod.string().regex(specsUpdateSourcesResponseColumnsItemValuesColumnOneRegExp),zod.null()]),
   "locked": zod.boolean().default(specsUpdateSourcesResponseColumnsItemLockedDefault),
   "width": zod.union([zod.int().min(specsUpdateSourcesResponseColumnsItemWidthOneMin).max(specsUpdateSourcesResponseColumnsItemWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
@@ -1057,19 +1115,20 @@ export const SpecsUpdateSourcesResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
   "id": zod.uuid(),
   "number": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),
@@ -1126,6 +1185,8 @@ export const specsUpdateColumnsBodyColumnsItemOptionsItemMax = 40;
 
 export const specsUpdateColumnsBodyColumnsItemOptionsMax = 30;
 
+export const specsUpdateColumnsBodyColumnsItemValuesFromDefault = `own`;
+export const specsUpdateColumnsBodyColumnsItemValuesColumnOneRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const specsUpdateColumnsBodyColumnsItemLockedDefault = false;
 export const specsUpdateColumnsBodyColumnsItemWidthOneMin = 80;
 export const specsUpdateColumnsBodyColumnsItemWidthOneMax = 800;
@@ -1138,8 +1199,10 @@ export const SpecsUpdateColumnsBody = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.union([zod.string().regex(specsUpdateColumnsBodyColumnsItemIdOneRegExp),zod.null()]).optional(),
   "name": zod.string().min(1).max(specsUpdateColumnsBodyColumnsItemNameMax),
-  "type": zod.enum(['text', 'status', 'rich_text']).default(specsUpdateColumnsBodyColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "type": zod.enum(['text', 'list', 'rich_text']).default(specsUpdateColumnsBodyColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
   "options": zod.array(zod.string().min(1).max(specsUpdateColumnsBodyColumnsItemOptionsItemMax)).max(specsUpdateColumnsBodyColumnsItemOptionsMax).optional(),
+  "valuesFrom": zod.enum(['own', 'sources', 'column']).default(specsUpdateColumnsBodyColumnsItemValuesFromDefault).describe('Where a list column\'s values come from.'),
+  "valuesColumn": zod.union([zod.string().regex(specsUpdateColumnsBodyColumnsItemValuesColumnOneRegExp),zod.null()]).optional(),
   "locked": zod.boolean().default(specsUpdateColumnsBodyColumnsItemLockedDefault),
   "width": zod.union([zod.int().min(specsUpdateColumnsBodyColumnsItemWidthOneMin).max(specsUpdateColumnsBodyColumnsItemWidthOneMax),zod.null()]).optional()
 }).describe('A column as sent by the client: without an id it\'s new and gets one.')).max(specsUpdateColumnsBodyColumnsMax),
@@ -1168,6 +1231,8 @@ export const specsUpdateColumnsResponseColumnsItemOptionsItemMax = 40;
 
 export const specsUpdateColumnsResponseColumnsItemOptionsMax = 30;
 
+export const specsUpdateColumnsResponseColumnsItemValuesFromDefault = `own`;
+export const specsUpdateColumnsResponseColumnsItemValuesColumnOneRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const specsUpdateColumnsResponseColumnsItemLockedDefault = false;
 export const specsUpdateColumnsResponseColumnsItemWidthOneMin = 80;
 export const specsUpdateColumnsResponseColumnsItemWidthOneMax = 800;
@@ -1205,8 +1270,10 @@ export const SpecsUpdateColumnsResponse = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.string().regex(specsUpdateColumnsResponseColumnsItemIdRegExp),
   "name": zod.string().min(1).max(specsUpdateColumnsResponseColumnsItemNameMax),
-  "type": zod.enum(['text', 'status', 'rich_text']).default(specsUpdateColumnsResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "type": zod.enum(['text', 'list', 'rich_text']).default(specsUpdateColumnsResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
   "options": zod.array(zod.string().min(1).max(specsUpdateColumnsResponseColumnsItemOptionsItemMax)).max(specsUpdateColumnsResponseColumnsItemOptionsMax),
+  "valuesFrom": zod.enum(['own', 'sources', 'column']).default(specsUpdateColumnsResponseColumnsItemValuesFromDefault).describe('Where a list column\'s values come from.'),
+  "valuesColumn": zod.union([zod.string().regex(specsUpdateColumnsResponseColumnsItemValuesColumnOneRegExp),zod.null()]),
   "locked": zod.boolean().default(specsUpdateColumnsResponseColumnsItemLockedDefault),
   "width": zod.union([zod.int().min(specsUpdateColumnsResponseColumnsItemWidthOneMin).max(specsUpdateColumnsResponseColumnsItemWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
@@ -1221,19 +1288,20 @@ export const SpecsUpdateColumnsResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
   "id": zod.uuid(),
   "number": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),
@@ -1317,6 +1385,8 @@ export const specsAddRowResponseColumnsItemOptionsItemMax = 40;
 
 export const specsAddRowResponseColumnsItemOptionsMax = 30;
 
+export const specsAddRowResponseColumnsItemValuesFromDefault = `own`;
+export const specsAddRowResponseColumnsItemValuesColumnOneRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const specsAddRowResponseColumnsItemLockedDefault = false;
 export const specsAddRowResponseColumnsItemWidthOneMin = 80;
 export const specsAddRowResponseColumnsItemWidthOneMax = 800;
@@ -1354,8 +1424,10 @@ export const SpecsAddRowResponse = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.string().regex(specsAddRowResponseColumnsItemIdRegExp),
   "name": zod.string().min(1).max(specsAddRowResponseColumnsItemNameMax),
-  "type": zod.enum(['text', 'status', 'rich_text']).default(specsAddRowResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "type": zod.enum(['text', 'list', 'rich_text']).default(specsAddRowResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
   "options": zod.array(zod.string().min(1).max(specsAddRowResponseColumnsItemOptionsItemMax)).max(specsAddRowResponseColumnsItemOptionsMax),
+  "valuesFrom": zod.enum(['own', 'sources', 'column']).default(specsAddRowResponseColumnsItemValuesFromDefault).describe('Where a list column\'s values come from.'),
+  "valuesColumn": zod.union([zod.string().regex(specsAddRowResponseColumnsItemValuesColumnOneRegExp),zod.null()]),
   "locked": zod.boolean().default(specsAddRowResponseColumnsItemLockedDefault),
   "width": zod.union([zod.int().min(specsAddRowResponseColumnsItemWidthOneMin).max(specsAddRowResponseColumnsItemWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
@@ -1370,19 +1442,20 @@ export const SpecsAddRowResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
   "id": zod.uuid(),
   "number": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),
@@ -1472,6 +1545,8 @@ export const specsUpdateRowsResponseColumnsItemOptionsItemMax = 40;
 
 export const specsUpdateRowsResponseColumnsItemOptionsMax = 30;
 
+export const specsUpdateRowsResponseColumnsItemValuesFromDefault = `own`;
+export const specsUpdateRowsResponseColumnsItemValuesColumnOneRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const specsUpdateRowsResponseColumnsItemLockedDefault = false;
 export const specsUpdateRowsResponseColumnsItemWidthOneMin = 80;
 export const specsUpdateRowsResponseColumnsItemWidthOneMax = 800;
@@ -1509,8 +1584,10 @@ export const SpecsUpdateRowsResponse = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.string().regex(specsUpdateRowsResponseColumnsItemIdRegExp),
   "name": zod.string().min(1).max(specsUpdateRowsResponseColumnsItemNameMax),
-  "type": zod.enum(['text', 'status', 'rich_text']).default(specsUpdateRowsResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "type": zod.enum(['text', 'list', 'rich_text']).default(specsUpdateRowsResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
   "options": zod.array(zod.string().min(1).max(specsUpdateRowsResponseColumnsItemOptionsItemMax)).max(specsUpdateRowsResponseColumnsItemOptionsMax),
+  "valuesFrom": zod.enum(['own', 'sources', 'column']).default(specsUpdateRowsResponseColumnsItemValuesFromDefault).describe('Where a list column\'s values come from.'),
+  "valuesColumn": zod.union([zod.string().regex(specsUpdateRowsResponseColumnsItemValuesColumnOneRegExp),zod.null()]),
   "locked": zod.boolean().default(specsUpdateRowsResponseColumnsItemLockedDefault),
   "width": zod.union([zod.int().min(specsUpdateRowsResponseColumnsItemWidthOneMin).max(specsUpdateRowsResponseColumnsItemWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
@@ -1525,19 +1602,20 @@ export const SpecsUpdateRowsResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
   "id": zod.uuid(),
   "number": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),
@@ -1646,6 +1724,8 @@ export const specsDeleteRowResponseColumnsItemOptionsItemMax = 40;
 
 export const specsDeleteRowResponseColumnsItemOptionsMax = 30;
 
+export const specsDeleteRowResponseColumnsItemValuesFromDefault = `own`;
+export const specsDeleteRowResponseColumnsItemValuesColumnOneRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const specsDeleteRowResponseColumnsItemLockedDefault = false;
 export const specsDeleteRowResponseColumnsItemWidthOneMin = 80;
 export const specsDeleteRowResponseColumnsItemWidthOneMax = 800;
@@ -1683,8 +1763,10 @@ export const SpecsDeleteRowResponse = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.string().regex(specsDeleteRowResponseColumnsItemIdRegExp),
   "name": zod.string().min(1).max(specsDeleteRowResponseColumnsItemNameMax),
-  "type": zod.enum(['text', 'status', 'rich_text']).default(specsDeleteRowResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "type": zod.enum(['text', 'list', 'rich_text']).default(specsDeleteRowResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
   "options": zod.array(zod.string().min(1).max(specsDeleteRowResponseColumnsItemOptionsItemMax)).max(specsDeleteRowResponseColumnsItemOptionsMax),
+  "valuesFrom": zod.enum(['own', 'sources', 'column']).default(specsDeleteRowResponseColumnsItemValuesFromDefault).describe('Where a list column\'s values come from.'),
+  "valuesColumn": zod.union([zod.string().regex(specsDeleteRowResponseColumnsItemValuesColumnOneRegExp),zod.null()]),
   "locked": zod.boolean().default(specsDeleteRowResponseColumnsItemLockedDefault),
   "width": zod.union([zod.int().min(specsDeleteRowResponseColumnsItemWidthOneMin).max(specsDeleteRowResponseColumnsItemWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
@@ -1699,19 +1781,20 @@ export const SpecsDeleteRowResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
   "id": zod.uuid(),
   "number": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),
@@ -1792,6 +1875,8 @@ export const specsMoveRowResponseColumnsItemOptionsItemMax = 40;
 
 export const specsMoveRowResponseColumnsItemOptionsMax = 30;
 
+export const specsMoveRowResponseColumnsItemValuesFromDefault = `own`;
+export const specsMoveRowResponseColumnsItemValuesColumnOneRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const specsMoveRowResponseColumnsItemLockedDefault = false;
 export const specsMoveRowResponseColumnsItemWidthOneMin = 80;
 export const specsMoveRowResponseColumnsItemWidthOneMax = 800;
@@ -1829,8 +1914,10 @@ export const SpecsMoveRowResponse = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.string().regex(specsMoveRowResponseColumnsItemIdRegExp),
   "name": zod.string().min(1).max(specsMoveRowResponseColumnsItemNameMax),
-  "type": zod.enum(['text', 'status', 'rich_text']).default(specsMoveRowResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "type": zod.enum(['text', 'list', 'rich_text']).default(specsMoveRowResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
   "options": zod.array(zod.string().min(1).max(specsMoveRowResponseColumnsItemOptionsItemMax)).max(specsMoveRowResponseColumnsItemOptionsMax),
+  "valuesFrom": zod.enum(['own', 'sources', 'column']).default(specsMoveRowResponseColumnsItemValuesFromDefault).describe('Where a list column\'s values come from.'),
+  "valuesColumn": zod.union([zod.string().regex(specsMoveRowResponseColumnsItemValuesColumnOneRegExp),zod.null()]),
   "locked": zod.boolean().default(specsMoveRowResponseColumnsItemLockedDefault),
   "width": zod.union([zod.int().min(specsMoveRowResponseColumnsItemWidthOneMin).max(specsMoveRowResponseColumnsItemWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
@@ -1845,19 +1932,20 @@ export const SpecsMoveRowResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
   "id": zod.uuid(),
   "number": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),
@@ -1939,6 +2027,8 @@ export const specsUpdateTextsResponseColumnsItemOptionsItemMax = 40;
 
 export const specsUpdateTextsResponseColumnsItemOptionsMax = 30;
 
+export const specsUpdateTextsResponseColumnsItemValuesFromDefault = `own`;
+export const specsUpdateTextsResponseColumnsItemValuesColumnOneRegExp = new RegExp('^[a-z0-9]{1,32}$');
 export const specsUpdateTextsResponseColumnsItemLockedDefault = false;
 export const specsUpdateTextsResponseColumnsItemWidthOneMin = 80;
 export const specsUpdateTextsResponseColumnsItemWidthOneMax = 800;
@@ -1976,8 +2066,10 @@ export const SpecsUpdateTextsResponse = zod.object({
   "columns": zod.array(zod.object({
   "id": zod.string().regex(specsUpdateTextsResponseColumnsItemIdRegExp),
   "name": zod.string().min(1).max(specsUpdateTextsResponseColumnsItemNameMax),
-  "type": zod.enum(['text', 'status', 'rich_text']).default(specsUpdateTextsResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
+  "type": zod.enum(['text', 'list', 'rich_text']).default(specsUpdateTextsResponseColumnsItemTypeDefault).describe('What a column holds. New columns are text.'),
   "options": zod.array(zod.string().min(1).max(specsUpdateTextsResponseColumnsItemOptionsItemMax)).max(specsUpdateTextsResponseColumnsItemOptionsMax),
+  "valuesFrom": zod.enum(['own', 'sources', 'column']).default(specsUpdateTextsResponseColumnsItemValuesFromDefault).describe('Where a list column\'s values come from.'),
+  "valuesColumn": zod.union([zod.string().regex(specsUpdateTextsResponseColumnsItemValuesColumnOneRegExp),zod.null()]),
   "locked": zod.boolean().default(specsUpdateTextsResponseColumnsItemLockedDefault),
   "width": zod.union([zod.int().min(specsUpdateTextsResponseColumnsItemWidthOneMin).max(specsUpdateTextsResponseColumnsItemWidthOneMax),zod.null()])
 }).describe('A column of the specification table (step 3), e.g. Label, Units, Derivation.')),
@@ -1992,19 +2084,20 @@ export const SpecsUpdateTextsResponse = zod.object({
   "id": zod.uuid(),
   "identifier": zod.string(),
   "versionLabel": zod.string(),
-  "datasetType": zod.enum(['PPK', 'PKPD', 'ER', 'OTH']).describe('Kind of analysis dataset a specification describes. The value is used in the\nspecification identifier (SPEC-<study>-<type>), so keep it short and uppercase.'),
-  "customName": zod.union([zod.string(),zod.null()]),
+  "startVersion": zod.int(),
   "currentVersion": zod.union([zod.int(),zod.null()]),
   "currentStatus": zod.union([zod.enum(['draft', 'in_review', 'approved', 'changes_requested']),zod.null()]),
   "study": zod.object({
   "id": zod.uuid(),
   "number": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "myRole": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
   "permissions": zod.array(zod.string()),

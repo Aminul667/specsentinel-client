@@ -11,6 +11,7 @@ export function initialsOf(name: string): string {
 const SIZES = {
   sm: "size-6 text-[0.625rem]",
   md: "size-8 text-xs",
+  lg: "size-20 text-xl",
 };
 
 type UserAvatarProps = {

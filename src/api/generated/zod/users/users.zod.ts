@@ -13,17 +13,61 @@ import * as zod from 'zod';
  */
 export const usersUpdateMeBodyNameOneMax = 200;
 
+export const usersUpdateMeBodyPhoneOneMax = 32;
+
 
 
 export const UsersUpdateMeBody = zod.object({
-  "name": zod.union([zod.string().min(1).max(usersUpdateMeBodyNameOneMax),zod.null()]).optional()
-})
+  "name": zod.union([zod.string().min(1).max(usersUpdateMeBodyNameOneMax),zod.null()]).optional(),
+  "phone": zod.union([zod.string().max(usersUpdateMeBodyPhoneOneMax),zod.null()]).optional()
+}).describe('Change your profile; leave a field out to keep it.')
 
 export const UsersUpdateMeResponse = zod.object({
   "id": zod.uuid(),
   "email": zod.string(),
   "name": zod.string(),
   "imageUrl": zod.union([zod.string(),zod.null()]),
+  "phone": zod.union([zod.string(),zod.null()]),
+  "emailVerified": zod.boolean(),
+  "hasPassword": zod.boolean(),
+  "platformRole": zod.enum(['admin', 'user']).describe('Account-wide role. Access to specs is controlled per spec, not by this.'),
+  "linkedProviders": zod.array(zod.enum(['google'])),
+  "permissions": zod.array(zod.string())
+}).describe('The signed-in user: returned by /auth/me and injected into routes.')
+
+/**
+ * Upload your profile image (JPEG, PNG or WebP, up to 5 MB).
+ *
+ * It's cropped to a square, shrunk to 256x256 and stored; it replaces the one you had.
+ * @summary Upload My Image
+ */
+export const UsersUploadMyImageBody = zod.object({
+  "file": zod.instanceof(Blob)
+})
+
+export const UsersUploadMyImageResponse = zod.object({
+  "id": zod.uuid(),
+  "email": zod.string(),
+  "name": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]),
+  "phone": zod.union([zod.string(),zod.null()]),
+  "emailVerified": zod.boolean(),
+  "hasPassword": zod.boolean(),
+  "platformRole": zod.enum(['admin', 'user']).describe('Account-wide role. Access to specs is controlled per spec, not by this.'),
+  "linkedProviders": zod.array(zod.enum(['google'])),
+  "permissions": zod.array(zod.string())
+}).describe('The signed-in user: returned by /auth/me and injected into routes.')
+
+/**
+ * Remove your profile image: your initials show instead.
+ * @summary Remove My Image
+ */
+export const UsersRemoveMyImageResponse = zod.object({
+  "id": zod.uuid(),
+  "email": zod.string(),
+  "name": zod.string(),
+  "imageUrl": zod.union([zod.string(),zod.null()]),
+  "phone": zod.union([zod.string(),zod.null()]),
   "emailVerified": zod.boolean(),
   "hasPassword": zod.boolean(),
   "platformRole": zod.enum(['admin', 'user']).describe('Account-wide role. Access to specs is controlled per spec, not by this.'),

@@ -21,10 +21,12 @@ export const StudiesListStudiesResponseItem = zod.object({
   "title": zod.union([zod.string(),zod.null()]),
   "phase": zod.union([zod.string(),zod.null()]),
   "description": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.'),
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "specCount": zod.int(),
   "myRole": zod.union([zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),zod.null()]),
@@ -70,10 +72,12 @@ export const StudiesCreateStudyResponse = zod.object({
   "title": zod.union([zod.string(),zod.null()]),
   "phase": zod.union([zod.string(),zod.null()]),
   "description": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.'),
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "specCount": zod.int(),
   "myRole": zod.union([zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),zod.null()]),
@@ -100,10 +104,12 @@ export const StudiesGetStudyResponse = zod.object({
   "title": zod.union([zod.string(),zod.null()]),
   "phase": zod.union([zod.string(),zod.null()]),
   "description": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.'),
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "specCount": zod.int(),
   "myRole": zod.union([zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),zod.null()]),
@@ -144,10 +150,12 @@ export const StudiesUpdateStudyResponse = zod.object({
   "title": zod.union([zod.string(),zod.null()]),
   "phase": zod.union([zod.string(),zod.null()]),
   "description": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.'),
   "project": zod.object({
   "id": zod.uuid(),
   "code": zod.string(),
-  "title": zod.union([zod.string(),zod.null()])
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
 }).describe('Short form, e.g. for breadcrumbs.'),
   "specCount": zod.int(),
   "myRole": zod.union([zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),zod.null()]),
@@ -169,4 +177,43 @@ export const StudiesDeleteStudyParams = zod.object({
 })
 
 export const StudiesDeleteStudyResponse = zod.void()
+
+/**
+ * Complete a study (it becomes read-only) or re-open a completed one (owners only).
+ *
+ * Ongoing becomes completed, completed becomes re-opened, re-opened becomes completed; not
+ * while its project is completed.
+ * @summary Set Study Status
+ */
+export const StudiesSetStudyStatusParams = zod.object({
+  "study_id": zod.uuid()
+})
+
+export const StudiesSetStudyStatusBody = zod.object({
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
+}).describe('Complete the study (read-only), or re-open a completed one.')
+
+export const StudiesSetStudyStatusResponse = zod.object({
+  "id": zod.uuid(),
+  "number": zod.string(),
+  "title": zod.union([zod.string(),zod.null()]),
+  "phase": zod.union([zod.string(),zod.null()]),
+  "description": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.'),
+  "project": zod.object({
+  "id": zod.uuid(),
+  "code": zod.string(),
+  "title": zod.union([zod.string(),zod.null()]),
+  "status": zod.enum(['ongoing', 'completed', 'reopened']).describe('Where a project or a study stands; a completed one is read-only until it\'s re-opened.')
+}).describe('Short form, e.g. for breadcrumbs.'),
+  "specCount": zod.int(),
+  "myRole": zod.union([zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),zod.null()]),
+  "innerAccess": zod.union([zod.object({
+  "role": zod.enum(['owner', 'editor', 'reviewer', 'viewer']).describe('A user\'s role on a project, a study or a specification (see access rules).'),
+  "places": zod.array(zod.string())
+}).describe('No role on this project/study itself, but access to things inside it.'),zod.null()]).optional(),
+  "permissions": zod.array(zod.string()),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
 

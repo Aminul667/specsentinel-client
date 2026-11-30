@@ -3,6 +3,7 @@ export * from './comments/comments.zod';
 export * from './exports/exports.zod';
 export * from './health/health.zod';
 export * from './notifications/notifications.zod';
+export * from './programming/programming.zod';
 export * from './projects/projects.zod';
 export * from './reviews/reviews.zod';
 export * from './sharing/sharing.zod';

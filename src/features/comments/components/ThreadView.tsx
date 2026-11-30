@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck, Pencil, RotateCcw } from "lucide-react";
+import { CircleCheck, Pencil, Reply, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -13,7 +13,7 @@ import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { splitMentions } from "../mentions";
 import { OPEN_THREAD } from "../styles";
-import { isOpen } from "../threads";
+import { isOpen, replyTo } from "../threads";
 import type { useThreadActions } from "../useThreadActions";
 import { CommentForm } from "./CommentForm";
 
@@ -34,6 +34,8 @@ type ThreadViewProps = {
 export function ThreadView({ thread, actions, canComment, heading, highlighted }: ThreadViewProps) {
   const [replying, setReplying] = useState(false);
   const open = isOpen(thread);
+  // A reply starts by @mentioning the person it answers
+  const answering = replyTo(thread, useMe().data?.id);
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     if (highlighted) ref.current?.scrollIntoView({ block: "nearest" });
@@ -89,6 +91,8 @@ export function ThreadView({ thread, actions, canComment, heading, highlighted }
                 label="Reply"
                 submitLabel="Reply"
                 people={actions.people}
+                defaultBody={answering ? `@${answering.name} ` : ""}
+                defaultMentions={answering ? [answering] : []}
                 onSubmit={async (reply) => {
                   await actions.reply(thread.id, reply);
                   setReplying(false);
@@ -96,27 +100,42 @@ export function ThreadView({ thread, actions, canComment, heading, highlighted }
                 onCancel={() => setReplying(false)}
               />
             ) : (
-              <div className="flex flex-wrap gap-2">
-                <Button variant="outline" size="sm" onClick={() => setReplying(true)}>
-                  Reply
+              // Icon buttons in the bottom-right corner, named for screen readers and on hover
+              <div className="flex justify-end gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Reply"
+                  title="Reply"
+                  onClick={() => setReplying(true)}
+                >
+                  <Reply aria-hidden />
                 </Button>
-                <Button variant="ghost" size="sm" disabled={actions.settling} onClick={() => void settle(true)}>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Resolve"
+                  title="Resolve"
+                  disabled={actions.settling}
+                  onClick={() => void settle(true)}
+                >
                   <CircleCheck aria-hidden />
-                  Resolve
                 </Button>
               </div>
             )
           ) : (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="justify-self-start"
-              disabled={actions.settling}
-              onClick={() => void settle(false)}
-            >
-              <RotateCcw aria-hidden />
-              Reopen
-            </Button>
+            <div className="flex justify-end">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Reopen"
+                title="Reopen"
+                disabled={actions.settling}
+                onClick={() => void settle(false)}
+              >
+                <RotateCcw aria-hidden />
+              </Button>
+            </div>
           )}
         </div>
       )}
