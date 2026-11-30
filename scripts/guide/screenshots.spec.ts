@@ -74,7 +74,7 @@ test("a project and a study", async () => {
   await project.getByRole("button", { name: "Create project" }).click();
   await page.waitForURL(/\/projects\/[0-9a-f-]+$/);
   projectId = page.url().split("/").at(-1)!;
-  await expect(page.getByRole("heading", { name: /BX-100/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: /BX-100/ })).toBeVisible();
   await shot(page, "project");
 
   await page.getByRole("button", { name: "Add study" }).first().click();
@@ -183,7 +183,7 @@ test("sharing and comments", async () => {
   await page.getByRole("button", { name: "Actions", exact: true }).click();
   await page.getByRole("menuitem", { name: "Share specification" }).click();
   const share = page.getByRole("dialog");
-  await share.getByLabel("Invite someone").fill("ben.okafor@example.com");
+  await share.getByLabel("Email address").fill("ben.okafor@example.com");
   await shot(page, "share");
   await page.keyboard.press("Escape");
 
@@ -192,6 +192,9 @@ test("sharing and comments", async () => {
   const panel = page.getByRole("dialog", { name: "Comments" });
   await panel.getByRole("combobox", { name: "Comment" }).fill("Should TIME restart at each period?");
   await panel.getByRole("button", { name: "Comment", exact: true }).click();
+  // Posted: the thread shows with its buttons and the box is empty again (no spinner in the shot)
+  await expect(panel.getByRole("button", { name: "Reply" })).toBeVisible();
+  await expect(panel.getByRole("combobox", { name: "New thread" })).toHaveValue("");
   await expect(panel).toContainText("Should TIME restart at each period?");
   await shot(page, "comments");
   await panel.getByRole("button", { name: "Close" }).click();
@@ -225,7 +228,7 @@ test("review and approval", async ({ browser }) => {
   await expect(dialog).toBeHidden();
 
   await ok(await ben.context.request.post(`${version(1)}/decision`, { headers, data: { decision: "approve" } }));
-  await page.goto(`/specs/${specId}/versions/1?tab=review-history`);
+  await page.goto(`/specs/${specId}/versions/1?tab=reviews`);
   await expect(page.getByRole("tabpanel")).toContainText("Approved");
   await shot(page, "review-history");
 });
