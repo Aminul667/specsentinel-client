@@ -19,6 +19,7 @@ import { DEFAULT_AFTER_AUTH_PATH } from "@/lib/auth/redirect";
 import { Logo } from "./Logo";
 import { SIGN_IN_PATH } from "@/lib/auth/routes";
 import { PUBLIC_NAV_LINKS, SIGN_UP_PATH } from "./navigation";
+import { PublicNavLink } from "./PublicNavLink";
 import { ThemeToggle } from "./ThemeToggle";
 import { UserAvatar } from "./UserAvatar";
 
@@ -44,12 +45,12 @@ export function MobileNav() {
         <nav aria-label="Mobile" className="grid gap-1 p-4">
           {PUBLIC_NAV_LINKS.map((link) => (
             <SheetClose asChild key={link.href}>
-              <Link
+              <PublicNavLink
                 href={link.href}
                 className="rounded-md px-3 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
               >
                 {link.label}
-              </Link>
+              </PublicNavLink>
             </SheetClose>
           ))}
         </nav>
