@@ -21,7 +21,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
-export type Crumb = { label: string; href?: string };
+export type Crumb = {
+  label: string;
+  href?: string;
+  /** The page's own look for its title (the last crumb), e.g. the dashboard's greeting. */
+  className?: string;
+};
 
 // The page's trail, shown in the top bar. Two contexts: pages only set it (and don't
 // re-render when it changes); the top bar only reads it.
@@ -100,7 +105,7 @@ function Trail({ crumbs, fold, className }: { crumbs: Crumb[]; fold: boolean; cl
       ))}
       {current && (
         <BreadcrumbItem className="min-w-0">
-          <BreadcrumbPage className={cn(LABEL, "font-medium")} title={current.label}>
+          <BreadcrumbPage className={cn(LABEL, "font-medium", current.className)} title={current.label}>
             {current.label}
           </BreadcrumbPage>
         </BreadcrumbItem>

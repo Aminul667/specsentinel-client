@@ -33,7 +33,14 @@ export function DashboardView() {
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-6">
       {/* The greeting is the top bar's title; the cards carry their own */}
-      <AppBreadcrumbs items={[{ label: `Welcome back, ${firstNameOf(user.name)}` }]} />
+      <AppBreadcrumbs
+        items={[
+          {
+            label: `Welcome back, ${firstNameOf(user.name)}`,
+            className: "max-w-none text-lg font-semibold tracking-tight text-primary",
+          },
+        ]}
+      />
       {!user.emailVerified && <VerifyEmailReminder user={user} />}
       {platform.length > 0 && <CardGrid label="Platform" cards={platform} />}
       <CardGrid label="Your work" cards={work} />
