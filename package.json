@@ -13,7 +13,8 @@
     "api:coverage": "node scripts/api-coverage.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "guide:screenshots": "playwright test -c playwright.guide.config.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "6.3.1",

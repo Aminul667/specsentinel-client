@@ -1,4 +1,4 @@
-import { FolderKanban, LayoutDashboard, Library, type LucideIcon, Settings, Users } from "lucide-react";
+import { BookOpen, FolderKanban, LayoutDashboard, Library, type LucideIcon, Settings, Users } from "lucide-react";
 
 export type AppNavItem = {
   label: string;
@@ -50,6 +50,7 @@ export const APP_NAV: AppNavGroup[] = [
         icon: Settings,
         children: SETTINGS_PAGES.map(({ slug, label }) => ({ label, href: settingsHref(slug) })),
       },
+      { label: "Guide", href: "/guide", icon: BookOpen },
     ],
   },
   {

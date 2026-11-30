@@ -33,7 +33,7 @@ export function VersionHeader({ version, openThreads, setup, editHref }: Version
   return (
     <section
       aria-labelledby="version-title"
-      className="relative grid gap-3 overflow-clip rounded-2xl border bg-card p-3 shadow-sm sm:p-4"
+      className="@container relative grid gap-3 overflow-clip rounded-2xl border bg-card p-3 shadow-sm sm:p-4"
     >
       {/* A soft wash of the brand colour in the top corner */}
       <div
@@ -41,7 +41,7 @@ export function VersionHeader({ version, openThreads, setup, editHref }: Version
         className="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-primary/10 blur-3xl"
       />
 
-      <div className="relative grid items-start gap-x-6 gap-y-3 xl:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="relative grid items-start gap-x-6 gap-y-3 @5xl:grid-cols-[minmax(0,1fr)_auto]">
         <div className="flex min-w-0 items-start">
           <div className="grid min-w-0 gap-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -72,7 +72,7 @@ export function VersionHeader({ version, openThreads, setup, editHref }: Version
 
         {/* The quick links, and under them how far programming is */}
         <div className="grid gap-2">
-          <div role="group" aria-label="Actions" className="flex flex-wrap gap-2 xl:flex-nowrap xl:justify-end">
+          <div role="group" aria-label="Actions" className="flex flex-wrap gap-2 @5xl:flex-nowrap @5xl:justify-end">
             {setup?.href && (
               <Button asChild>
                 <Link href={setup.href}>

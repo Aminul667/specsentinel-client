@@ -32,6 +32,8 @@ export function VersionStats({ version, openThreads }: { version: SpecVersionRea
   return (
     <StatTiles
       label="Statistics"
+      // In the version header (a container): four across only when the header is wide enough
+      className="lg:grid-cols-2 @3xl:grid-cols-4"
       stats={[
         { label: "Variables", value: version.rows.length, icon: Braces, tint: "bg-chart-1/12 text-chart-1" },
         { label: "Columns", value: version.columns.length, icon: Table2, tint: "bg-chart-3/12 text-chart-3" },
