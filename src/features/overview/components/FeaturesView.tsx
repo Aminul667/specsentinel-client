@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 import { GetStartedPanel } from "@/components/marketing/GetStartedPanel";
@@ -33,8 +33,6 @@ export function FeaturesView() {
         where it matters, reviewed and approved, then programmed from the approved version.
       </PageIntro>
 
-      <WorkflowStrip />
-
       <div className="grid items-start gap-10 lg:grid-cols-[14rem_minmax(0,1fr)]">
         <SectionToc label="On this page" sections={sections} />
         <div className="grid gap-20">
@@ -59,35 +57,6 @@ export function FeaturesView() {
         </div>
       </div>
     </main>
-  );
-}
-
-/** The work's steps at a glance, each a link to its section. */
-function WorkflowStrip() {
-  return (
-    <nav aria-label="The workflow">
-      <ol className="flex flex-wrap items-center gap-x-1 gap-y-2 text-sm">
-        {FEATURE_GROUPS.map((group, index) => (
-          <li key={group.id} className="flex items-center gap-1">
-            <a
-              href={`#${group.id}`}
-              className="flex items-center gap-2 rounded-full border bg-card py-1 pr-3 pl-1 font-medium shadow-xs outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <span
-                className="grid size-6 place-items-center rounded-full bg-primary text-xs text-primary-foreground tabular-nums"
-                aria-hidden
-              >
-                {index + 1}
-              </span>
-              {group.step}
-            </a>
-            {index < FEATURE_GROUPS.length - 1 && (
-              <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
-            )}
-          </li>
-        ))}
-      </ol>
-    </nav>
   );
 }
 

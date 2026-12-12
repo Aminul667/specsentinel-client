@@ -44,8 +44,6 @@ export type FeatureGroup = {
   /** The section's anchor (and its place in the list beside the page). */
   id: string;
   title: string;
-  /** The step of the workflow it is, in the strip at the top. */
-  step: string;
   intro: string;
   /** A guide screenshot (public/images/guide/<shot>.jpg) and the guide step that explains it. */
   shot: { name: string; alt: string; caption: string };
@@ -58,7 +56,6 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
   {
     id: "organise",
     title: "Organise projects, studies and specifications",
-    step: "Organise",
     intro: "Everything has its place: a project holds its studies, and a study holds its dataset specifications.",
     shot: {
       name: "versions",
@@ -92,7 +89,6 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
   {
     id: "write",
     title: "Write structured specifications",
-    step: "Write",
     intro:
       "A specification is built as a structured table, step by step, rather than as free text, so every study has the same shape.",
     shot: {
@@ -127,7 +123,6 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
   {
     id: "collaborate",
     title: "Share and discuss in place",
-    step: "Discuss",
     intro: "The people who define, build and check the dataset work in the same specification, with the right access.",
     shot: {
       name: "comments",
@@ -161,7 +156,6 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
   {
     id: "review",
     title: "Review, approve and control change",
-    step: "Approve",
     intro:
       "A version is reviewed and approved before anyone programs from it, and every change after that is a new, comparable version.",
     shot: {
@@ -201,7 +195,6 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
   {
     id: "program",
     title: "Program from the approved version",
-    step: "Program",
     intro:
       "Programming starts only once a version is approved, so programmers and QC programmers all work from the same agreed rules.",
     shot: {
@@ -241,7 +234,6 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
   {
     id: "export",
     title: "Export for reports and archives",
-    step: "Export",
     intro: "Word and Excel stay useful formats: any version can leave SpecSentinel as a document.",
     shot: {
       name: "export",
