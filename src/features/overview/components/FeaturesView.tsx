@@ -14,6 +14,7 @@ const UPCOMING_ID = "upcoming";
 
 /** The icons' tint per tier of what's coming: surer plans stand out more. */
 const TIER_TINTS: Record<string, string> = {
+  ai: "bg-primary/10 text-primary",
   next: "bg-primary/10 text-primary",
   planned: "bg-secondary text-secondary-foreground",
   exploring: "bg-muted text-muted-foreground",
@@ -43,7 +44,7 @@ export function FeaturesView() {
           <PageSection
             id={UPCOMING_ID}
             title="Coming next"
-            intro="Where SpecSentinel is going, most certain first. Plans can change as we learn how teams use it."
+            intro="Where SpecSentinel is going. Plans can change as we learn how teams use it."
           >
             <div className="grid gap-10">
               {UPCOMING.map((tier) => (

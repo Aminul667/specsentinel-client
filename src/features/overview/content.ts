@@ -8,6 +8,7 @@ import {
   Columns3,
   Copy,
   FileCheck2,
+  FileCode2,
   FileDown,
   FileSpreadsheet,
   FolderTree,
@@ -22,10 +23,12 @@ import {
   Lock,
   Mail,
   MessageSquare,
+  MessageSquareWarning,
   MessagesSquare,
   Palette,
   Send,
   ShieldCheck,
+  Sparkles,
   SquareTerminal,
   StickyNote,
   Tags,
@@ -268,8 +271,31 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
 
 export type UpcomingTier = { id: string; title: string; text: string; badge: string; items: IconCardItem[] };
 
-/** What's coming, most certain first. Keep it true to the plans (server TODO.md, design doc part B). */
+/** What's coming, the AI dataset builder first. Keep it true to the plans (server TODO.md, design doc part B). */
 export const UPCOMING: UpcomingTier[] = [
+  {
+    id: "ai",
+    title: "Coming soon: datasets built by AI",
+    text: "Write the derivation rules in the specification; AI turns them into the dataset.",
+    badge: "Coming soon",
+    items: [
+      {
+        icon: Sparkles,
+        title: "From derivation rules to a dataset",
+        text: "AI reads each variable's derivation, writes the program that builds the dataset from your source data, and runs it.",
+      },
+      {
+        icon: FileCode2,
+        title: "A program you can review",
+        text: "The code comes with the dataset, so programmers and QC can read it, rerun it and check every step.",
+      },
+      {
+        icon: MessageSquareWarning,
+        title: "Unclear rules flagged first",
+        text: "Before building, AI points out derivations that could be read more than one way, so they're settled in the specification.",
+      },
+    ],
+  },
   {
     id: "next",
     title: "Next: NONMEM-aware specifications",
