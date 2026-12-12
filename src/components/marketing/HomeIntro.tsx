@@ -1,4 +1,5 @@
-import { Download, FileSpreadsheet, Users } from "lucide-react";
+import { ArrowRight, ShieldCheck, Table2, Users } from "lucide-react";
+import Link from "next/link";
 
 import { HeroActions } from "@/components/marketing/HeroActions";
 import { Badge } from "@/components/ui/badge";
@@ -6,20 +7,19 @@ import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/ca
 
 const features = [
   {
-    icon: FileSpreadsheet,
-    title: "Start from templates",
-    description:
-      "Begin with a PopPK template built on CDISC ADaM popPK names, then add the variables your study needs.",
+    icon: Table2,
+    title: "Structured specifications",
+    description: "Write each specification as a table with typed columns and lists linked to the source datasets.",
   },
   {
     icon: Users,
     title: "Review together",
-    description: "Invite scientists and programmers to review, comment on and approve each version of a spec.",
+    description: "Comment on cells and rows, send a version for review, and approve it or ask for changes.",
   },
   {
-    icon: Download,
-    title: "Export for programmers",
-    description: "Hand over a Word document, an Excel mapping sheet and the NONMEM $INPUT line from one source.",
+    icon: ShieldCheck,
+    title: "Program from the approved version",
+    description: "Approved versions are locked; programmers track their rows from them and export to Excel, Word or PDF.",
   },
 ];
 
@@ -43,16 +43,25 @@ export function HomeIntro({ children }: { children?: React.ReactNode }) {
         {children}
       </section>
 
-      <section id="features" className="mx-auto grid w-full max-w-5xl gap-4 px-4 pb-24 sm:grid-cols-3">
-        {features.map(({ icon: Icon, title, description }) => (
-          <Card key={title}>
-            <CardHeader>
-              <Icon className="mb-2 size-6 text-primary" aria-hidden />
-              <CardTitle>{title}</CardTitle>
-              <CardDescription>{description}</CardDescription>
-            </CardHeader>
-          </Card>
-        ))}
+      <section id="features" className="mx-auto grid w-full max-w-5xl justify-items-center gap-6 px-4 pb-24">
+        <div className="grid w-full gap-4 sm:grid-cols-3">
+          {features.map(({ icon: Icon, title, description }) => (
+            <Card key={title}>
+              <CardHeader>
+                <Icon className="mb-2 size-6 text-primary" aria-hidden />
+                <CardTitle>{title}</CardTitle>
+                <CardDescription>{description}</CardDescription>
+              </CardHeader>
+            </Card>
+          ))}
+        </div>
+        <Link
+          href="/features"
+          className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+        >
+          See all features, and what&apos;s coming
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
       </section>
     </main>
   );

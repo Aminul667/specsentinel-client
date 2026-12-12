@@ -1,17 +1,15 @@
-import { ArrowRight, CircleAlert, CircleCheck, FileSpreadsheet, Quote } from "lucide-react";
-import Link from "next/link";
+import { CircleAlert, CircleCheck, FileSpreadsheet, Quote } from "lucide-react";
 
+import { GetStartedPanel } from "@/components/marketing/GetStartedPanel";
+import { IconCardGrid } from "@/components/shared/IconCard";
 import { PageIntro } from "@/components/shared/PageIntro";
+import { PageSection } from "@/components/shared/PageSection";
 import { SectionToc } from "@/components/shared/SectionToc";
-import { IconSquare } from "@/components/shared/StatTile";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   CHANGE_QUESTIONS,
   CONSEQUENCES,
   FILE_COPIES,
   HELPS,
-  type Point,
   REUSE_STEPS,
   SPEC_DEFINES,
   TEAM_QUESTIONS,
@@ -47,36 +45,13 @@ export function WhyView() {
   );
 }
 
-/** A numbered section of the page, with its title from WHY_SECTIONS. */
+/** A section of the page, with its title from WHY_SECTIONS. */
 function Section({ id, intro, children }: { id: WhySectionId; intro: React.ReactNode; children: React.ReactNode }) {
-  const title = WHY_SECTIONS.find((section) => section.id === id)?.title;
+  const title = WHY_SECTIONS.find((section) => section.id === id)?.title ?? "";
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="grid scroll-mt-24 gap-6">
-      <div className="grid gap-2">
-        <h2 id={`${id}-title`} className="text-2xl font-semibold tracking-tight text-balance">
-          {title}
-        </h2>
-        <p className="max-w-prose text-pretty text-muted-foreground">{intro}</p>
-      </div>
+    <PageSection id={id} title={title} intro={intro}>
       {children}
-    </section>
-  );
-}
-
-/** Points as a grid of small cards: a tinted icon, a title and a sentence. */
-function PointGrid({ points, tint }: { points: Point[]; tint: string }) {
-  return (
-    <ul className="grid gap-3 sm:grid-cols-2">
-      {points.map(({ icon, title, text }) => (
-        <li key={title} className="flex gap-3 rounded-xl border bg-card p-4 shadow-xs">
-          <IconSquare icon={icon} tint={tint} />
-          <div className="grid gap-1">
-            <h3 className="text-sm font-semibold">{title}</h3>
-            <p className="text-sm text-pretty text-muted-foreground">{text}</p>
-          </div>
-        </li>
-      ))}
-    </ul>
+    </PageSection>
   );
 }
 
@@ -168,7 +143,7 @@ function SourceOfTruth() {
 
       <div className="grid gap-3">
         <h3 className="font-semibold">So for every variable, the specification has to pin down more than its name</h3>
-        <PointGrid points={SPEC_DEFINES} tint="bg-primary/10 text-primary" />
+        <IconCardGrid items={SPEC_DEFINES} tint="bg-primary/10 text-primary" />
         <p className="max-w-prose text-sm text-pretty text-muted-foreground">
           And the specification author, the programmers, the QC reviewer and the pharmacometrician must all work from the
           same approved version of it.
@@ -184,7 +159,7 @@ function WhatGoesWrong() {
       id="what-goes-wrong"
       intro="When a specification is unclear, or people work from different copies, the problems don't announce themselves. They show up later, in QC, in pooled analyses or in the model."
     >
-      <PointGrid points={CONSEQUENCES} tint="bg-warning/15 text-warning-foreground" />
+      <IconCardGrid items={CONSEQUENCES} tint="bg-warning/15 text-warning-foreground" />
     </Section>
   );
 }
@@ -293,24 +268,16 @@ function HowItHelps() {
       id="how-it-helps"
       intro="SpecSentinel keeps each specification as structured data in one shared place, with versions, review and approval built in, and still hands you Word and Excel when you need them."
     >
-      <ul className="grid gap-3 md:grid-cols-2">
-        {HELPS.map(({ icon, problem, answer, soon }) => (
-          <li key={problem} className="flex gap-3 rounded-xl border bg-card p-4 shadow-xs">
-            <IconSquare icon={icon} tint={soon ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary"} />
-            <div className="grid gap-1">
-              <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-                {problem}
-                {soon && (
-                  <Badge variant="secondary" className="text-xs">
-                    Coming
-                  </Badge>
-                )}
-              </h3>
-              <p className="text-sm text-pretty text-muted-foreground">{answer}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <IconCardGrid
+        className="md:grid-cols-2"
+        tint="bg-primary/10 text-primary"
+        items={HELPS.map(({ icon, problem, answer, soon }) => ({
+          icon,
+          title: problem,
+          text: answer,
+          ...(soon && { badge: "Coming", tint: "bg-muted text-muted-foreground" }),
+        }))}
+      />
     </Section>
   );
 }
@@ -369,28 +336,9 @@ function Research() {
 
 function GetStarted() {
   return (
-    <section
-      aria-labelledby="get-started-title"
-      className="grid justify-items-start gap-4 rounded-2xl border bg-accent/40 p-6 sm:p-8"
-    >
-      <h2 id="get-started-title" className="text-2xl font-semibold tracking-tight text-balance">
-        Give your next dataset one source of truth
-      </h2>
-      <p className="max-w-prose text-pretty text-muted-foreground">
-        Set up a project, write the specification with your team, send it for review and hand the approved version to
-        your programmers.
-      </p>
-      <div className="flex flex-wrap gap-3">
-        <Button size="lg" asChild>
-          <Link href="/register">
-            Create a specification
-            <ArrowRight aria-hidden />
-          </Link>
-        </Button>
-        <Button size="lg" variant="outline" asChild>
-          <Link href="/guide">Read the guide</Link>
-        </Button>
-      </div>
-    </section>
+    <GetStartedPanel
+      title="Give your next dataset one source of truth"
+      text="Set up a project, write the specification with your team, send it for review and hand the approved version to your programmers."
+    />
   );
 }

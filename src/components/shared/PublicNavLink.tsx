@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 type PublicNavLinkProps = ComponentProps<typeof Link> & { href: string };
 
-/** A navbar link, bold on its own page (links to a part of a page, like /#features, never are). */
+/** A navbar link, bold and in the primary colour on its own page. */
 export function PublicNavLink(props: PublicNavLinkProps) {
   // Reading the URL needs a Suspense boundary; until then the link shows as not active
   return (
