@@ -22,6 +22,8 @@ import {
   Workflow,
 } from "lucide-react";
 
+import type { IconCardItem } from "@/components/shared/IconCard";
+
 /** The page's sections, in order (ids are the anchors in the URL and the list beside the page). */
 export const WHY_SECTIONS = [
   { id: "source-of-truth", title: "One agreed source of truth" },
@@ -32,8 +34,6 @@ export const WHY_SECTIONS = [
 ] as const;
 
 export type WhySectionId = (typeof WHY_SECTIONS)[number]["id"];
-
-export type Point = { icon: LucideIcon; title: string; text: string };
 
 /** The TIME example: the same records, as the two programmers derived them (hours). */
 export const TIME_EXAMPLE = {
@@ -47,7 +47,7 @@ export const TIME_EXAMPLE = {
 };
 
 /** What a specification has to pin down for each variable, beyond its name. */
-export const SPEC_DEFINES: Point[] = [
+export const SPEC_DEFINES: IconCardItem[] = [
   { icon: FileQuestion, title: "Meaning", text: "What the variable represents." },
   { icon: FunctionSquare, title: "Derivation", text: "How it is calculated, step by step." },
   { icon: Database, title: "Sources", text: "Which source datasets and records it comes from." },
@@ -58,7 +58,7 @@ export const SPEC_DEFINES: Point[] = [
 ];
 
 /** What happens when people implement a specification differently. */
-export const CONSEQUENCES: Point[] = [
+export const CONSEQUENCES: IconCardItem[] = [
   {
     icon: Users,
     title: "Different programmers, different datasets",

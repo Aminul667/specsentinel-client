@@ -13,7 +13,7 @@ export function HeroActions() {
         </Link>
       </Button>
       <Button size="lg" variant="outline" asChild>
-        <a href="#features">See what it does</a>
+        <Link href="/features">See what it does</Link>
       </Button>
     </div>
   );

@@ -1,10 +1,10 @@
 import { Lightbulb } from "lucide-react";
-import Image from "next/image";
 
 import { Bold } from "@/components/shared/Bold";
 import { PageIntro } from "@/components/shared/PageIntro";
+import { Screenshot } from "@/components/shared/Screenshot";
 import { SectionToc } from "@/components/shared/SectionToc";
-import { GUIDE_STEPS, type GuideShot, type GuideStep, SHOT_SIZE } from "../steps";
+import { GUIDE_STEPS, type GuideShot, type GuideStep } from "../steps";
 
 /** /guide: how to use SpecSentinel, step by step, each with screenshots of the app. */
 export function GuideView() {
@@ -63,7 +63,7 @@ function StepSection({ step, number }: { step: GuideStep; number: number }) {
 
 function ShotFigure({ shot }: { shot: GuideShot }) {
   return (
-    <figure className="grid gap-3">
+    <div className="grid gap-3">
       {shot.actions && (
         <ol className="grid max-w-prose list-decimal gap-1 pl-5 text-sm text-muted-foreground marker:text-muted-foreground">
           {shot.actions.map((action) => (
@@ -73,15 +73,7 @@ function ShotFigure({ shot }: { shot: GuideShot }) {
           ))}
         </ol>
       )}
-      <Image
-        src={`/images/guide/${shot.shot}.jpg`}
-        alt={shot.alt}
-        width={SHOT_SIZE.width}
-        height={SHOT_SIZE.height}
-        sizes="(min-width: 1024px) 860px, 100vw"
-        className="w-full rounded-xl border shadow-sm"
-      />
-      <figcaption className="text-sm text-muted-foreground">{shot.caption}</figcaption>
-    </figure>
+      <Screenshot shot={shot.shot} alt={shot.alt} caption={shot.caption} />
+    </div>
   );
 }
